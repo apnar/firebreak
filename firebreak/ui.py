@@ -158,6 +158,7 @@ class Session:
     adb_off_skipped: float | None = None
     adb_off_told: bool = False
     boot0_erased: bool = False
+    bootrom_answer: Device | None = None
     carries: bool | None = None
     dd: str = "dd"
     device: Device | None = None

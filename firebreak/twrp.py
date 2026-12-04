@@ -25,6 +25,7 @@ from firebreak.host import (
 )
 from firebreak.plan import TABLE_SECTORS
 from firebreak.ui import (
+    ARGUMENTS,
     PROGRESS,
     SESSION,
     FatalError,
@@ -34,6 +35,7 @@ from firebreak.ui import (
     reseat,
     say,
     title,
+    warn,
 )
 
 if TYPE_CHECKING:
@@ -43,6 +45,7 @@ if TYPE_CHECKING:
 
 BCB = "misc"
 BCB_COMMAND_SIZE = 32
+CLEARED = "cleared"
 CLEAR_BOOT0 = (
     "d=dd; toybox dd --help >/dev/null 2>&1 && d='toybox dd'; "
     "echo 0 > /sys/block/mmcblk0boot0/force_ro; "
@@ -183,6 +186,46 @@ def clear_boot0() -> None:
         message="boot0 did not read back, so whether its header cleared is unknown;"
         " nothing else was written"
     )
+
+
+def clear_recovery_command() -> None:
+    device = ARGUMENTS.target.device if ARGUMENTS.target else SESSION.device
+    if device is None or not device.keeps_recovery_command:
+        return
+    try:
+        raw = read_sectors(count=TABLE_SECTORS, start=0)
+        partition = partition_map(entries=raw[2 * SECTOR_SIZE :][:ENTRIES_SIZE]).get(
+            BCB
+        )
+        if partition is None:
+            return
+        held = read_sectors(count=1, start=partition.first)[:BCB_COMMAND_SIZE]
+    except (FatalError, OSError, subprocess.TimeoutExpired):
+        warn(
+            text=f"{BCB} could not be read, so firebreak cannot tell whether it"
+            f" still asks the {title()}'s bootloader for its recovery. If the"
+            f" {title()} restarts into TWRP each time, that is why."
+        )
+        return
+    if held.rstrip(b"\0") != device.recovery_command:
+        return
+    node = f"{DISK}p{partition.number}"
+    try:
+        detect_dd(asked=adb_shell)
+        read = f"{SESSION.dd} if={node} bs={BCB_COMMAND_SIZE} count=1 2>/dev/null"
+        said = adb_shell(
+            command=f"{SESSION.dd} if=/dev/zero of={node} bs={BCB_COMMAND_SIZE}"
+            f' count=1{no_truncate()} 2>/dev/null; sync; echo "$({read} | wc -c)'
+            f" $({read} | tr -d '\\0' | wc -c) {CLEARED}\""
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        said = ""
+    if last_line(said=said).split() != [str(BCB_COMMAND_SIZE), "0", CLEARED]:
+        warn(
+            text=f"{BCB} still asks the {title()}'s bootloader for its recovery,"
+            f" which this {title()} never clears itself, so it restarts into TWRP"
+            f" until the first {BCB_COMMAND_SIZE} bytes of {node} are zeros."
+        )
 
 
 def detect_dd(*, asked: Callable[..., str]) -> None:
@@ -483,6 +526,7 @@ def wait_for_twrp_start(
         if version[:1].isdigit():
             accept(version=version)
             if "mtp" in adb_shell(command="getprop sys.usb.config"):
+                clear_recovery_command()
                 return
         if time.monotonic() > deadline:
             raise FatalError(

@@ -37,6 +37,7 @@ from firebreak.stock import Shell
 from firebreak.twrp import (
     DISK,
     clear_boot0,
+    clear_recovery_command,
     detect_dd,
     hashed,
     stdin_carries,
@@ -191,6 +192,7 @@ def every_written(
         raise stalled(error=error) from error
     SESSION.boot0_erased = False
     PROGRESS.end()
+    clear_recovery_command()
     passed(message=f"The {title()} holds the bytes of {folder} again.")
     say(
         text="It waits in TWRP. The gaps between partitions were not in the"

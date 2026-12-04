@@ -43,7 +43,10 @@ def test_a_donut_unlock_catches_the_bootrom_through_windows_usb_cache(
     monkeypatch.setenv("FIREBREAK_SIM_SPEED", "1")
     monkeypatch.setenv("FIREBREAK_SIM_USB_CACHE", "10")
     status, said = route(
-        arguments=["unlock"], device="donut", out=tmp_path / "run", start="unplugged"
+        arguments=["unlock", "--device", "donut"],
+        device="donut",
+        out=tmp_path / "run",
+        start="unplugged",
     )
     assert status == 0, verdict(said=said)
     assert "is rooted: Fire OS 6" in said, verdict(said=said)

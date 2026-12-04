@@ -772,6 +772,10 @@ reaching its state by hand first.
   shows no light and names nothing until its bootrom answers. Where the name
   is only wording, as it is for a hold that writes nothing, a run says `Echo`
   and carries on.
+- The one exception is a bootrom whose hardware code more than one device
+  reports, which names none of them. There the run asks, or takes the answer
+  from `--device`, and the IDME check before any write stands behind the
+  answer: see [Naming it](#naming-it).
 - Every message names the Echo from what the run has read, which for these
   commands is a device and never a target: a run with no target says `Echo`
   where it knows the name, as `firebreak short --device biscuit`
@@ -4747,3 +4751,84 @@ the Spot's restore, below.
   written to `/data` after the backup was not there after the restore. `reboot`
   then reached `sys.boot_completed` 1 in 37 s with root adb, SELinux Enforcing,
   and its Wi-Fi network.
+
+### Echo Input
+
+#### Naming it
+
+- Its bootrom answers as a donut's does. On 2026-12-18 an Input read hardware
+  code `0x8167`, sub code `0x8a00`, hardware version `0xcb00`, software
+  version `0x1` and target config `0xe5`, each the donut's value. Nothing a
+  bootrom gives before the exploit tells the two apart. The ME ID is unique to
+  each chip, so it names no model.
+- So the hardware code now maps to every device that reports it. Where one
+  device has the code, the code names it, as before. Where several do, the
+  run first writes the bootrom's watchdog off. The bootrom then outlives the
+  answer and the kit's download that comes after the read. A device the run
+  already named is kept, and a run named as a device that does not share the
+  code is refused as before. Otherwise the run lists the devices and asks
+  which one this is. With `--force`, or where the input is
+  not a terminal, the run stops and names each `--device` that would answer
+  it. Each command takes `--device` for this one question, and for a device
+  that shares no bootrom it still refuses the option. The name answers only
+  the question: it does not name the Echo for any other step. The first
+  `stock` run on the Input started in its bootrom and was named a donut.
+- A run with no terminal, or with `--force`, that meets a donut in its
+  bootrom therefore needs `--device donut`, where the code once named it
+  alone. Telling the two apart without an answer would mean starting a
+  kit's payload before the run knows which kit fits, and a donut's kit on
+  an Input is not measured.
+- `twrp` that meets an unnamed Echo in its bootrom reads its hardware code
+  for this question alone. A code no two devices share stops the run there,
+  with no payload started, as it did before the question existed.
+- An answer is a guess that nothing has checked yet, so it is safe only
+  because of the IDME check. The Input's `device_type_id` is
+  `A1JJ0KFC4ZPNJ3`, read from its own IDME. Before any write, the kamakiri
+  route reads IDME and stops when that ID is not in it. A donut gives
+  `A32DOYMUN6DTXA` there, so a wrong answer stops the run with nothing
+  written.
+- Stock Fire OS starts with adb off, so a stock Input reads as `none`, and
+  the run names it from its USB product, `AEOCK`. From there it gets the
+  adb-off advice, the password and the hold that
+  [One command per entry point](#one-command-per-entry-point) covers, as a
+  donut does. Before `none` named an Echo, a run that started there met the
+  Input's bootrom with no name. On 2026-12-18 a run on an Input on stock
+  Fire OS, started with no `--device`, named it from `AEOCK`, asked for the
+  password, and then took the hold.
+
+#### Its misc command
+
+- firebreak reaches the Input's TWRP from Fire OS as it does a donut's: it
+  writes `boot-recovery` over the first 32 bytes of `misc` and sends a plain
+  reboot. On a donut, kaeru reads the command and clears it: its image holds
+  `%s: Bootloader command pending.`, `boot-recovery` and
+  `bootonce-bootloader`. The Input kit's kaeru holds none of the three. The
+  Input still reaches TWRP, because the LK's own recovery path reads
+  `boot-recovery`, but nothing clears it, TWRP 3.7.0_9-0 included. So every
+  later reboot started TWRP again.
+- Measured on 2026-12-18. A `backup` started from rooted Fire OS read `misc`
+  with `boot-recovery` in it, and a `restore` of that backup wrote it back, so
+  `firebreak reboot` landed in TWRP each time, which read as a boot loop.
+  Every other Echo backup here, the two donuts' included, holds an empty
+  command field. `bootonce-bootloader` written the same way started Fire OS
+  in 19 s rather than fastboot, and the field read as zeros afterwards.
+- So `keeps_recovery_command` marks the Input. Once TWRP answers, and again at
+  the end of a `restore`, firebreak zeroes the first 32 bytes of `misc` where
+  they hold the recovery command, and reads them back. A backup then reads a
+  clean `misc`, and a run stopped part way does not leave the Input starting
+  TWRP. Any other command is left alone. Where the zeros do not read back,
+  or `misc` cannot be read or written in time, the run warns and goes on.
+- The same flag routes the restart between `unlock fireos6`'s two slot
+  installs. The donut asks for fastboot there, then for TWRP from it. On
+  2026-12-18 an Input asked that way started the new Fire OS 8888 with adb off,
+  and the run stopped after 120 s with no fastboot. The Input writes
+  `boot-recovery` and restarts, and the field is cleared once TWRP answers.
+- `firebreak fastboot` and `twrp` reach the Input's fastboot with `adb
+  reboot bootloader`, which the donut does not take. On 2026-12-19 an Input
+  on rooted 8888, on kamakiri's LK, took it and answered fastboot as
+  `CUPCAKE` with `unlock_status: true`, and `firebreak fastboot` then took
+  it there from rooted Fire OS in 6 s. `bootonce-bootloader` in `misc`
+  starts Fire OS instead, as above. Read in an emulator of the stock LK, the
+  kernel's reboot into the bootloader sets bit 2 of a watchdog register that
+  outlives the reset, the preloader leaves it, and the LK enters fastboot on
+  it. That stock side is not yet run on an Input.

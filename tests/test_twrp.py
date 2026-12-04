@@ -13,6 +13,7 @@ import pytest
 from firebreak import twrp
 from firebreak.android import gpt
 from firebreak.devices import BISCUIT, DONUT
+from firebreak.devices.cupcake import CUPCAKE
 from firebreak.ui import FatalError, explained
 
 if TYPE_CHECKING:
@@ -301,6 +302,88 @@ def test_a_reboot_waits_where_it_was_sent(
     twrp.reboot(label="waiting", **options)
     assert ran == [{"arguments": arguments, "check": True, "timeout": 60}]
     assert begun == [{"estimate": estimate, "label": "waiting"}]
+
+
+@pytest.mark.parametrize(
+    ("device", "command", "cleared"),
+    [
+        (CUPCAKE, b"boot-recovery", True),
+        (CUPCAKE, b"bootonce-bootloader", False),
+        (CUPCAKE, b"", False),
+        (DONUT, b"boot-recovery", False),
+        (None, b"boot-recovery", False),
+    ],
+)
+def test_a_recovery_command_is_cleared_only_where_the_echo_keeps_it(
+    *,
+    adb: FakeAdb,
+    cleared: bool,
+    command: bytes,
+    device: object,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(name="target", target=twrp.ARGUMENTS, value=None)
+    monkeypatch.setattr(name="device", target=twrp.SESSION, value=device)
+    adb.raws = [bcb_table(), command.ljust(512, b"\0")]
+    adb.answers[twrp.CLEARED] = [f"32 0 {twrp.CLEARED}"]
+    twrp.clear_recovery_command()
+    wrote = adb.commands(holding=twrp.CLEARED)
+    assert bool(wrote) is cleared
+    if cleared:
+        assert f"of={twrp.DISK}p1 bs=32 count=1" in wrote[0]
+
+
+def test_a_recovery_command_needs_a_misc_partition_to_clear(
+    *, adb: FakeAdb, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(name="target", target=twrp.ARGUMENTS, value=None)
+    monkeypatch.setattr(name="device", target=twrp.SESSION, value=CUPCAKE)
+    adb.raws = [bcb_table(name="expdb")]
+    twrp.clear_recovery_command()
+    assert adb.commands(holding=twrp.CLEARED) == []
+
+
+def test_a_recovery_command_read_that_times_out_is_warned_about(
+    *, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def stalled(**_: object) -> bytes:
+        raise subprocess.TimeoutExpired(cmd="adb", timeout=60)
+
+    monkeypatch.setattr(name="target", target=twrp.ARGUMENTS, value=None)
+    monkeypatch.setattr(name="device", target=twrp.SESSION, value=CUPCAKE)
+    monkeypatch.setattr(name="read_sectors", target=twrp, value=stalled)
+    twrp.clear_recovery_command()
+    assert "could not be read" in " ".join(capsys.readouterr().out.split())
+
+
+def test_a_recovery_command_that_cannot_be_read_is_warned_about(
+    *,
+    adb: FakeAdb,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(name="target", target=twrp.ARGUMENTS, value=None)
+    monkeypatch.setattr(name="device", target=twrp.SESSION, value=CUPCAKE)
+    adb.raws = [bcb_table()[:100]]
+    twrp.clear_recovery_command()
+    assert "could not be read" in " ".join(capsys.readouterr().out.split())
+    assert adb.commands(holding=twrp.CLEARED) == []
+
+
+@pytest.mark.parametrize("answer", ["32 13", "0 0"], ids=["kept", "unread"])
+def test_a_recovery_command_that_stays_set_is_warned_about(
+    *,
+    adb: FakeAdb,
+    answer: str,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(name="target", target=twrp.ARGUMENTS, value=None)
+    monkeypatch.setattr(name="device", target=twrp.SESSION, value=CUPCAKE)
+    adb.raws = [bcb_table(), b"boot-recovery".ljust(512, b"\0")]
+    adb.answers[twrp.CLEARED] = [f"{answer} {twrp.CLEARED}"]
+    twrp.clear_recovery_command()
+    assert "restarts into TWRP" in " ".join(capsys.readouterr().out.split())
 
 
 @pytest.mark.parametrize(

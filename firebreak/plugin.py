@@ -43,9 +43,11 @@ class Device:
     full_restore: bool = True
     hardware_code: int | None = None
     hides_updater: bool = True
+    keeps_recovery_command: bool = False
     layouts: tuple[Layout, ...] = ()
     models: frozenset[str] = frozenset()
     named_by_bootloader: bool = True
+    reboots_into_fastboot: bool = False
     recovery_command: bytes = b""
     short_gesture: str = ""
     thread: str = ""

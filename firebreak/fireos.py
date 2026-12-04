@@ -631,9 +631,12 @@ def install_fireos6(*, wipe: bool) -> None:
     if wipe:
         wipe_userdata()
     update = "/sdcard/update.zip"
-    command = ARGUMENTS.target.device.fastboot_command
+    device = ARGUMENTS.target.device
+    command = device.fastboot_command
     for index, slot in enumerate(iterable=("first", "second")):
-        if index and command:
+        if index and device.keeps_recovery_command:
+            twrp_by_recovery(command=device.recovery_command)
+        elif index and command:
             twrp_by_fastboot(command=command)
         PROGRESS.begin(
             estimate=135,
@@ -1289,6 +1292,12 @@ def twrp_by_fastboot(*, command: bytes) -> None:
             + ". "
             + again()
         )
+    wait_for_twrp()
+
+
+def twrp_by_recovery(*, command: bytes) -> None:
+    ask_fastboot(command=command, what="TWRP")
+    run(arguments=["adb", "reboot"], check=True, timeout=60)
     wait_for_twrp()
 
 

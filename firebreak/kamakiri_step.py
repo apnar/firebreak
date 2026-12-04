@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import subprocess
 import time
 from typing import TYPE_CHECKING
@@ -9,12 +10,8 @@ from firebreak import bootrom
 from firebreak.bootrom_step import bootloader_plan, unwritten
 from firebreak.emmc import EmmcArea
 from firebreak.host import MORE_THAN_ONE, NO_ACCESS, getvar, in_fastboot, rerun
-from firebreak.kamakiri.donut_v1_0_0 import (
-    STAGE1_SHA256,
-    Client,
-    check_stage,
-    start_stage2,
-)
+from firebreak.kamakiri import cupcake_v1_0_0, donut_v1_0_0
+from firebreak.kamakiri.donut_v1_0_0 import Client, start_stage2
 from firebreak.mediatek import kamakiri
 from firebreak.mediatek.libusb import (
     NoAccessError,
@@ -31,7 +28,6 @@ from firebreak.mediatek.usbdl import (
     PORT_POLL_INTERVAL,
     Bootrom,
     HandshakeTimeoutError,
-    ProtocolMismatchError,
     ShortReadError,
     UsbdlError,
 )
@@ -55,6 +51,10 @@ if TYPE_CHECKING:
     from firebreak.plugin import Unlock
 
 BOOTROM_WAIT = 10 * MINUTE
+CLIENTS: dict[str, type[Client]] = {
+    cupcake_v1_0_0.STAGE1_SHA256: cupcake_v1_0_0.Client,
+    donut_v1_0_0.STAGE1_SHA256: donut_v1_0_0.Client,
+}
 FASTBOOT_TRIES = 30
 IDME_BLOCKS = 64
 IDME_MAGIC = b"beefdeed"
@@ -193,18 +193,19 @@ def close(*, client: Bootrom | Client) -> None:
 
 def exploited(*, client: Bootrom, source: pathlib.Path) -> Client:
     stage1 = (source / STAGE1).read_bytes()
-    try:
-        check_stage(data=stage1, label="stage1.bin", wanted=STAGE1_SHA256)
-    except ProtocolMismatchError as error:
+    found = hashlib.sha256(stage1).hexdigest()
+    if found not in CLIENTS:
         close(client=client)
         raise FatalError(
-            message=f"the kit's payload is not the one this run speaks: {error}."
-            f" {unwritten()} Unplug the {title()}."
-        ) from error
+            message="the kit's payload is not one this run speaks: stage1.bin has"
+            f" SHA-256 {found}. {unwritten()} Unplug the {title()}."
+        )
     try:
         client.disable_watchdog()
         kamakiri.start_stage1(bootrom=client, stage1=stage1)
-        return start_stage2(stage1=client, stage2=(source / STAGE2).read_bytes())
+        return start_stage2(
+            client=CLIENTS[found], stage1=client, stage2=(source / STAGE2).read_bytes()
+        )
     except (OSError, UsbdlError) as error:
         close(client=client)
         raise FatalError(

@@ -19,6 +19,7 @@ from conftest import ADB_KEY
 
 from firebreak import fireos
 from firebreak.devices import BISCUIT, DONUT, RADAR, TARGETS, biscuit
+from firebreak.devices.cupcake import CUPCAKE
 from firebreak.devices.rook import BUILD, ROOK
 from firebreak.ui import FatalError
 
@@ -1514,6 +1515,30 @@ def test_fire_os_6_restarts_a_donut_into_twrp_through_fastboot(
     with pytest.raises(FatalError, match="took neither command"):
         fireos.twrp_by_fastboot(command=b"x")
     assert fireos.install_steps() == fireos.INSTALL_STEPS + 1
+
+
+@pytest.mark.usefixtures("fireos6")
+def test_fire_os_6_restarts_an_echo_input_into_twrp_through_its_recovery_command(
+    *, adb: FakeAdb, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        name="target", target=fireos.ARGUMENTS, value=TARGETS[CUPCAKE]["fireos6"]
+    )
+    asked: list[tuple[bytes, str]] = []
+    monkeypatch.setattr(
+        name="ask_fastboot",
+        target=fireos,
+        value=lambda **options: asked.append((options["command"], options["what"])),
+    )
+    monkeypatch.setattr(
+        name="in_fastboot",
+        target=fireos,
+        value=lambda: pytest.fail("the Echo Input's kaeru has no fastboot command"),
+    )
+    fireos.install_fireos6(wipe=True)
+    assert asked == [(CUPCAKE.recovery_command, "TWRP")]
+    assert ["adb", "reboot", "recovery"] not in adb.asked
+    assert ["adb", "reboot"] in adb.asked
 
 
 @pytest.mark.usefixtures("fireos6")

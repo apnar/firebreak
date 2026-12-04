@@ -9,6 +9,7 @@ import pytest
 from firebreak import cache, fireos, identify, route, stock, twrp, unlock
 from firebreak.devices import BISCUIT, DONUT, RADAR, TARGETS, biscuit, radar
 from firebreak.devices.biscuit import BUILDS
+from firebreak.devices.cupcake import CUPCAKE
 from firebreak.devices.rook import ROOK
 from firebreak.plugin import Author, ClearBoot0Header, Device
 
@@ -1889,6 +1890,20 @@ def test_the_background_downloads_leave_the_browser_to_the_run(
         route.root()
     assert run.started == 1
     assert list(route.DOWNLOADS) == [route.ota_build]
+
+
+def test_the_echo_input_s_credit_names_ben_with_rortiz2_s_help(
+    *, capsys: pytest.CaptureFixture[str]
+) -> None:
+    route.credit_note(target=TARGETS[CUPCAKE]["fireos6"])
+    out = " ".join(capsys.readouterr().out.split())
+    assert (
+        "kamakiri, the unlock this run used, is the work of Ben Grisdale"
+        " (bengris32), with the help of Roger Ortiz (Rortiz2):"
+        " https://github.com/bengris32 " in out
+    )
+    assert "To donate to Ben: - https://paypal.me/bengris32" in out
+    assert "R0rt1z2" not in out
 
 
 def test_the_session_takes_the_marker_after_the_first_probe(

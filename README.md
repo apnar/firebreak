@@ -1,8 +1,8 @@
 # firebreak
 
 firebreak unlocks and roots an Echo Dot (2nd Generation), an Echo (2nd
-Generation), an Echo Dot (3rd Generation), an Echo Spot (1st Generation) or an
-Echo Show 5 (2nd Generation) over USB, or returns it to stock.
+Generation), an Echo Dot (3rd Generation), an Echo Spot (1st Generation), an
+Echo Show 5 (2nd Generation) or an Echo Input over USB, or returns it to stock.
 Run it again with another target to move the device. A stopped run picks up
 where it left off.
 
@@ -15,6 +15,8 @@ where it left off.
 > - [Echo Dot (3rd Generation), donut](https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-dot-3rd-gen-2018-donut.4801400/)
 > - [Echo Spot (1st Generation), rook](https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-spot-2017-rook.4754878/)
 > - [Echo Show 5 (2nd Generation), cronos](https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-show-5-2nd-gen-2021-cronos.4772596/)
+> - [Echo Input, cupcake](https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-input-2018-cupcake.4797603/),
+>   by [Ben Grisdale (bengris32)](https://github.com/bengris32) with Rortiz2's help
 >
 > To support that work:
 >
@@ -145,9 +147,10 @@ usage: firebreak [-h] [--credits] [--no-update-check] [--verbose] [--version]
                  COMMAND ...
 
 Change the firmware on an Echo Dot (2nd Generation), an Echo (2nd
-Generation), an Echo Dot (3rd Generation), an Echo Spot (1st Generation) or an
-Echo Show 5 (2nd Generation) over USB: unlock it, or return it to stock. It
-discovers what state the Echo is in and moves it toward the target.
+Generation), an Echo Dot (3rd Generation), an Echo Spot (1st Generation), an
+Echo Show 5 (2nd Generation) or an Echo Input over USB: unlock it, or return it
+to stock. It discovers what state the Echo is in and moves it toward the
+target.
 
 positional arguments:
   COMMAND            the command to run, one of those listed below
@@ -183,6 +186,16 @@ commands for the Echo Show 5 (2nd Generation):
         root adb on Fire OS 6 8892, installed over an older build if need
         be, which keeps the Echo's setup; with --factory-reset, the Echo
         erased.
+
+commands for the Echo Input:
+  stock [BUILD]
+      Amazon's Fire OS BUILD, 8888 when left out, which erases the whole
+      Echo and locks it again.
+  unlock [TARGET], where TARGET is one of:
+    fireos6, the default
+        boot-root.zip's root adb on Fire OS 6 8888, installed over an older
+        Fire OS 6 if need be, which keeps the Echo's setup; with
+        --factory-reset, Fire OS 6 8888, with the Echo erased.
 
 commands for the Echo Dot (3rd Generation):
   stock [BUILD]
@@ -354,6 +367,12 @@ firebreak automates work that other people did first.
   [PayPal](https://www.paypal.com/paypalme/R0rt1z2/),
   [Ko-fi](https://ko-fi.com/r0rt1z2) and
   [GitHub Sponsors](https://github.com/sponsors/R0rt1z2).
+- [Ben Grisdale (bengris32)](https://github.com/bengris32) made
+  kamakiri-cupcake, the unlock for the [Echo Input](https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-input-2018-cupcake.4797603/),
+  with the help of Rortiz2, from
+  [its source](https://github.com/R0rt1z2/kamakiri/tree/mt8516-cupcake). He
+  also helped Rortiz2 with amonet-koboreru, a preloader exploit.
+  [Donate to Ben](https://paypal.me/bengris32).
 - AntiEngineer helped find the pins and bring up UART on a Dot.
 - [topjohnwu](https://github.com/topjohnwu/Magisk) wrote Magisk, which roots
   Fire OS 5.

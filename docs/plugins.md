@@ -64,7 +64,11 @@ A device whose Android does not take `adb reboot bootloader` names the
 bootloader command that reaches its fastboot instead, `fastboot_command`, which
 `firebreak fastboot` writes over the first 32 bytes of `misc` before a plain
 reboot. donut is the one that needs it, `bootonce-bootloader`; a device that
-leaves it empty is rebooted into its bootloader the ordinary way.
+leaves it empty is rebooted into its bootloader the ordinary way. cupcake
+also sets `reboots_into_fastboot`: its Android takes `adb reboot bootloader`,
+so `firebreak fastboot` and `twrp` reboot it the ordinary way, while the
+`fastboot_command` it keeps still shapes how `stock` and `unlock fireos6`
+end and count their steps, as they were measured.
 `recovery_command` does the same for TWRP from rooted Fire OS, where `adb
 reboot recovery` is not reliable: donut's is `boot-recovery`.
 

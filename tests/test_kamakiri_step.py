@@ -196,7 +196,7 @@ def test_a_stage1_the_client_does_not_speak_is_refused_before_the_watchdog(
     made = tmp_path / kamakiri_step.STAGE1
     made.parent.mkdir(exist_ok=True, parents=True)
     made.write_bytes(b"not the kit's stage1")
-    with pytest.raises(expected_exception=FatalError, match="not the one this run"):
+    with pytest.raises(expected_exception=FatalError, match="not one this run speaks"):
         kamakiri_step.exploited(client=client, source=tmp_path)
     assert client.did == []
     assert client.port.closed
@@ -285,9 +285,9 @@ def test_an_exploit_that_fails_says_the_echo_was_not_written(
 
     monkeypatch.setattr(name="start_stage1", target=kamakiri_step.kamakiri, value=fails)
     monkeypatch.setattr(
-        name="STAGE1_SHA256",
+        name="CLIENTS",
         target=kamakiri_step,
-        value=hashlib.sha256(b"payload").hexdigest(),
+        value={hashlib.sha256(b"payload").hexdigest(): kamakiri_step.Client},
     )
     for name in (kamakiri_step.STAGE1, kamakiri_step.STAGE2):
         made = tmp_path / name

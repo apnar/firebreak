@@ -46,6 +46,7 @@ from firebreak.ui import (
     show,
     this_command,
     title,
+    warn,
 )
 from firebreak.unlock import (
     amonet_chain,
@@ -77,9 +78,18 @@ FASTBOOTS = frozenset({
     State.STOCK_FIREOS5_FASTBOOT,
 })
 HARDWARE_CODES = {
-    unlock.device.hardware_code: unlock.device
-    for unlock in KAMAKIRI_UNLOCKS.values()
-    if unlock.device.hardware_code is not None
+    code: tuple(
+        sorted(
+            (
+                unlock.device
+                for unlock in KAMAKIRI_UNLOCKS.values()
+                if unlock.device.hardware_code == code
+            ),
+            key=lambda device: device.title,
+        )
+    )
+    for code in {unlock.device.hardware_code for unlock in KAMAKIRI_UNLOCKS.values()}
+    if code is not None
 }
 LOCKED_FASTBOOTS = frozenset({State.STOCK_FASTBOOT, State.STOCK_FIREOS5_FASTBOOT})
 LOCKED = frozenset({State.STOCK_BOOTED, *LOCKED_FASTBOOTS})
@@ -250,14 +260,14 @@ def awaiting() -> str:
     )
 
 
-def bootrom_device() -> Device | None:
+def bootrom_device(*, shared_only: bool = False) -> Device | None:
     if SESSION.read_flash or state() != State.BOOTROM:
         return None
     SESSION.read_flash = True
     live = answering()
     if live is None:
         try:
-            live = reached(erase=None)
+            live = reached(erase=None, shared_only=shared_only)
         except NotAmonetError as error:
             PROGRESS.end()
             SESSION.device = error.device
@@ -471,6 +481,21 @@ def named_from(*, current: State) -> None:
         SESSION.device = identify(found=found).device
 
 
+def not_amonet(*, client: Bootrom, shared_only: bool) -> None:
+    sharing = HARDWARE_CODES.get(SESSION.hardware_code)
+    if not (sharing or shared_only):
+        return
+    named = sharing_device(client=client, sharing=sharing) if sharing else None
+    with contextlib.suppress(OSError):
+        client.port.close()
+    if named is not None:
+        raise NotAmonetError(device=named)
+    raise FatalError(
+        message=f"the {known()} reads as {shown(current=State.BOOTROM)},"
+        f" which nothing here can reach a {TWRP} from." + WAYS_OUT[State.BOOTROM]
+    )
+
+
 def noticed() -> None:
     if SESSION.device is None:
         SESSION.device = identify().device
@@ -512,7 +537,7 @@ def quiet() -> str:
     )
 
 
-def reached(*, erase: Callable[[], str] | None) -> Client:
+def reached(*, erase: Callable[[], str] | None, shared_only: bool = False) -> Client:
     payload = None if deferred(erase=erase) else amonet_payload()
     if SESSION.short:
         ask_for_short()
@@ -530,11 +555,7 @@ def reached(*, erase: Callable[[], str] | None) -> Client:
         return live
     if client is None:
         raise FatalError(message=f"the {known()} did not reach its bootrom.")
-    named = HARDWARE_CODES.get(SESSION.hardware_code)
-    if named is not None:
-        with contextlib.suppress(OSError):
-            client.port.close()
-        raise NotAmonetError(device=named)
+    not_amonet(client=client, shared_only=shared_only)
     if payload is None:
         payload = held_payload(client=client)
     if not SESSION.short:
@@ -609,6 +630,53 @@ def rooted_to_twrp() -> None:
     restart_into_twrp(device=known_device())
 
 
+def sharing_device(*, client: Bootrom, sharing: tuple[Device, ...]) -> Device:
+    with contextlib.suppress(OSError, UsbdlError):
+        client.disable_watchdog()
+    for named in (SESSION.device, SESSION.bootrom_answer):
+        if named in sharing:
+            return named
+    if len(sharing) == 1:
+        return sharing[0]
+    if SESSION.device is not None:
+        with contextlib.suppress(OSError):
+            client.port.close()
+        raise FatalError(
+            message="this Echo's bootrom answers as an "
+            + " or an ".join(device.title for device in sharing)
+            + f" does, not as the {SESSION.device.title} this run expected."
+            f" {unwritten()} Unplug it."
+        )
+    names = ", ".join(f"--device {device.name}" for device in sharing)
+    if SESSION.no_wait or not (sys.stdin.isatty() and sys.stdout.isatty()):
+        with contextlib.suppress(OSError):
+            client.port.close()
+        raise FatalError(
+            message="this Echo's bootrom answers as each of these does, and"
+            f" nothing else here names it: {names}. {unwritten()} Run"
+            f" {this_command()} again with the one it is."
+        )
+    PROGRESS.end()
+    warn(
+        text="This Echo's bootrom answers the same as each of these, so only"
+        " you can say which it is:"
+    )
+    for number, device in enumerate(sharing, start=1):
+        show(text=f"  {number}. {device.title} ({device.name})")
+    try:
+        answer = input("Type its number: ").strip()
+    except EOFError as error:
+        raise FatalError(message="Nothing was written.", prefix="") from error
+    if answer not in {str(number) for number in range(1, len(sharing) + 1)}:
+        raise FatalError(message="Nothing was written.", prefix="")
+    chosen = sharing[int(answer) - 1]
+    say(
+        text=f"Before anything is written, the run reads this Echo's IDME and"
+        f" stops if it does not name an {chosen.title}."
+    )
+    return chosen
+
+
 def short_entry() -> None:
     PROGRESS.steps = None
     SESSION.short = True
@@ -620,8 +688,9 @@ def short_entry() -> None:
 
 
 def to_fastboot() -> None:
-    command = known_device().fastboot_command
-    if not command:
+    device = known_device()
+    command = device.fastboot_command
+    if not command or device.reboots_into_fastboot:
         reboot(into="bootloader", label="restarting into fastboot")
         return
     ask_fastboot(command=command)
@@ -645,6 +714,8 @@ def twrp_entry(  # ruff: ignore[complex-structure]
         taken = SESSION.device is None and named in KAMAKIRI_UNLOCKS
         if taken:
             SESSION.device = named
+        if SESSION.device is None:
+            bootrom_device(shared_only=True)
         device = known_device()
         if device not in KAMAKIRI_UNLOCKS:
             raise FatalError(
