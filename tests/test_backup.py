@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from firebreak import backup, twrp
+from firebreak import backup, restore, twrp, ui
 from firebreak.devices import CROWN, RADAR
 from firebreak.devices.radar import BUILDS
 from firebreak.devices.rook import ROOK
@@ -27,7 +27,15 @@ CID = "0123456789abcdef" * 2
 IMAGE = b"I" * 2048
 KB = b"K" * 2048
 LAST_USABLE = 66
+NUMBER = BUILDS["8149"].name.rsplit(maxsplit=1, sep="_")[1].removesuffix(".bin")
+BASE = (b"\nro.build.version.number=" + NUMBER.encode() + b"\n").ljust(
+    backup.BLOCK, b"\0"
+) + bytes(range(256)) * 16 * 15
+
+
 SYSTEM = IMAGE + b"T" * 2048
+
+
 USERDATA = b"U" * 11 * 512
 
 
@@ -73,6 +81,12 @@ def faked(
         ]
 
 
+def ota_at_hand(*, build: str = "8149") -> None:
+    path = backup.CACHE / BUILDS[build].name
+    path.write_bytes(data=b"ota")
+    ui.SESSION.verified.add(path)
+
+
 def primary_table() -> bytes:
     entries = bytearray(128 * 128)
     for index, (first, last, name) in enumerate((
@@ -112,6 +126,151 @@ def restored(*, area: dict, folder: pathlib.Path) -> bytes:
         else:
             data += IMAGE[: extent["length"]]
     return data
+
+
+def stored_from(
+    *,
+    base: bytes = BASE,
+    held: bytes,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: pathlib.Path,
+) -> tuple[pathlib.Path, dict, list[backup.Image], backup.Image]:
+    image = backup.Image(
+        build="8149",
+        image="system",
+        sha256=hashlib.sha256(base).hexdigest(),
+        size=len(base),
+    )
+    ota_at_hand()
+    base_path = tmp_path / "base.img"
+    base_path.write_bytes(data=base)
+    monkeypatch.setattr(name="ota_image", target=backup, value=lambda **_: base_path)
+
+    def read(*, local: pathlib.Path, **_: object) -> tuple[int, str, str, list]:
+        local.write_bytes(data=held)
+        return (
+            len(held),
+            hashlib.md5(held, usedforsecurity=False).hexdigest(),
+            hashlib.sha256(held).hexdigest(),
+            [],
+        )
+
+    monkeypatch.setattr(name="checked_read", target=backup, value=read)
+    folder = tmp_path / "out"
+    folder.mkdir()
+    record, matches = backup.stored(
+        area=backup.Area(name="system", node=f"{twrp.DISK}p2", size=len(held)),
+        device=RADAR,
+        folder=folder,
+        images=[image],
+        rate=1,
+    )
+    return folder, record, matches, image
+
+
+def test_a_changed_ota_partition_keeps_only_the_blocks_that_differ(
+    *, monkeypatch: pytest.MonkeyPatch, tmp_path: pathlib.Path
+) -> None:
+    held = bytearray(BASE)
+    held[backup.BLOCK + 5] ^= 0xFF
+    held[2 * backup.BLOCK + 9] ^= 0xFF
+    held[-1] ^= 0xFF
+    folder, record, matches, image = stored_from(
+        held=bytes(held), monkeypatch=monkeypatch, tmp_path=tmp_path
+    )
+    assert matches == [image]
+    assert record["extents"] == []
+    assert record["patches"] == {
+        "file": "system.patch.gz",
+        "runs": [
+            [backup.BLOCK, 2 * backup.BLOCK],
+            [len(BASE) - backup.BLOCK, backup.BLOCK],
+        ],
+    }
+    (area,) = backup.named(builds=BUILDS, found=[(record, matches)])
+    assert area["extents"][0]["kind"] == "ota"
+    assert area["extents"][0]["length"] == len(BASE)
+    base_path = tmp_path / "base.img"
+    monkeypatch.setattr(name="ota_image", target=restore, value=lambda **_: base_path)
+    rebuilt = restore.built(area=area, device=RADAR, folder=folder, work=tmp_path)
+    assert rebuilt.read_bytes() == bytes(held)
+
+
+def test_a_partition_changed_too_much_is_copied_whole(
+    *, monkeypatch: pytest.MonkeyPatch, tmp_path: pathlib.Path
+) -> None:
+    held = BASE[: backup.BLOCK] + bytes(len(BASE) - backup.BLOCK)
+    folder, record, matches, _ = stored_from(
+        held=held, monkeypatch=monkeypatch, tmp_path=tmp_path
+    )
+    assert matches == []
+    assert "patches" not in record
+    assert record["extents"] == [
+        {"file": "system.gz", "kind": "copy", "length": len(held)}
+    ]
+    assert not (folder / "system.patch.gz").exists()
+
+
+def test_a_partition_is_patched_from_the_first_image_close_enough(
+    *, monkeypatch: pytest.MonkeyPatch, tmp_path: pathlib.Path
+) -> None:
+    other = BUILDS["8888"].name.rsplit(maxsplit=1, sep="_")[1].removesuffix(".bin")
+    held = BASE + (b"\nro.build.version.number=" + other.encode() + b"\n").ljust(
+        backup.BLOCK, b"\0"
+    )
+    far = tmp_path / "far.img"
+    far.write_bytes(data=bytes(len(held)))
+    near = tmp_path / "near.img"
+    near.write_bytes(data=BASE + bytes(backup.BLOCK))
+    bases = {"8149": near, "8888": far}
+    images = [
+        backup.Image(build=build, image="system", sha256="", size=len(held))
+        for build in ("8888", "8149")
+    ]
+    for build in bases:
+        ota_at_hand(build=build)
+    monkeypatch.setattr(
+        name="ota_image",
+        target=backup,
+        value=lambda *, extent, **_: bases[extent["build"]],
+    )
+    local = tmp_path / "system.img.part"
+    local.write_bytes(data=held)
+    area = backup.Area(name="system", node=f"{twrp.DISK}p2", size=len(held))
+    matches, patches = backup.patched(
+        area=area, device=RADAR, folder=tmp_path, images=images, local=local
+    )
+    assert matches == images[1:]
+    assert patches == {
+        "file": "system.patch.gz",
+        "runs": [[len(BASE), backup.BLOCK]],
+    }
+
+
+@pytest.mark.parametrize(
+    "error", [FatalError(message="not the one the backup names"), OSError(28, "full")]
+)
+def test_a_partition_whose_ota_image_cannot_be_had_is_copied_whole(
+    *, error: Exception, monkeypatch: pytest.MonkeyPatch, tmp_path: pathlib.Path
+) -> None:
+    def refused(**_: object) -> None:
+        raise error
+
+    held = BASE[:-1] + b"X"
+    image = backup.Image(
+        build="8149",
+        image="system",
+        sha256=hashlib.sha256(BASE).hexdigest(),
+        size=len(BASE),
+    )
+    ota_at_hand()
+    monkeypatch.setattr(name="ota_image", target=backup, value=refused)
+    local = tmp_path / "system.img.part"
+    local.write_bytes(data=held)
+    area = backup.Area(name="system", node=f"{twrp.DISK}p2", size=len(held))
+    assert backup.patched(
+        area=area, device=RADAR, folder=tmp_path, images=[image], local=local
+    ) == ([], None)
 
 
 def test_an_echo_spot_estimates_its_backup_at_its_own_rate() -> None:
@@ -257,11 +416,58 @@ def test_backup_refuses_a_directory_with_files(
         backup.backup(directory=str(tmp_path / "held"), force=False)
 
 
+def test_based_on_needs_a_build_number_an_image_and_its_ota_at_hand(
+    *, tmp_path: pathlib.Path
+) -> None:
+    image = backup.Image(build="8149", image="system", sha256="", size=len(BASE))
+    area = backup.Area(name="system_a", node=f"{twrp.DISK}p2")
+    local = tmp_path / "system_a.img.part"
+    local.write_bytes(data=BASE)
+    assert backup.based_on(area=area, device=RADAR, images=[image], local=local) == []
+    (backup.CACHE / BUILDS["8149"].name).write_bytes(data=b"ota")
+    assert backup.based_on(area=area, device=RADAR, images=[image], local=local) == []
+    ota_at_hand()
+    assert backup.based_on(area=area, device=RADAR, images=[image], local=local) == [
+        image
+    ]
+    boot = backup.Area(name="boot", node=f"{twrp.DISK}p1")
+    assert backup.based_on(area=boot, device=RADAR, images=[image], local=local) == []
+    local.write_bytes(data=BASE + b"\nro.build.version.number=1\n")
+    assert backup.based_on(area=area, device=RADAR, images=[image], local=local) == [
+        image
+    ]
+    local.write_bytes(data=bytes(len(BASE)))
+    assert backup.based_on(area=area, device=RADAR, images=[image], local=local) == []
+
+
+def test_build_numbers_finds_one_across_two_reads(
+    *, monkeypatch: pytest.MonkeyPatch, tmp_path: pathlib.Path
+) -> None:
+    monkeypatch.setattr(name="CHUNK", target=backup, value=16)
+    path = tmp_path / "system.img"
+    path.write_bytes(data=b"\0" * 10 + b"\nro.build.version.number=123\n" + b"\0" * 9)
+    assert backup.build_numbers(path=path) == {b"123"}
+
+
 def test_build_of() -> None:
     assert backup.build_of(label="Fire OS 6 8149") == "8149"
     assert backup.build_of(label="Fire OS 5.5.5.4") == "5.5.5.4"
     assert backup.build_of(label="Fire OS 5.5.0.3-1973") == "5.5.0.3-1973"
     assert not backup.build_of(label="something else")
+
+
+def test_cached_checks_an_ota_once_by_its_sha256() -> None:
+    download = dataclasses.replace(
+        BUILDS["8149"], sha256=hashlib.sha256(b"ota").hexdigest()
+    )
+    path = backup.CACHE / download.name
+    assert not backup.cached(download=download)
+    path.write_bytes(data=b"ota!")
+    assert not backup.cached(download=download)
+    path.write_bytes(data=b"ota")
+    assert backup.cached(download=download)
+    path.write_bytes(data=b"changed")
+    assert backup.cached(download=download)
 
 
 def test_catalog_keeps_only_builds_firebreak_downloads(

@@ -249,8 +249,10 @@ other commands:
       copies of its partition table into DIRECTORY, and write backup.json,
       which says how to put each byte back. A partition that begins with
       an image from an OTA firebreak can download names that image instead
-      of copying it. It starts the Echo's TWRP to read them, which unlocks
-      a locked Echo first and asks before that.
+      of copying it, and one changed from such an image keeps only the
+      blocks that differ, when that OTA is in firebreak's cache. It starts
+      the Echo's TWRP to read them, which unlocks a locked Echo first and
+      asks before that.
   builds
       list every build `stock` takes for each Echo, newest first, with its
       Fire OS version. It needs no Echo.

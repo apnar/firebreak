@@ -15,24 +15,28 @@ from typing import TYPE_CHECKING
 
 from firebreak import __version__, screen
 from firebreak.android.gpt import ENTRIES_SIZE, SECTOR_SIZE, gpt_intact, partition_map
+from firebreak.android.ota import extract
+from firebreak.cache import CACHE, Download, digest, fetch
 from firebreak.devices import BUILDS
 from firebreak.entry import known_device, twrp_entry
 from firebreak.host import PUSH_TRIES, adb_shell, reconnect, run
 from firebreak.plan import TABLE_SECTORS
 from firebreak.report import whole
 from firebreak.twrp import DISK, detect_dd, read_sectors, unmount, wait_for_twrp_start
-from firebreak.ui import PROGRESS, FatalError, passed, say, title
+from firebreak.ui import PROGRESS, SESSION, FatalError, passed, say, title
 
 if TYPE_CHECKING:
-    from firebreak.cache import Download
     from firebreak.plugin import Device
 
+BLOCK = 4096
 BOOT_AREAS = ("boot0", "boot1")
+BUILD_NUMBER = re.compile(rb"\nro\.build\.version\.number=(\d+)\n")
 CATALOGS = pathlib.Path(__file__).parent / "devices"
 CHUNK = 1 << 20
 CID = re.compile(r"[0-9a-f]{32}")
 ECHO_FIELDS = 3
-FORMAT = 1
+FORMAT = 2
+FORMATS = frozenset({1, FORMAT})
 IDENTITY_OK = "identity-ok"
 LABEL = re.compile(r"Fire OS (?:6 )?(\S+)")
 MANIFEST = "backup.json"
@@ -123,7 +127,13 @@ def backup(*, directory: str, force: bool) -> None:
     recorded = named(
         builds=BUILDS.get(device, {}),
         found=[
-            stored(area=area, folder=folder, images=images, rate=device.backup_rate)
+            stored(
+                area=area,
+                device=device,
+                folder=folder,
+                images=images,
+                rate=device.backup_rate,
+            )
             for area in areas
         ],
     )
@@ -148,15 +158,60 @@ def backup(*, directory: str, force: bool) -> None:
     passed(message=f"The {title()}'s eMMC is backed up to {folder}.")
     say(
         text=f"It takes {held >> 20} MiB here. The partitions that match an OTA"
-        " image name it rather than copy it, and the gaps between partitions,"
+        " image name it rather than copy it, those changed from one keep only the"
+        " blocks that differ, and the gaps between partitions,"
         f" which nothing reads, are listed in {MANIFEST} and not copied. The"
         " RPMB cannot be read from TWRP, so it is not in it."
     )
 
 
+def based_on(
+    *, area: Area, device: Device, images: list[Image], local: pathlib.Path
+) -> list[Image]:
+    size = local.stat().st_size
+    name = area.name.removesuffix("_a").removesuffix("_b")
+    candidates = [
+        image for image in images if image.image == name and image.size <= size
+    ]
+    if not candidates:
+        return []
+    numbers = build_numbers(path=local)
+    builds = BUILDS.get(device, {})
+    return [
+        image
+        for image in candidates
+        if any(
+            builds[image.build].name.endswith(f"_{number.decode()}.bin")
+            for number in numbers
+        )
+        and cached(download=builds[image.build])
+    ]
+
+
+def build_numbers(*, path: pathlib.Path) -> set[bytes]:
+    found: set[bytes] = set()
+    tail = b""
+    with path.open(mode="rb") as file:
+        for chunk in iter(lambda: file.read(CHUNK), b""):
+            held = tail + chunk
+            found.update(BUILD_NUMBER.findall(held))
+            tail = held[-BLOCK:]
+    return found
+
+
 def build_of(*, label: str) -> str:
     found = LABEL.fullmatch(label)
     return found.group(1) if found else ""
+
+
+def cached(*, download: Download) -> bool:
+    path = CACHE / download.name
+    if path in SESSION.verified:
+        return True
+    if not path.is_file() or digest(kind="sha256", path=path) != download.sha256:
+        return False
+    SESSION.verified.add(path)
+    return True
 
 
 def catalog(*, device: Device) -> list[Image]:
@@ -213,6 +268,29 @@ def checked_read(
         message=f"{area.node} did not arrive intact after {PUSH_TRIES} tries;"
         f" the last: {said}"
     )
+
+
+def differing(*, base: pathlib.Path, local: pathlib.Path, size: int) -> list[list[int]]:
+    runs: list[list[int]] = []
+    with base.open(mode="rb") as left, local.open(mode="rb") as right:
+        at = 0
+        while at < size:
+            want, held = (
+                left.read(min(CHUNK, size - at)),
+                right.read(min(CHUNK, size - at)),
+            )
+            if want != held:
+                for offset in range(0, len(held), BLOCK):
+                    if want[offset : offset + BLOCK] == held[offset : offset + BLOCK]:
+                        continue
+                    start = at + offset
+                    length = min(BLOCK, len(held) - offset)
+                    if runs and runs[-1][0] + runs[-1][1] == start:
+                        runs[-1][1] += length
+                    else:
+                        runs.append([start, length])
+            at += len(held)
+    return runs
 
 
 def emptied(*, folder: pathlib.Path) -> None:
@@ -311,6 +389,74 @@ def on_echo(*, area: Area) -> tuple[int, str]:
     return size, said[1]
 
 
+def ota_image(*, device: Device, extent: dict) -> pathlib.Path:
+    update = ota_update(extent=extent)
+    path = ota_path(device=device.name, extent=extent)
+    work = path.parent
+    work.mkdir(exist_ok=True, parents=True)
+    extract(update=update, wanted=(extent["image"],), work=work)
+    if (
+        not path.is_file()
+        or digest(kind="sha256", limit=extent["length"], path=path) != extent["sha256"]
+    ):
+        raise FatalError(
+            message=f"the {extent['image']} image of {extent['ota']['name']} is not"
+            " the one the backup names, so nothing was written"
+        )
+    return path
+
+
+def ota_path(*, device: str, extent: dict) -> pathlib.Path:
+    return CACHE / f"stock-{device}-{extent['build']}" / f"{extent['image']}.img"
+
+
+def ota_update(*, extent: dict) -> pathlib.Path:
+    ota = extent["ota"]
+    return fetch(
+        download=Download(name=ota["name"], sha256=ota["sha256"], url=ota["url"])
+    )
+
+
+def patched(
+    *,
+    area: Area,
+    device: Device,
+    folder: pathlib.Path,
+    images: list[Image],
+    local: pathlib.Path,
+) -> tuple[list[Image], dict | None]:
+    for image in based_on(area=area, device=device, images=images, local=local):
+        download = BUILDS[device][image.build]
+        extent = {
+            "build": image.build,
+            "image": image.image,
+            "length": image.size,
+            "ota": {
+                "name": download.name,
+                "sha256": download.sha256,
+                "url": download.url,
+            },
+            "sha256": image.sha256,
+        }
+        try:
+            base = ota_image(device=device, extent=extent)
+        except (FatalError, OSError):
+            continue
+        runs = differing(base=base, local=local, size=image.size)
+        if sum(length for _, length in runs) * 2 > image.size:
+            continue
+        file = f"{area.name}.patch.gz"
+        with (
+            local.open(mode="rb") as source,
+            gzip.open(compresslevel=6, filename=folder / file, mode="wb") as target,
+        ):
+            for at, length in runs:
+                source.seek(at)
+                target.write(source.read(length))
+        return [image], {"file": file, "runs": runs}
+    return [], None
+
+
 def scanned(*, images: list[Image], path: pathlib.Path) -> tuple[list[Image], str, str]:
     checksum = hashlib.sha256()
     md5 = hashlib.md5(usedforsecurity=False)
@@ -336,13 +482,18 @@ def scanned(*, images: list[Image], path: pathlib.Path) -> tuple[list[Image], st
 
 
 def stored(
-    *, area: Area, folder: pathlib.Path, images: list[Image], rate: int
+    *, area: Area, device: Device, folder: pathlib.Path, images: list[Image], rate: int
 ) -> tuple[dict, list[Image]]:
     PROGRESS.begin(
         estimate=estimated(area=area, rate=rate), label=f"record {area.name}"
     )
     local = folder / f"{area.name}.img.part"
     size, md5, sha256, matches = checked_read(area=area, images=images, local=local)
+    patches = None
+    if not matches:
+        matches, patches = patched(
+            area=area, device=device, folder=folder, images=images, local=local
+        )
     extents: list[dict[str, object]] = []
     start = matches[0].size if matches else 0
     if start < size:
@@ -356,7 +507,7 @@ def stored(
                 target.write(chunk)
         extents.append({"file": copy, "kind": "copy", "length": size - start})
     local.unlink()
-    return {
+    record = {
         "extents": extents,
         "first": area.first,
         "md5": md5,
@@ -364,4 +515,7 @@ def stored(
         "node": area.node,
         "sha256": sha256,
         "size": size,
-    }, matches
+    }
+    if patches:
+        record["patches"] = patches
+    return record, matches

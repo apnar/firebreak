@@ -911,6 +911,41 @@ unlock's, not the stock bytes.
   rest of the partition is copied, because `dd` leaves the old bytes past an
   image's end. On the radars backed up on 2026-10-21, lk_a was amonet's
   `lk.bin` for 356,856 bytes and the earlier contents after that.
+- A partition that matches no image whole, but whose bytes hold a
+  `ro.build.version.number` that names an OTA in the cache, is compared with
+  that OTA's image of the same name. The cached OTA must match its sha256, so
+  a backup never downloads one, and an OTA left out of the cache, or one that
+  is cut short, leaves the partition copied whole. Its bytes can hold more
+  than one number: a biscuit's rooted 8888 `system_a` also held a stale
+  `build.prop` with `4503599627548804` in a block the OTA's image does not
+  have. So each image a number names is tried in turn. Where less than half of
+  one differs, the backup names that image and keeps only the 4 KiB blocks
+  that differ, in `<area>.patch.gz` with their offsets in `backup.json`. An
+  image that cannot be extracted, such as for want of disk space, is passed
+  over in the same way. A restore rebuilds the image, writes those blocks over
+  it, and checks the sha256 as for any area. This is for a `/system` that an
+  unlock patched in place: the Show's and the Spot's unlocks add the update
+  hosts to `/etc/hosts`, and a mount alone rewrites the ext4 superblock. The
+  image extracted for the comparison stays in the cache, as a restore's does:
+  up to 3.2 GB for the Show's `/system`.
+- Measured on 2026-12-14 against the Show's and a Spot's backups, rebuilt on
+  the Mac with no Echo attached: the Show's `/system`, 3,253,731,328 bytes
+  that took 1,310 MiB copied, differs from 8892's image in 8 blocks in 4
+  runs, kept in 778 bytes. The Spot's, 1,744,830,464 bytes that took 788 MiB,
+  differs from 690918120's image in 24 blocks in 11 runs, kept in 5,147
+  bytes, and its 106,496 bytes past the image's end in 145. Each rebuilt to
+  the sha256 its backup read. The Show's took 11 s to compare and 7 s to
+  rebuild.
+- On 2026-12-14 a rooted 8888 biscuit was backed up with this in 20 steps and
+  4 min 20 s, from the Linux container. Each `/system` slot named 8888's image
+  and kept 327 blocks in 19 runs, in 549,567 and 549,584 bytes, and the backup
+  took 65 MiB against 312 MiB two days before. `restore` then rebuilt both
+  slots from the OTA and the patches to the bytes the backup read, and found
+  every partition already holding them, so it wrote only boot0. The Dot booted
+  rooted on 8888 and rejoined its Wi-Fi.
+- The manifest is format 2 from then on, and a restore reads formats 1 and 2.
+  A firebreak that reads only format 1 refuses a format 2 backup rather than
+  write it without its patches.
 - A reference names the OTA by its file name, URL and sha256, not by a build
   number. A restore can then download it after the build leaves `BUILDS`, for
   as long as Amazon serves it. The OTAs are not mirrored. Only a build in

@@ -128,7 +128,7 @@ def made(*, cache: pathlib.Path, folder: pathlib.Path) -> dict:
         ],
         "cid": "cafe",
         "device": "radar",
-        "format": restore.FORMAT,
+        "format": max(restore.FORMATS),
         "gaps": [],
         "serial": "G0SERIAL",
     }
@@ -209,6 +209,22 @@ def test_built_stops_on_a_damaged_copy(*, tmp_path: pathlib.Path) -> None:
         restore.built(area=held, device=RADAR, folder=tmp_path, work=tmp_path)
 
 
+def test_built_stops_on_a_patch_it_cannot_apply(*, tmp_path: pathlib.Path) -> None:
+    held = {
+        "extents": [copied(data=KB, folder=tmp_path, name="kb")],
+        "name": "kb",
+        "patches": {"file": "kb.patch.gz", "runs": [[0, 4], [8, 4]]},
+        "sha256": "",
+        "size": len(KB),
+    }
+    (tmp_path / "kb.patch.gz").write_bytes(data=gzip.compress(data=b"ABCDEF"))
+    with pytest.raises(FatalError, match="ends before its runs do"):
+        restore.built(area=held, device=RADAR, folder=tmp_path, work=tmp_path)
+    (tmp_path / "kb.patch.gz").write_bytes(data=b"not gzip")
+    with pytest.raises(FatalError, match="kb could not be patched"):
+        restore.built(area=held, device=RADAR, folder=tmp_path, work=tmp_path)
+
+
 def test_counted_on_keeps_the_echo_s_boot_count(
     *, adb: FakeAdb, tmp_path: pathlib.Path
 ) -> None:
@@ -255,11 +271,13 @@ def test_counted_on_keeps_the_echo_s_boot_count(
     assert restore.bootcount(image=idme(count=b"1")[:-90]) is None
 
 
-def test_loaded_reads_only_its_own_format(*, tmp_path: pathlib.Path) -> None:
+def test_loaded_reads_only_the_formats_it_knows(*, tmp_path: pathlib.Path) -> None:
     with pytest.raises(FatalError, match="could not be read"):
         restore.loaded(folder=tmp_path)
     (tmp_path / restore.MANIFEST).write_text(data='{"format": 0}')
-    with pytest.raises(FatalError, match="is format 0"):
+    with pytest.raises(
+        FatalError, match="is format 0, and this firebreak reads formats 1, 2"
+    ):
         restore.loaded(folder=tmp_path)
     manifest = made(cache=restore.CACHE, folder=tmp_path / "backup")
     del manifest["areas"][1]["md5"]

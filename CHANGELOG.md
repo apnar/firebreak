@@ -19,6 +19,15 @@ This project adheres to [Semantic Versioning](https://semver.org).
   also runs, now uses `toybox dd` where TWRP has it, because the Show's own
   `dd` cannot reach the end of its userdata.
 
+### Changed
+
+- `backup` keeps only the blocks that differ for a partition changed from an
+  OTA image it can name, such as a `/system` an unlock patched, where it
+  copied the whole partition before. The Echo Show 5 (2nd Generation)'s
+  `/system` drops from 1.3 GB to under 1 KB, and the Echo Spot's from 788 MiB
+  to 5 KB. The OTA must already be in firebreak's cache. A backup is now
+  format 2, which an older firebreak refuses to restore.
+
 ### Fixed
 
 - `unlock --factory-reset` from an Echo already at its goal closes its last

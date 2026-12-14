@@ -11,9 +11,17 @@ import zlib
 from typing import TYPE_CHECKING, BinaryIO
 
 from firebreak import screen
-from firebreak.android.ota import extract
-from firebreak.backup import CHUNK, FORMAT, MANIFEST, READ_OK, identity
-from firebreak.cache import CACHE, Download, digest, fetch
+from firebreak.backup import (
+    CHUNK,
+    FORMATS,
+    MANIFEST,
+    READ_OK,
+    identity,
+    ota_image,
+    ota_path,
+    ota_update,
+)
+from firebreak.cache import CACHE, digest
 from firebreak.devices import DEVICES
 from firebreak.entry import known_device, twrp_entry
 from firebreak.host import (
@@ -114,6 +122,14 @@ def built(
             message=f"{area['name']} came up {short} bytes short of its backup,"
             " so nothing was written"
         )
+    if "patches" in area:
+        try:
+            patch(folder=folder, patches=area["patches"], path=path)
+        except (EOFError, KeyError, OSError, zlib.error) as error:
+            raise FatalError(
+                message=f"{area['name']} could not be patched from the backup"
+                f" ({error!r}), so nothing was written"
+            ) from error
     if (
         path.stat().st_size != area["size"]
         or digest(kind="sha256", path=path) != area["sha256"]
@@ -196,10 +212,10 @@ def loaded(*, folder: pathlib.Path) -> dict:
         raise FatalError(
             message=f"{folder / MANIFEST} could not be read: {error}"
         ) from error
-    if manifest.get("format") != FORMAT:
+    if manifest.get("format") not in FORMATS:
         raise FatalError(
             message=f"{folder / MANIFEST} is format {manifest.get('format')}, and"
-            f" this firebreak reads format {FORMAT}"
+            f" this firebreak reads formats {', '.join(map(str, sorted(FORMATS)))}"
         )
     if any(key not in manifest for key in MANIFEST_KEYS) or any(
         key not in area for area in manifest["areas"] for key in AREA_KEYS
@@ -217,32 +233,20 @@ def ota_extents(*, manifest: dict) -> list[dict]:
     ]
 
 
-def ota_image(*, device: Device, extent: dict) -> pathlib.Path:
-    update = ota_update(extent=extent)
-    path = ota_path(device=device.name, extent=extent)
-    work = path.parent
-    work.mkdir(exist_ok=True, parents=True)
-    extract(update=update, wanted=(extent["image"],), work=work)
-    if (
-        not path.is_file()
-        or digest(kind="sha256", limit=extent["length"], path=path) != extent["sha256"]
+def patch(*, folder: pathlib.Path, patches: dict, path: pathlib.Path) -> None:
+    with (
+        gzip.open(filename=folder / patches["file"], mode="rb") as source,
+        path.open(mode="r+b") as target,
     ):
-        raise FatalError(
-            message=f"the {extent['image']} image of {extent['ota']['name']} is not"
-            " the one the backup names, so nothing was written"
-        )
-    return path
-
-
-def ota_path(*, device: str, extent: dict) -> pathlib.Path:
-    return CACHE / f"stock-{device}-{extent['build']}" / f"{extent['image']}.img"
-
-
-def ota_update(*, extent: dict) -> pathlib.Path:
-    ota = extent["ota"]
-    return fetch(
-        download=Download(name=ota["name"], sha256=ota["sha256"], url=ota["url"])
-    )
+        for at, length in patches["runs"]:
+            data = source.read(length)
+            if len(data) != length:
+                raise FatalError(
+                    message=f"{patches['file']} ends before its runs do, so"
+                    " nothing was written"
+                )
+            target.seek(at)
+            target.write(data)
 
 
 def prepared(
