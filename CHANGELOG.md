@@ -12,11 +12,12 @@ This project adheres to [Semantic Versioning](https://semver.org).
   Magisk, and adb is locked to the computer's key unless `--insecure-adb` asks
   otherwise. An older build gets 8892's `/system` over it and keeps its setup.
   `backup` reads a cronos too. `restore` takes only `--only-userdata` on it.
-- `stock` reaches the Echo Show 5 (2nd Generation): it restores Fire OS 6
-  8892 by the Echo Spot's route, which never clears boot0 and writes the
-  stock preloader last. The wipe before it, which `--factory-reset` also runs,
-  now uses `toybox dd` where TWRP has it, because the Show's own `dd` cannot
-  reach the end of its userdata.
+- `stock` reaches the Echo Show 5 (2nd Generation): it restores any Fire OS 6
+  build from 5411 to 8892 but 8848, whose LK amonet-cronos refuses, and 8892
+  when none is named, by the Echo Spot's route, which never clears boot0 and
+  writes the stock preloader last. The wipe before it, which `--factory-reset`
+  also runs, now uses `toybox dd` where TWRP has it, because the Show's own
+  `dd` cannot reach the end of its userdata.
 
 ## 1.11.1 - 2026-12-13
 

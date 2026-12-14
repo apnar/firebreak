@@ -1812,31 +1812,32 @@ unlock's, not the stock bytes.
   write with `conv=notrunc`, where TWRP has it. The Show's TWRP `dd` answers
   `Invalid argument` at any offset of 2 GiB or more, and its range lies past
   that, so on 2026-12-13 its plain `dd` stopped the wipe before the format,
-  first at the write and then at the read. `mke2fs` zeroes the
-  filesystem's last blocks itself, so blocks at the very end would read zeros
-  whether the discard took or not. Where the last block group is too small,
-  `mke2fs` leaves it out and discards only up to the shorter end, so the range
-  and the old blocks around it keep their bytes, and the warning is right
-  there too. The run counts the blocks as `blockdev --getsz` over 8, not
-  `--getsize64` over 4096: the Spot's shell is 32-bit, and its `userdata`
-  byte count, 5,742,313,984, wraps there, so the 1 MiB landed at block
-  352,844 of 1,401,932 rather than at 1,401,420. In TWRP 3.7.0_9-0 on a
-  radar and a biscuit and in 3.7.0_9-bboe2 on the same biscuit, 2026-12-12,
-  `blockdev` is toybox's, and both counts gave the same block: 323,067,
-  325,115 and, on Fire OS 5's table, 268,672. Zeros mean the discard took.
-  Anything else gets a warning that what userdata held may still be
-  readable, naming TWRP's version and kernel and asking for `report`'s
-  output, which names the eMMC, and the run goes on
-  as before. A file the run leaves on `/data` before the format has to be gone
-  after it, and `/sdcard` mounted, or the run stops before it installs.
-  The eMMCs here all zero a discarded block, an FJ25AB and a P1J94M biscuit,
-  an H4G2a donut and a P1J94M radar, read on 2026-12-08
-  and 2026-11-10, so nothing overwrites userdata where the discard did not
-  take. Each advertises secure erase and trim, `0x55` in EXT_CSD byte 231, and
-  reads an erase as zeros, byte 181. Those bits say what the eMMC supports,
-  not what a plain discard, which `mke2fs` sends, returns, so the run reads
-  instead. Writing zeros over a biscuit's 1.27 GB of userdata, tried by hand
-  with the check forced to fail, took 115 s.
+  first at the write and then at the read. With `toybox dd`, `unlock
+  --factory-reset` then passed the same day on a biscuit and a radar on rooted
+  8888, the wipe taking 8 s and 4 s. `mke2fs` zeroes the filesystem's last
+  blocks itself, so blocks at the very end would read zeros whether the
+  discard took or not. Where the last block group is too small, `mke2fs`
+  leaves it out and discards only up to the shorter end, so the range and the
+  old blocks around it keep their bytes, and the warning is right there too.
+  The run counts the blocks as `blockdev --getsz` over 8, not `--getsize64`
+  over 4096: the Spot's shell is 32-bit, and its `userdata` byte count,
+  5,742,313,984, wraps there, so the 1 MiB landed at block 352,844 of
+  1,401,932 rather than at 1,401,420. In TWRP 3.7.0_9-0 on a radar and a
+  biscuit and in 3.7.0_9-bboe2 on the same biscuit, 2026-12-12, `blockdev` is
+  toybox's, and both counts gave the same block: 323,067, 325,115 and, on Fire
+  OS 5's table, 268,672. Zeros mean the discard took. Anything else gets a
+  warning that what userdata held may still be readable, naming TWRP's version
+  and kernel and asking for `report`'s output, which names the eMMC, and the
+  run goes on as before. A file the run leaves on `/data` before the format
+  has to be gone after it, and `/sdcard` mounted, or the run stops before it
+  installs. The eMMCs here all zero a discarded block, an FJ25AB and a P1J94M
+  biscuit, an H4G2a donut and a P1J94M radar, read on 2026-12-08 and
+  2026-11-10, so nothing overwrites userdata where the discard did not take.
+  Each advertises secure erase and trim, `0x55` in EXT_CSD byte 231, and reads
+  an erase as zeros, byte 181. Those bits say what the eMMC supports, not what
+  a plain discard, which `mke2fs` sends, returns, so the run reads instead.
+  Writing zeros over a biscuit's 1.27 GB of userdata, tried by hand with the
+  check forced to fail, took 115 s.
 - After the wipe in the same run, each file the run pushes to `/sdcard` is
   zeroed before the delete. A deleted file's blocks still hold its bytes, TWRP
   does not discard them, and a backup reads the whole partition. The wipe
@@ -4504,24 +4505,28 @@ the Spot's restore, below.
 
 #### Its stock restore
 
-- The target restores 8892, the build the unlock pins and the one build it
-  lists. cronos sets `full_restore` to false, so `stock` runs the Spot's
-  restore: boot0 is never cleared, every other write comes first, and the
-  preloader is written last, the second pair before the first.
+- The target restores 18 of the 19 builds ftvdb lists, 5411 to 8892, and 8892,
+  the build the unlock pins, when none is named. 8848 is left out: its LK is
+  `fbacd25-20260415_111709`, which amonet-cronos refuses, so a Show restored
+  to it could not be unlocked again. cronos sets `full_restore` to false, so
+  `stock` runs the Spot's restore: boot0 is never cleared, every other write
+  comes first, and the preloader is written last, the second pair before the
+  first.
 - cronos' OTA ships boot0 as one 1 MiB `images/preloader.img`, which its
   updater writes whole, where the Spot's ships the preloader and its two
-  headers apart. The layout inside is the Spot's: the headers at 0x0 and
-  0x800 point to copies at 0x1000 and 0x41000. The run takes each header from
-  the image, and each copy over the whole boot region its header names,
-  0x22000 bytes in 8892. An image whose two copies differ writes nothing.
-  The Spot's checks of the headers then apply as they are.
+  headers apart. The layout inside is the Spot's: the headers at 0x0 and 0x800
+  point to copies at 0x1000 and 0x41000. The run takes each header from the
+  image, and each copy over the whole boot region its header names, 0x22000
+  bytes in each build. An image whose two copies differ writes nothing. The
+  Spot's checks of the headers then apply as they are.
 - The image also holds a GPT from 0xfbe00 to its end. The kit's
   `preloader.img` holds one too, which differs from 8892's only in its GUIDs
   and CRCs. The restore writes nothing past the second copy, so the kit's
   stays.
 - amonet-cronos' LK and TZ are 8892's `lk.bin` and `tz.img`, byte for byte,
-  so as on the Spot only the preloader, `tee1`, `expdb`, `boot` and
-  `/system` change.
+  and every listed build ships the same two but 5411, whose LK is the
+  2022-01-28 `3c87b1c`. So on 8892 as on the Spot only the preloader, `tee1`,
+  `expdb`, `boot` and `/system` change.
 - `recovery` and `swdl` keep TWRP. 8892's `/system` holds
   `install-recovery.sh`, which builds stock recovery from `boot` on the first
   boot. Nothing in the OTA writes `swdl`, and its stock bytes were never read:
@@ -4535,6 +4540,18 @@ the Spot's restore, below.
   before its unlock. `fastboot reboot` then reached stock Fire OS, which showed
   on USB as `1949:01e1` with adb off after 149 s. The unlock from it is under
   Its install, and the Show's userdata came back from its backup after it.
+- Every other listed build was restored and unlocked from on the Show the same
+  day, on macOS, 8892 being the run above. 5411 and 6208 went `stock BUILD`, a
+  boot to stock, the 3-button fastboot hold, then `unlock`. Each stock boot
+  showed on USB in 145 s. The other 15, 6225 to 8890, went `stock BUILD`, then
+  `unlock` from the locked fastboot the restore ends in, so none of them was
+  booted. Every listed build ships the same preloader and headers, byte for
+  byte, and the same TEE, and 5411 and 6208 cover each LK the list holds:
+  5411's `3c87b1c` and the others' `44072a3`. Each stock run took 5 min 6 s to
+  5 min 30 s, 259 s to 284 s of it `/system`, and ended in fastboot, which
+  read `unlock_status: false` and the build's own LK. Each unlock took 5 min
+  35 s to 6 min 16 s over 7 steps, writing 8892's `/system` over the restored
+  build, and ended rooted on 8892. None failed.
 
 #### Its restore
 
