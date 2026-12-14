@@ -19,6 +19,13 @@ This project adheres to [Semantic Versioning](https://semver.org).
   also runs, now uses `toybox dd` where TWRP has it, because the Show's own
   `dd` cannot reach the end of its userdata.
 
+### Fixed
+
+- `unlock --factory-reset` from an Echo already at its goal closes its last
+  step before it says the Echo is rooted. Before, that step was left open, and
+  in a terminal its timer kept running under the final messages. Seen on an
+  Echo Show 5 (2nd Generation), where the step was "waiting for root adb".
+
 ## 1.11.1 - 2026-12-13
 
 ### Fixed

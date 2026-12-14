@@ -4500,8 +4500,16 @@ the Spot's restore, below.
   --force` took 6 steps and about 1 min 22 s. The fastbrick took 8 s, TWRP
   came up 36 s later, the build read matched, so no `/system` write, and root
   adb answered 34 s after the boot image was written.
-- Not yet run on hardware: `--factory-reset`. Its wipe is the one `stock`
-  runs, which passed.
+- `unlock --factory-reset` ran on 2026-12-14 on macOS, from the Show rooted on
+  8892, 6 steps with the boot image written by 3 min 32 s. TWRP in 26 s, the
+  wipe in 4 s, 8892's `/system` in 177 s although it was already 8892, because
+  a reset reads no build, the hosts patch, the boot image, and rooted 8892
+  with no saved Wi-Fi and an empty `/data/adb`. Its last step was left open: a
+  run that starts at its goal marks that state passed, so the route did not
+  close the step when the Show came back to it, and the one-slot ending did
+  not either. It does now. A second run the same day, with the fix, took 6
+  steps and 6 min 3 s, root adb answering 149 s after the boot image was
+  written.
 
 #### Its stock restore
 

@@ -850,6 +850,7 @@ def root() -> None:  # ruff: ignore[complex-structure, too-many-branches, too-ma
                     upgrading = True
                     seen = None
                     continue
+            PROGRESS.end()
             hides = target.device.hides_updater or not update_hosts_blocked()
             set_updater_hidden(hidden=hides)
             version = adb_shell(command="getprop ro.build.version.name")

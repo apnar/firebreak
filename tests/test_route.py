@@ -1326,6 +1326,37 @@ def test_a_spot_at_its_goal_shows_its_updater_only_behind_the_hosts_block(
     assert said_blocked in " ".join(said(capsys=capsys).split())
 
 
+def test_a_spot_reset_from_its_goal_closes_its_last_step(
+    *, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch, run: Run
+) -> None:
+    run.target(device=ROOK, name="fireos5")
+    monkeypatch.setattr(name="cover", target=route.screen, value=lambda **_: None)
+    monkeypatch.setattr(name="factory_reset", target=route.ARGUMENTS, value=True)
+    monkeypatch.setattr(name="set_updater_hidden", target=route, value=lambda **_: None)
+    monkeypatch.setattr(name="update_hosts_blocked", target=route, value=lambda: True)
+    table = {
+        route.State.ROOTED: route.Stage(
+            run=lambda: None, steps=1, then=route.State.UNLOCKED_TWRP
+        ),
+        route.State.UNLOCKED_TWRP: route.Stage(
+            run=lambda: route.PROGRESS.begin(label="waiting for root adb"),
+            steps=1,
+            then=route.State.ROOTED,
+        ),
+    }
+    monkeypatch.setattr(name="stages", target=route, value=lambda: table)
+    run.states = [
+        route.State.ROOTED,
+        route.State.UNLOCKED_TWRP,
+        route.State.ROOTED,
+    ]
+    route.root()
+    assert not route.PROGRESS.open
+    out = said(capsys=capsys)
+    assert out.index("waiting for root adb") < out.index("is rooted")
+    assert "waiting for root adb ✅" in out
+
+
 @pytest.mark.parametrize(
     ("returned", "expected"),
     [(False, ["first", "second"]), (None, ["first"])],
