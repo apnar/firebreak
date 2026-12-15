@@ -3,6 +3,7 @@ from __future__ import annotations
 import dataclasses
 import gzip
 import hashlib
+import io
 import json
 import struct
 import zlib
@@ -144,7 +145,9 @@ def stored_from(
     ota_at_hand()
     base_path = tmp_path / "base.img"
     base_path.write_bytes(data=base)
-    monkeypatch.setattr(name="ota_image", target=backup, value=lambda **_: base_path)
+    monkeypatch.setattr(
+        name="ota_image", target=backup, value=lambda **_: base_path.open(mode="rb")
+    )
 
     def read(*, local: pathlib.Path, **_: object) -> tuple[int, str, str, list]:
         local.write_bytes(data=held)
@@ -191,8 +194,10 @@ def test_a_changed_ota_partition_keeps_only_the_blocks_that_differ(
     assert area["extents"][0]["kind"] == "ota"
     assert area["extents"][0]["length"] == len(BASE)
     base_path = tmp_path / "base.img"
-    monkeypatch.setattr(name="ota_image", target=restore, value=lambda **_: base_path)
-    rebuilt = restore.built(area=area, device=RADAR, folder=folder, work=tmp_path)
+    monkeypatch.setattr(
+        name="ota_image", target=restore, value=lambda **_: base_path.open(mode="rb")
+    )
+    rebuilt = restore.built(area=area, folder=folder, work=tmp_path)
     assert rebuilt.read_bytes() == bytes(held)
 
 
@@ -209,6 +214,31 @@ def test_a_partition_changed_too_much_is_copied_whole(
         {"file": "system.gz", "kind": "copy", "length": len(held)}
     ]
     assert not (folder / "system.patch.gz").exists()
+
+
+def test_a_partition_copy_that_cannot_be_read_stops_the_backup(
+    *, monkeypatch: pytest.MonkeyPatch, tmp_path: pathlib.Path
+) -> None:
+    image = backup.Image(
+        build="8149",
+        image="system",
+        sha256=hashlib.sha256(BASE).hexdigest(),
+        size=len(BASE),
+    )
+    ota_at_hand()
+    monkeypatch.setattr(name="based_on", target=backup, value=lambda **_: iter([image]))
+    monkeypatch.setattr(
+        name="ota_image", target=backup, value=lambda **_: io.BytesIO(BASE)
+    )
+    area = backup.Area(name="system", node=f"{twrp.DISK}p2", size=len(BASE))
+    with pytest.raises(expected_exception=FileNotFoundError):
+        backup.patched(
+            area=area,
+            device=RADAR,
+            folder=tmp_path,
+            images=[image],
+            local=tmp_path / "gone.img.part",
+        )
 
 
 def test_a_partition_is_patched_from_the_first_image_close_enough(
@@ -232,7 +262,7 @@ def test_a_partition_is_patched_from_the_first_image_close_enough(
     monkeypatch.setattr(
         name="ota_image",
         target=backup,
-        value=lambda *, extent, **_: bases[extent["build"]],
+        value=lambda *, extent, **_: bases[extent["build"]].open(mode="rb"),
     )
     local = tmp_path / "system.img.part"
     local.write_bytes(data=held)
@@ -247,14 +277,11 @@ def test_a_partition_is_patched_from_the_first_image_close_enough(
     }
 
 
-@pytest.mark.parametrize(
-    "error", [FatalError(message="not the one the backup names"), OSError(28, "full")]
-)
 def test_a_partition_whose_ota_image_cannot_be_had_is_copied_whole(
-    *, error: Exception, monkeypatch: pytest.MonkeyPatch, tmp_path: pathlib.Path
+    *, monkeypatch: pytest.MonkeyPatch, tmp_path: pathlib.Path
 ) -> None:
     def refused(**_: object) -> None:
-        raise error
+        raise FatalError(message="not the one the backup names")
 
     held = BASE[:-1] + b"X"
     image = backup.Image(

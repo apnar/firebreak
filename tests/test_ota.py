@@ -495,6 +495,104 @@ def test_fields_stops_at_a_cut_manifest(*, error: str, message: bytes) -> None:
         list(ota.fields(message=message))
 
 
+@pytest.mark.parametrize(
+    argnames=("new_data", "transfer", "message"),
+    argvalues=[
+        (
+            bytes(2 * BLOCK),
+            "4\n6\n0\n0\nerase 2,0,6\nnew 2,4,5\nnew 2,0,1\n",
+            "not in block order",
+        ),
+        (bytes(BLOCK), "4\n2\n0\n0\nnew 2,0,2\n", "system.new.dat is short"),
+        (bytes(3 * BLOCK), "4\n2\n0\n0\nnew 2,0,2\n", "outlasts its transfer list"),
+    ],
+)
+def test_image_chunks_checks_a_transfer_list(
+    *, message: str, new_data: bytes, tmp_path: pathlib.Path, transfer: str
+) -> None:
+    update = block_ota(new_data=new_data, path=tmp_path / "ota.zip", transfer=transfer)
+    with pytest.raises(expected_exception=FatalError, match=message):
+        b"".join(ota.image_chunks(name="system", update=update))
+
+
+def test_image_chunks_needs_a_payload_image_in_block_order(
+    *, tmp_path: pathlib.Path
+) -> None:
+    update = write_ota(
+        members={"payload.bin": payload(images=IMAGES, kinds=KINDS)},
+        path=tmp_path / "ota.zip",
+    )
+    with pytest.raises(expected_exception=FatalError, match="not in block order"):
+        b"".join(ota.image_chunks(name="system", update=update))
+
+
+def test_image_chunks_streams_a_block_ota(*, tmp_path: pathlib.Path) -> None:
+    new_data = image(name="a", size=BLOCK) + image(name="b", size=2 * BLOCK)
+    update = block_ota(
+        new_data=new_data,
+        path=tmp_path / "ota.zip",
+        transfer="4\n8\n0\n0\nerase 2,0,8\nnew 2,0,1\nzero 2,1,4\nnew 2,4,6\n",
+    )
+    system = b"".join(ota.image_chunks(name="system", update=update))
+    assert system == new_data[:BLOCK] + bytes(3 * BLOCK) + new_data[BLOCK:] + bytes(
+        2 * BLOCK
+    )
+    lk = b"".join(ota.image_chunks(name="lk", update=update))
+    assert lk == image(name="lk", size=1000) + bytes(BLOCK - 1000)
+    preloader = b"".join(ota.image_chunks(name="preloader", update=update))
+    assert preloader == image(name="preloader", size=1000)
+    update = block_ota(
+        new_data=new_data,
+        path=tmp_path / "bare.zip",
+        preloader=None,
+        transfer="4\n3\n0\n0\nnew 2,0,3\n",
+    )
+    with pytest.raises(expected_exception=FatalError, match="has no preloader image"):
+        b"".join(ota.image_chunks(name="preloader", update=update))
+
+
+def test_image_chunks_streams_each_payload_image(*, tmp_path: pathlib.Path) -> None:
+    images = {name: body for name, body in IMAGES.items() if name != "system"}
+    update = write_ota(
+        members={"payload.bin": payload(images=images, kinds=KINDS)},
+        path=tmp_path / "ota.zip",
+    )
+    for name, body in images.items():
+        assert b"".join(ota.image_chunks(name=name, update=update)) == body
+    with pytest.raises(expected_exception=FatalError, match="has no vendor image"):
+        b"".join(ota.image_chunks(name="vendor", update=update))
+
+
+def test_image_chunks_turns_a_damaged_ota_into_a_fatal_error(
+    *, tmp_path: pathlib.Path
+) -> None:
+    update = write_ota(
+        members={"payload.bin": payload(images=IMAGES, kinds=KINDS, short="tee")},
+        path=tmp_path / "ota.zip",
+    )
+    with pytest.raises(expected_exception=FatalError, match=r"tee image of ota\.zip"):
+        b"".join(ota.image_chunks(name="tee", update=update))
+    bare = tmp_path / "bare.zip"
+    bare.write_bytes(data=b"not a zip")
+    with pytest.raises(expected_exception=FatalError, match="cannot be read"):
+        b"".join(ota.image_chunks(name="lk", update=bare))
+    update = block_ota(
+        new_data=bytes(BLOCK),
+        path=tmp_path / "block.zip",
+        transfer="4\n1\n0\n0\nnew 2,0,1\n",
+    )
+    with pytest.raises(expected_exception=FatalError, match="has no uboot image"):
+        b"".join(ota.image_chunks(name="uboot", update=update))
+    update = write_ota(
+        members={"system.new.dat": b"", "system.transfer.list": b"\xff"},
+        path=tmp_path / "text.zip",
+    )
+    with pytest.raises(expected_exception=FatalError, match="UnicodeDecodeError"):
+        b"".join(ota.image_chunks(name="system", update=update))
+    with pytest.raises(expected_exception=FatalError, match="FileNotFoundError"):
+        b"".join(ota.image_chunks(name="lk", update=tmp_path / "gone.zip"))
+
+
 def test_transfer_list() -> None:
     transfers = ota.transfer_list(text="3\n4\n0\n0\nerase 2,0,4\nnew 4,0,1,2,4\n")
     assert transfers == ota.TransferList(

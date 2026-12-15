@@ -921,13 +921,13 @@ unlock's, not the stock bytes.
   have. So each image a number names is tried in turn. Where less than half of
   one differs, the backup names that image and keeps only the 4 KiB blocks
   that differ, in `<area>.patch.gz` with their offsets in `backup.json`. An
-  image that cannot be extracted, such as for want of disk space, is passed
-  over in the same way. A restore rebuilds the image, writes those blocks over
-  it, and checks the sha256 as for any area. This is for a `/system` that an
-  unlock patched in place: the Show's and the Spot's unlocks add the update
-  hosts to `/etc/hosts`, and a mount alone rewrites the ext4 superblock. The
-  image extracted for the comparison stays in the cache, as a restore's does:
-  up to 3.2 GB for the Show's `/system`.
+  image whose OTA cannot be read, or whose bytes do not match the catalog's
+  sha256, is passed over in the same way. A restore rebuilds the image, writes
+  those blocks over it, and checks the sha256 as for any area. This is for a
+  `/system` that an unlock patched in place: the Show's and the Spot's unlocks
+  add the update hosts to `/etc/hosts`, and a mount alone rewrites the ext4
+  superblock. The image is read from the OTA as it is compared, as a restore
+  reads it, so the comparison leaves nothing in the cache.
 - Measured on 2026-12-14 against the Show's and a Spot's backups, rebuilt on
   the Mac with no Echo attached: the Show's `/system`, 3,253,731,328 bytes
   that took 1,310 MiB copied, differs from 8892's image in 8 blocks in 4
@@ -996,10 +996,29 @@ unlock's, not the stock bytes.
   from its URL, as `stock` downloads one, and checked by its sha256. Its
   image is checked too, over the length the backup gives. So a bad download
   or a damaged copy stops the run while the Echo is still as it was.
-- The images are extracted into the folder `stock` uses for that build,
-  `stock-<device>-<build>` in the cache, so the two commands share one copy.
-  The extract runs every time and keeps each image that checks out, so an
-  image cut short by an earlier run is rebuilt, not trusted.
+- Each image is read straight from the OTA's zip as its area is rebuilt, and
+  hashed on the way: a block OTA's transfer list and `new.dat`, or a
+  `payload.bin`'s operations, decompressed one at a time. Nothing is extracted
+  to the cache, where the images of a few builds ran to tens of GB: on
+  2026-12-14 this Mac's cache held 48 GB of them, 18 from the Show's builds
+  alone at 1.3 GB each. An image read short, or whose bytes over the backup's
+  length do not match its sha256, stops the run before anything is written.
+- Reading in one pass needs each image's blocks in the order they sit in the
+  partition. On 2026-12-14 every OTA in `BUILDS`, 133 of them, was checked:
+  the 59 in the cache whole, and the other 74 by their transfer list or
+  payload manifest alone, fetched with HTTP range requests of 79 to 132 KiB
+  each. Every transfer list's `new` ranges rise, and every payload operation
+  writes one extent past the one before. Streaming every catalog image of the
+  59, 293 in all, gave the sha256 the catalog holds, over its length: a block
+  OTA pads `boot`, `lk` and `tee` with zeros to a whole 4 KiB, and the
+  catalog's length leaves the padding out. One pass over a `/system` took 3 to
+  16 s on the Mac. An OTA whose blocks come out of order stops the run, rather
+  than build the image in a file. On 2026-12-14 a rooted 8888 biscuit was
+  backed up and restored this way from the Linux container: the backup's
+  `/system` slots kept the same 327 blocks in the same runs as one taken that
+  morning by extracting, in 4 min 27 s in all, and the restore rebuilt every
+  area from the stream to the bytes the backup read. The cache's existing
+  `stock-biscuit-8888` was left as it was.
 - A partition the backup holds as one gzip copy, with no OTA image in it, is not
   rebuilt to a file. Its copy is unpacked in memory, and its size and sha256
   must match the backup's as for any other area. Then the copy itself is the

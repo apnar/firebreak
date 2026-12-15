@@ -185,10 +185,10 @@ def test_built_needs_every_byte(*, tmp_path: pathlib.Path) -> None:
     }
     held["extents"][0]["length"] = 6
     with pytest.raises(FatalError, match="1 bytes short"):
-        restore.built(area=held, device=RADAR, folder=tmp_path, work=tmp_path)
+        restore.built(area=held, folder=tmp_path, work=tmp_path)
     held["extents"][0]["length"] = 5
     with pytest.raises(FatalError, match="does not rebuild"):
-        restore.built(area=held, device=RADAR, folder=tmp_path, work=tmp_path)
+        restore.built(area=held, folder=tmp_path, work=tmp_path)
 
 
 def test_built_stops_on_a_damaged_copy(*, tmp_path: pathlib.Path) -> None:
@@ -200,13 +200,13 @@ def test_built_stops_on_a_damaged_copy(*, tmp_path: pathlib.Path) -> None:
     }
     (tmp_path / "kb.gz").write_bytes(data=gzip.compress(data=KB)[:-12])
     with pytest.raises(FatalError, match="kb could not be rebuilt"):
-        restore.built(area=held, device=RADAR, folder=tmp_path, work=tmp_path)
+        restore.built(area=held, folder=tmp_path, work=tmp_path)
     (tmp_path / "kb.gz").write_bytes(data=b"not gzip")
     with pytest.raises(FatalError, match="kb could not be rebuilt"):
-        restore.built(area=held, device=RADAR, folder=tmp_path, work=tmp_path)
+        restore.built(area=held, folder=tmp_path, work=tmp_path)
     (tmp_path / "kb.gz").unlink()
     with pytest.raises(FatalError, match="kb could not be rebuilt"):
-        restore.built(area=held, device=RADAR, folder=tmp_path, work=tmp_path)
+        restore.built(area=held, folder=tmp_path, work=tmp_path)
 
 
 def test_built_stops_on_a_patch_it_cannot_apply(*, tmp_path: pathlib.Path) -> None:
@@ -219,10 +219,10 @@ def test_built_stops_on_a_patch_it_cannot_apply(*, tmp_path: pathlib.Path) -> No
     }
     (tmp_path / "kb.patch.gz").write_bytes(data=gzip.compress(data=b"ABCDEF"))
     with pytest.raises(FatalError, match="ends before its runs do"):
-        restore.built(area=held, device=RADAR, folder=tmp_path, work=tmp_path)
+        restore.built(area=held, folder=tmp_path, work=tmp_path)
     (tmp_path / "kb.patch.gz").write_bytes(data=b"not gzip")
     with pytest.raises(FatalError, match="kb could not be patched"):
-        restore.built(area=held, device=RADAR, folder=tmp_path, work=tmp_path)
+        restore.built(area=held, folder=tmp_path, work=tmp_path)
 
 
 def test_counted_on_keeps_the_echo_s_boot_count(
@@ -286,17 +286,18 @@ def test_loaded_reads_only_the_formats_it_knows(*, tmp_path: pathlib.Path) -> No
         restore.loaded(folder=tmp_path / "backup")
 
 
-def test_ota_image_checks_the_image_it_extracts(*, tmp_path: pathlib.Path) -> None:
+def test_ota_image_streams_the_image_it_checks(*, tmp_path: pathlib.Path) -> None:
     manifest = made(cache=restore.CACHE, folder=tmp_path / "backup")
     extent = manifest["areas"][2]["extents"][0]
-    path = restore.ota_image(device=RADAR, extent=extent)
-    assert path == restore.CACHE / "stock-radar-8149" / "lk.img"
-    assert path.read_bytes()[: len(LK)] == LK
-    path.write_bytes(data=LK[:10])
-    assert restore.ota_image(device=RADAR, extent=extent) == path
-    assert path.read_bytes()[: len(LK)] == LK
-    with pytest.raises(FatalError, match="is not the one the backup names"):
-        restore.ota_image(device=RADAR, extent={**extent, "sha256": "0" * 64})
+    with restore.ota_image(extent=extent) as image:
+        assert image.read() == LK
+    assert not (restore.CACHE / "stock-radar-8149").exists()
+    for wrong in ({"sha256": "0" * 64}, {"length": len(LK) + 8192}):
+        with (
+            pytest.raises(FatalError, match="is not the one the backup names"),
+            restore.ota_image(extent={**extent, **wrong}) as image,
+        ):
+            image.read()
 
 
 def test_reread_needs_the_backup_table_in_the_kernel(*, adb: FakeAdb) -> None:
@@ -341,7 +342,7 @@ def test_restore_counts_every_area_when_the_stream_cannot_run(
     assert not reached
 
 
-def test_restore_counts_the_ota_images_it_has_yet_to_extract(
+def test_restore_needs_no_room_for_the_ota_images_it_streams(
     *, monkeypatch: pytest.MonkeyPatch, reached: list[dict], tmp_path: pathlib.Path
 ) -> None:
     folder = tmp_path / "backup"
@@ -352,12 +353,6 @@ def test_restore_counts_the_ota_images_it_has_yet_to_extract(
         target=restore.shutil,
         value=lambda _: types.SimpleNamespace(free=areas),
     )
-    with pytest.raises(FatalError, match="which has 0 MiB free"):
-        restore.restore(directory=str(folder), force=True)
-    assert not reached
-    image = restore.CACHE / "stock-radar-8149" / "lk.img"
-    image.parent.mkdir(parents=True)
-    image.write_bytes(data=LK)
 
     def entered(**_: object) -> None:
         raise FatalError(message="entered TWRP")
@@ -365,6 +360,7 @@ def test_restore_counts_the_ota_images_it_has_yet_to_extract(
     monkeypatch.setattr(name="twrp_entry", target=restore, value=entered)
     with pytest.raises(FatalError, match="entered TWRP"):
         restore.restore(directory=str(folder), force=True)
+    assert not reached
 
 
 def test_restore_needs_room_for_a_copy_a_stdin_cannot_carry(

@@ -8,7 +8,7 @@ import shutil
 import struct
 import subprocess
 import zlib
-from typing import TYPE_CHECKING, BinaryIO
+from typing import BinaryIO
 
 from firebreak import screen
 from firebreak.backup import (
@@ -18,7 +18,6 @@ from firebreak.backup import (
     READ_OK,
     identity,
     ota_image,
-    ota_path,
     ota_update,
 )
 from firebreak.cache import CACHE, digest
@@ -47,9 +46,6 @@ from firebreak.twrp import (
 )
 from firebreak.ui import PROGRESS, SESSION, FatalError, confirm, passed, say, title
 
-if TYPE_CHECKING:
-    from firebreak.plugin import Device
-
 AREA_KEYS = ("extents", "first", "md5", "name", "node", "sha256", "size")
 BOOT0_SECONDS = 5
 BOOTCOUNT = b"bootcount\0"
@@ -61,13 +57,11 @@ MANIFEST_KEYS = ("areas", "cid", "device", "serial")
 USERDATA = "userdata"
 
 
-def appended(
-    *, device: Device, extent: dict, folder: pathlib.Path, target: BinaryIO
-) -> int:
+def appended(*, extent: dict, folder: pathlib.Path, target: BinaryIO) -> int:
     if extent["kind"] == "copy":
         source = gzip.GzipFile(filename=folder / extent["file"], mode="rb")
     else:
-        source = ota_image(device=device, extent=extent).open(mode="rb")
+        source = ota_image(extent=extent)
     with source:
         left = extent["length"]
         while left:
@@ -102,14 +96,12 @@ def bootcount(*, image: bytes) -> slice | None:
     return slice(start, start + size)
 
 
-def built(
-    *, area: dict, device: Device, folder: pathlib.Path, work: pathlib.Path
-) -> pathlib.Path:
+def built(*, area: dict, folder: pathlib.Path, work: pathlib.Path) -> pathlib.Path:
     path = work / f"{area['name']}.img"
     try:
         with path.open(mode="wb") as target:
             short = sum(
-                appended(device=device, extent=extent, folder=folder, target=target)
+                appended(extent=extent, folder=folder, target=target)
                 for extent in area["extents"]
             )
     except (EOFError, KeyError, OSError, zlib.error) as error:
@@ -250,7 +242,7 @@ def patch(*, folder: pathlib.Path, patches: dict, path: pathlib.Path) -> None:
 
 
 def prepared(
-    *, areas: list[dict], device: Device, folder: pathlib.Path, work: pathlib.Path
+    *, areas: list[dict], folder: pathlib.Path, work: pathlib.Path
 ) -> dict[str, pathlib.Path]:
     carried = stdin_carries()
     if not carried:
@@ -258,7 +250,7 @@ def prepared(
     return {
         area["name"]: unpacked(area=area, folder=folder)
         if carried and streamable(area=area)
-        else built(area=area, device=device, folder=folder, work=work)
+        else built(area=area, folder=folder, work=work)
         for area in areas
     }
 
@@ -336,15 +328,10 @@ def restored(
     extents = ota_extents(manifest=manifest)
     for extent in extents:
         ota_update(extent=extent)
-    pending = {
-        ota_path(device=manifest["device"], extent=extent): extent["length"]
-        for extent in extents
-    }
     roomy(
         needed=sum(
             area["size"] for area in manifest["areas"] if not streamable(area=area)
-        )
-        + sum(length for path, length in pending.items() if not path.is_file()),
+        ),
         work=work,
     )
     twrp_entry(
@@ -371,7 +358,7 @@ def restored(
         )
     detect_dd(asked=adb_shell)
     areas = manifest["areas"]
-    images = prepared(areas=areas, device=device, folder=folder, work=work)
+    images = prepared(areas=areas, folder=folder, work=work)
     rebuilt = (
         "Every area of the backup" if table is None else f"The backup's {USERDATA}"
     )

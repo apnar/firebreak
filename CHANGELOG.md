@@ -27,6 +27,10 @@ This project adheres to [Semantic Versioning](https://semver.org).
   `/system` drops from 1.3 GB to under 1 KB, and the Echo Spot's from 788 MiB
   to 5 KB. The OTA must already be in firebreak's cache. A backup is now
   format 2, which an older firebreak refuses to restore.
+- `backup` and `restore` read each OTA image straight from the OTA as they
+  use it, and no longer extract it into firebreak's cache, where a few builds'
+  images ran to tens of GB. Each image is still checked by its sha256 before
+  anything is written.
 
 ### Fixed
 

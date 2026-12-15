@@ -161,6 +161,23 @@ else
     unset_adb_persistent_property
 fi
 """
+OTA_LKS = """\
+import hashlib, sys
+from firebreak.android.ota import image_chunks
+from firebreak.backup import catalog
+from firebreak.cache import CACHE
+from firebreak.devices import BUILDS, DEVICES
+from firebreak.survey import build_description
+device = next(device for device in DEVICES if device.name == sys.argv[1])
+seen = set()
+for row in catalog(device=device):
+    path = CACHE / BUILDS[device][row.build].name
+    if row.image == "lk" and row.sha256 not in seen and path.is_file():
+        seen.add(row.sha256)
+        data = b"".join(image_chunks(name="lk", update=path))[: row.size]
+        md5 = hashlib.md5(data, usedforsecurity=False).hexdigest()
+        print(row.size, md5, build_description(data=data), sep="\\t")
+"""
 PUSH_SHELL = 'cat > "$1" && { [ "$2" = 0 ] || chmod 666 "$1"; }'
 ROOK_TABLE = (
     ("kb", 2048, 2048),
@@ -410,12 +427,20 @@ def adb(*, arguments: list[str]) -> int:  # ruff: ignore[complex-structure, too-
 def boot(*, into: str, state: dict) -> None:
     sim_boot(action="boot", state=state)
     known = state["known"]
+    updates = sorted(
+        path.name for path in (SIM_CACHE / TOOL_CACHE).glob("update-kindle-*.bin")
+    )
+    if updates != known.get("updates"):
+        known["ota_lks"] = ota_lks(device=state["device"])
+        known["updates"] = updates
     known["stock_lks"] = stock_lks(
         cache=pathlib.Path(state["cache"]),
         description=state["stock_lk"],
         device=state["device"],
         named=known.get("stock_lks", []),
     )
+    held = {digest for _, digest, _ in known["stock_lks"]}
+    known["stock_lks"] += [entry for entry in known["ota_lks"] if entry[1] not in held]
     known["lk"]["stock"] = [found[:2] for found in known["stock_lks"]]
     spec = {
         "prefixes": {
@@ -1272,10 +1297,15 @@ def link_downloads(*, cache: pathlib.Path) -> None:
 
 def lk_held(*, facts: dict, known: dict) -> str | None:
     prefixes = facts["prefixes"].get("lk", facts["prefixes"].get("lk_a", {}))
-    found = [
-        name
+    matched = {
+        name: max(size for size, digest in images if prefixes.get(str(size)) == digest)
         for name, images in known["lk"].items()
         if any(prefixes.get(str(size)) == digest for size, digest in images)
+    }
+    found = [
+        name
+        for name, size in matched.items()
+        if name != "stock" or size >= max(matched.values())
     ]
     if "stock" not in found or len(found) == 1:
         return found[0] if found else None
@@ -1464,6 +1494,24 @@ def member(*, archive: zipfile.ZipFile, suffix: str) -> bytes:
         if name.endswith(suffix):
             return archive.read(name)
     raise KeyError(suffix)
+
+
+def ota_lks(*, device: str) -> list[list]:
+    lines = subprocess.run(
+        [str(WORK / "venv" / "bin" / "python"), "-c", OTA_LKS, device],
+        capture_output=True,
+        check=True,
+        env={
+            **os.environ,
+            "PYTHONPATH": str(HERE.parent),
+            "XDG_CACHE_HOME": str(SIM_CACHE),
+        },
+        text=True,
+    ).stdout.splitlines()
+    return [
+        [int(size), digest, name]
+        for size, digest, name in (line.split(sep="\t") for line in lines)
+    ]
 
 
 def partition_bytes(*, node: str, state: dict) -> int | None:

@@ -6,6 +6,7 @@ import dataclasses
 import datetime
 import gzip
 import hashlib
+import io
 import json
 import pathlib
 import re
@@ -15,7 +16,7 @@ from typing import TYPE_CHECKING
 
 from firebreak import __version__, screen
 from firebreak.android.gpt import ENTRIES_SIZE, SECTOR_SIZE, gpt_intact, partition_map
-from firebreak.android.ota import extract
+from firebreak.android.ota import image_chunks
 from firebreak.cache import CACHE, Download, digest, fetch
 from firebreak.devices import BUILDS
 from firebreak.entry import known_device, twrp_entry
@@ -26,6 +27,9 @@ from firebreak.twrp import DISK, detect_dd, read_sectors, unmount, wait_for_twrp
 from firebreak.ui import PROGRESS, SESSION, FatalError, passed, say, title
 
 if TYPE_CHECKING:
+    from collections.abc import Generator
+    from typing import BinaryIO
+
     from firebreak.plugin import Device
 
 BLOCK = 4096
@@ -57,6 +61,48 @@ class Image:
     image: str
     sha256: str
     size: int
+
+
+class OtaImage(io.RawIOBase):
+    @staticmethod
+    def readable() -> bool:
+        return True
+
+    def __init__(self, *, chunks: Generator[bytes], extent: dict) -> None:
+        self.checksum = hashlib.sha256()
+        self.chunks = chunks
+        self.extent = extent
+        self.held = memoryview(b"")
+        self.left = extent["length"]
+
+    def close(self) -> None:
+        self.chunks.close()
+        super().close()
+
+    def readinto(self, buffer: bytearray | memoryview) -> int:
+        while self.left and not self.held:
+            chunk = next(self.chunks, None)
+            if chunk is None:
+                raise FatalError(message=self.refused())
+            self.held = memoryview(chunk)
+        size = min(len(buffer), len(self.held), self.left)
+        buffer[:size] = self.held[:size]
+        self.checksum.update(self.held[:size])
+        self.held = self.held[size:]
+        self.left -= size
+        if (
+            size
+            and not self.left
+            and self.checksum.hexdigest() != self.extent["sha256"]
+        ):
+            raise FatalError(message=self.refused())
+        return size
+
+    def refused(self) -> str:
+        return (
+            f"the {self.extent['image']} image of {self.extent['ota']['name']} is not"
+            " the one the backup names, so nothing was written"
+        )
 
 
 def areas_of(*, raw: bytes) -> tuple[list[Area], list[dict[str, int]]]:
@@ -270,13 +316,13 @@ def checked_read(
     )
 
 
-def differing(*, base: pathlib.Path, local: pathlib.Path, size: int) -> list[list[int]]:
+def differing(*, base: BinaryIO, local: pathlib.Path, size: int) -> list[list[int]]:
     runs: list[list[int]] = []
-    with base.open(mode="rb") as left, local.open(mode="rb") as right:
+    with local.open(mode="rb") as right:
         at = 0
         while at < size:
             want, held = (
-                left.read(min(CHUNK, size - at)),
+                base.read(min(CHUNK, size - at)),
                 right.read(min(CHUNK, size - at)),
             )
             if want != held:
@@ -389,25 +435,14 @@ def on_echo(*, area: Area) -> tuple[int, str]:
     return size, said[1]
 
 
-def ota_image(*, device: Device, extent: dict) -> pathlib.Path:
-    update = ota_update(extent=extent)
-    path = ota_path(device=device.name, extent=extent)
-    work = path.parent
-    work.mkdir(exist_ok=True, parents=True)
-    extract(update=update, wanted=(extent["image"],), work=work)
-    if (
-        not path.is_file()
-        or digest(kind="sha256", limit=extent["length"], path=path) != extent["sha256"]
-    ):
-        raise FatalError(
-            message=f"the {extent['image']} image of {extent['ota']['name']} is not"
-            " the one the backup names, so nothing was written"
-        )
-    return path
-
-
-def ota_path(*, device: str, extent: dict) -> pathlib.Path:
-    return CACHE / f"stock-{device}-{extent['build']}" / f"{extent['image']}.img"
+def ota_image(*, extent: dict) -> BinaryIO:
+    return io.BufferedReader(
+        OtaImage(
+            chunks=image_chunks(name=extent["image"], update=ota_update(extent=extent)),
+            extent=extent,
+        ),
+        buffer_size=CHUNK,
+    )
 
 
 def ota_update(*, extent: dict) -> pathlib.Path:
@@ -439,10 +474,10 @@ def patched(
             "sha256": image.sha256,
         }
         try:
-            base = ota_image(device=device, extent=extent)
-        except (FatalError, OSError):
+            with ota_image(extent=extent) as base:
+                runs = differing(base=base, local=local, size=image.size)
+        except FatalError:
             continue
-        runs = differing(base=base, local=local, size=image.size)
         if sum(length for _, length in runs) * 2 > image.size:
             continue
         file = f"{area.name}.patch.gz"

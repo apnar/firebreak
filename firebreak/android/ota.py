@@ -7,11 +7,12 @@ import io
 import lzma
 import struct
 import zipfile
+import zlib
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     import pathlib
-    from collections.abc import Iterator
+    from collections.abc import Generator, Iterator
     from typing import IO
 
 try:
@@ -41,6 +42,7 @@ BROTLI_MISSING = (
     "pip install 'firebreak[brotli]'"
 )
 BROTLI_SHORT = "the OTA's brotli data ends early"
+CHUNK = 1 << 20
 IMAGES = ("preloader", "lk", "tee", "boot", "system")
 LABEL_WIDTH = max(map(len, IMAGES))
 OPTIONAL_IMAGES = {
@@ -53,6 +55,7 @@ OPTIONAL_IMAGES = {
     "uboot_signed": ("images/u-boot.bin.signed",),
     "vbmeta": ("vbmeta.img",),
 }
+OUT_OF_ORDER = "is not in block order, so it cannot be read in one pass"
 PAYLOAD_VERSION = 2
 TEE_NAMES = ("tee", "tee1", "tee2")
 TRANSFER_FIELDS = 2
@@ -174,6 +177,15 @@ class WireType(enum.IntEnum):
     FIXED64 = 1
     LEN = 2
     FIXED32 = 5
+
+
+def archive_chunks(*, archive: zipfile.ZipFile, name: str) -> Iterator[bytes]:
+    if "payload.bin" in archive.namelist():
+        yield from payload_chunks(archive=archive, name=name)
+    elif name == "system":
+        yield from transfer_chunks(archive=archive, name=name)
+    else:
+        yield member_bytes(archive=archive, name=name)
 
 
 def blob(*, value: int | bytes) -> bytes:
@@ -333,6 +345,39 @@ def image_bytes(
     return image
 
 
+def image_chunks(*, name: str, update: pathlib.Path) -> Generator[bytes]:
+    try:
+        with zipfile.ZipFile(file=update) as archive:
+            yield from archive_chunks(archive=archive, name=name)
+    except (
+        EOFError,
+        KeyError,
+        OSError,
+        UnicodeDecodeError,
+        lzma.LZMAError,
+        struct.error,
+        zipfile.BadZipFile,
+        zlib.error,
+    ) as error:
+        raise FatalError(
+            message=f"the {name} image of {update.name} cannot be read ({error!r})"
+        ) from error
+
+
+def member_bytes(*, archive: zipfile.ZipFile, name: str) -> bytes:
+    member = (
+        block_member(
+            images=BLOCK_IMAGES, name=name, names=frozenset(archive.namelist())
+        )
+        if name in BLOCK_IMAGES
+        else None
+    )
+    if member is None:
+        raise FatalError(message=f"the OTA has no {name} image")
+    data = archive.read(name=member)
+    return data if name == "preloader" else data + bytes(-len(data) % 4096)
+
+
 def named_partition(*, names: frozenset[str], wanted: str) -> str | None:
     if wanted in names:
         return wanted
@@ -355,6 +400,36 @@ def number(*, value: int | bytes) -> int:
     if isinstance(value, bytes):
         raise FatalError(message="the OTA's manifest has bytes where it needs a number")
     return value
+
+
+def payload_chunks(*, archive: zipfile.ZipFile, name: str) -> Generator[bytes]:
+    with archive.open(name="payload.bin") as payload:
+        manifest = read_manifest(payload=payload)
+        held = named_partition(names=frozenset(manifest.partitions), wanted=name)
+        if held is None:
+            raise FatalError(message=f"the OTA has no {name} image")
+        partition = manifest.partitions[held]
+        size = number(value=partition.info[InfoField.SIZE])
+        written = 0
+        for message in partition.operations:
+            operation = payload_operation(message=message)
+            payload.seek(manifest.data_start + operation.data_offset)
+            data = decompress(
+                data=payload.read(operation.data_length), kind=operation.kind, name=held
+            )
+            position = 0
+            for start_block, block_count in operation.extents:
+                offset = start_block * manifest.block_size
+                length = block_count * manifest.block_size
+                if offset < written:
+                    raise FatalError(message=f"the OTA's {held} image {OUT_OF_ORDER}")
+                yield from zeros(length=min(offset, size) - written)
+                piece = data[position : position + min(length, size - offset)]
+                if piece:
+                    yield piece
+                written = max(written, min(offset, size) + len(piece))
+                position += length
+        yield from zeros(length=size - written)
 
 
 def payload_operation(*, message: bytes) -> Operation:
@@ -409,6 +484,30 @@ def read_manifest(*, payload: IO[bytes]) -> Manifest:
         data_start=24 + manifest_size + signature_size,
         partitions=partitions,
     )
+
+
+def transfer_chunks(*, archive: zipfile.ZipFile, name: str) -> Generator[bytes]:
+    transfers = transfer_list(text=archive.read(name=f"{name}.transfer.list").decode())
+    data, member = new_data(archive=archive, name=name)
+    written = 0
+    with data:
+        for command in transfers.commands:
+            if command.verb != "new":
+                continue
+            for block_range in command.ranges:
+                if block_range.start < written:
+                    raise FatalError(message=f"the OTA's {member} {OUT_OF_ORDER}")
+                yield from zeros(length=block_range.start - written)
+                for offset in range(block_range.start, block_range.end, CHUNK):
+                    length = min(CHUNK, block_range.end - offset)
+                    chunk = data.read(length)
+                    if len(chunk) != length:
+                        raise FatalError(message=f"the OTA's {member} is short")
+                    yield chunk
+                written = block_range.end
+        if data.read(1):
+            raise FatalError(message=f"the OTA's {member} outlasts its transfer list")
+    yield from zeros(length=transfers.size - written)
 
 
 def transfer_command(*, words: list[str]) -> TransferCommand:
@@ -498,3 +597,8 @@ def write_part(*, archive: zipfile.ZipFile, name: str, path: pathlib.Path) -> No
                     image.write(chunk)
         if data.read(1):
             raise FatalError(message=f"the OTA's {member} outlasts its transfer list")
+
+
+def zeros(*, length: int) -> Iterator[bytes]:
+    for offset in range(0, length, CHUNK):
+        yield bytes(min(CHUNK, length - offset))
