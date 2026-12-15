@@ -1312,19 +1312,22 @@ unlock's, not the stock bytes.
   `fastboot --help` for `-S`, the stock target included, because a route to
   stock can pass through fastboot. Old releases, run with no device, set
   these floors.
-- Downloads go to `$XDG_CACHE_HOME/firebreak` (default `~/.cache/firebreak`),
-  or `%LOCALAPPDATA%\firebreak` on Windows. The script moves what the old
+- Downloads go to `$XDG_CACHE_HOME/firebreak` (default `~/.cache/firebreak`), or
+  `%LOCALAPPDATA%\firebreak` on Windows. The script moves what the old
   `overdub-firmware`, `overdub-root` and `overdub-stock` directories hold into
-  it before it reads the cache, so an interrupted downgrade's marker
-  survives. A name already in the new directory stays in the old. Each
-  is checked against a pinned SHA-256 before use and on every run. A stock
-  build's extracted images go to `stock-<device>-<build>`, named for the
-  device because a build number does not name one build: biscuit's OTAs and
-  radar's share numbers while shipping different firmware, and a block-style
-  OTA keeps a `system.img` whose sidecar hash matches, so the other device's
-  image would have been written with nothing to catch it. A folder from
-  before that keeps its old name, is never read again, and holds its images
-  until the cache is cleared. The amonet
+  it before it reads the cache, so an interrupted downgrade's marker survives. A
+  name already in the new directory stays in the old. Each is checked against a
+  pinned SHA-256 before use and on every run. `stock` extracts its build's
+  images into a `stock-<serial>` folder in the cache and deletes it when the run
+  ends, even a run that fails or is stopped, and before it extracts, for a run
+  killed before it could: kept, the images came to about 1 GB a build, and
+  nothing read them again but a second `stock` to that build, which can extract
+  them again. A fresh folder also cannot hand one device's image to another:
+  biscuit's OTAs and radar's share build numbers while shipping different
+  firmware, and a block-style OTA keeps a `system.img` whose sidecar hash
+  matches, so a folder named only by its build once could. The
+  `stock-<device>-<build>` and `stock-<build>` folders of earlier releases are
+  never read again and hold their images until the cache is cleared. The amonet
   trees unpacked from the two zips are not, and neither is the system image
   built from Fire OS's.
 - The system image's directory is named after the zip's hash, so a new zip
@@ -2617,8 +2620,13 @@ locked fastboot gets the fastbrick, and in any TWRP the restore runs.
 - The kernel must reread the table before cache and userdata are formatted.
   Against the old one, `mke2fs` would size userdata to amonet's cut.
 - The first run on an Echo saves that Echo's own table as
-  `current-gpt-<serial>.bin`, and later runs keep it rather than saving the
-  stock table over it.
+  `current-gpt-<serial>.bin` at the top of the cache, and later runs keep it
+  rather than saving the stock table over it. It sits outside the run's
+  `stock-<serial>` folder so that it outlives the run. Earlier releases saved it
+  in each build's `stock-<device>-<build>` or `stock-<build>` folder. When the
+  top of the cache holds none for the Echo, the oldest of those is copied there
+  instead of the table the Echo holds now, which an unlock since then may have
+  changed.
 
 ### The writes
 

@@ -4,6 +4,7 @@ import contextlib
 import dataclasses
 import enum
 import os
+import shutil
 import subprocess
 import time
 import zipfile
@@ -59,6 +60,7 @@ from firebreak.unlock import amonet_payload
 if TYPE_CHECKING:
     import pathlib
     import threading
+    from collections.abc import Generator
 
     from firebreak.android.gpt import Partition, Table
     from firebreak.plugin import Device
@@ -440,13 +442,16 @@ def restore(  # ruff: ignore[complex-structure]
 
 
 def stage_restore() -> None:
+    with work_folder() as work:
+        stage_restore_in(work=work)
+
+
+def stage_restore_in(*, work: pathlib.Path) -> None:
     build = ARGUMENTS.build
     device = ARGUMENTS.target.device
-    work = CACHE / f"stock-{device.name}-{build}"
-    work.mkdir(exist_ok=True, parents=True)
     ota_images(build=build, device=device, work=work)
     check_twrp(device=device)
-    table = stock_table(work=work)
+    table = stock_table()
     files = built_images(table=table, work=work)
     check_images_fit(files=files, table=table)
     boot0_image(work=work)
@@ -478,7 +483,7 @@ def stock_steps() -> int:
     return STOCK_STEPS - len(WRITES) + len(writes())
 
 
-def stock_table(*, work: pathlib.Path) -> Table:
+def stock_table() -> Table:
     raw = read_sectors(count=TABLE_SECTORS, start=0)
     if not gpt_intact(
         entries=raw[2 * SECTOR_SIZE :], header=raw[SECTOR_SIZE : 2 * SECTOR_SIZE]
@@ -489,9 +494,15 @@ def stock_table(*, work: pathlib.Path) -> Table:
         tail = read_sectors(count=33, start=int(size) // 512 - 33)
         raw = raw[:512] + tail[-512:] + tail[:-512]
         show(text="the primary partition table is damaged; using the backup")
-    saved = work / f"current-gpt-{os.environ['ANDROID_SERIAL']}.bin"
+    saved = CACHE / f"current-gpt-{os.environ['ANDROID_SERIAL']}.bin"
     if not saved.exists():
-        saved.write_bytes(data=raw)
+        earlier = sorted(
+            CACHE.glob(f"stock-*/{saved.name}"), key=lambda path: path.stat().st_mtime
+        )
+        if earlier:
+            shutil.copy2(dst=saved, src=earlier[0])
+        else:
+            saved.write_bytes(data=raw)
     return stock_gpt(raw=raw)
 
 
@@ -508,6 +519,17 @@ def wait_for_fastboot() -> None:
             )
         time.sleep(2)
     PROGRESS.end()
+
+
+@contextlib.contextmanager
+def work_folder() -> Generator[pathlib.Path]:
+    work = CACHE / f"stock-{os.environ.get('ANDROID_SERIAL') or 'unknown'}"
+    shutil.rmtree(ignore_errors=True, path=work)
+    work.mkdir(parents=True)
+    try:
+        yield work
+    finally:
+        shutil.rmtree(ignore_errors=True, path=work)
 
 
 def writes() -> tuple[Step, ...]:

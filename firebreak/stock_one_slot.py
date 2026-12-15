@@ -25,6 +25,7 @@ from firebreak.stock import (
     ends_in_fastboot,
     made_for,
     reboot_into_fastboot,
+    work_folder,
 )
 from firebreak.twrp import (
     DISK,
@@ -213,10 +214,13 @@ def restore(
 
 
 def stage_restore() -> None:
+    with work_folder() as work:
+        stage_restore_in(work=work)
+
+
+def stage_restore_in(*, work: pathlib.Path) -> None:
     build = ARGUMENTS.build
     device = ARGUMENTS.target.device
-    work = CACHE / f"stock-{device.name}-{build}"
-    work.mkdir(exist_ok=True, parents=True)
     update = updates.download(build=build, builds=BUILDS[device])
     made = made_for(update=update)
     if made != device.name:

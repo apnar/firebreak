@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from firebreak import stock_one_slot
+from firebreak import stock, stock_one_slot
 from firebreak.devices import TARGETS
 from firebreak.devices.rook import ROOK, VERSION
 from firebreak.ui import PROGRESS, FatalError
@@ -248,6 +248,7 @@ def test_a_stopped_restore_says_whether_to_reboot(
     monkeypatch.setattr(name="step", target=PROGRESS, value=step)
     with pytest.raises(FatalError, match=message):
         stock_one_slot.stage_restore()
+    assert not list(stock.CACHE.glob("stock-*"))
 
 
 @pytest.mark.parametrize(

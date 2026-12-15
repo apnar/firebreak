@@ -390,23 +390,21 @@ entry tests cover the entry
   `lk_a`, the TWRP in `recovery`, the markers in `expdb` and `misc`, the build
   in `system_X`, and Magisk in `userdata`.
 - A boot names the LK in `lk_a` by its md5: amonet v1.1.0's, amonet v2's, the
-  simulator's own stock blob, any `stock-<device>-*/lk.img` that `stock` has
-  extracted, or the LK of any OTA of the device in the simulator's cache, over
-  the length its catalog gives. An unlock's image that matches over more bytes
-  than every stock one names the LK: amonet v1.1.0's `lk.bin` is biscuit's Fire
-  OS 5 LK `f379dba` with its payload appended. Otherwise an LK that matches both
-  an unlock's image and a stock one reads as the unlock's only while `tee1`
-  holds that unlock's TEE payload, and as stock otherwise, as on hardware, where
-  the payload is what unlocks it: amonet-radar's `lk.bin` is radar 5.5.5.4's own
-  LK, which the OTA pads with zeros to a whole 4 KiB, so an extracted 5.5.5.4 LK
-  matches `lk_a` both after the fastbrick and after `stock 5.5.5.4`. Each of the
-  last two reads as stock. A stock LK reports the `lk_build_desc` firebreak's
-  survey reads from that image, so after `stock 8888` on a Dot made on 8146 it
-  reports 8888's LK, and the fastbrick firebreak then picks is 8888's. An LK it
-  cannot name does not boot. A restore writes an LK from an OTA it has
-  downloaded, so the Dot it leaves boots. A cache from before the folder named
-  its device holds `stock-<build>` instead, which that glob does not match, so
-  an LK from one of those is named only by its OTA, where the cache holds that.
+  simulator's own stock blob, or the LK of any OTA of the device in the
+  simulator's cache, over the length its catalog gives. An unlock's image that
+  matches over more bytes than every stock one names the LK: amonet v1.1.0's
+  `lk.bin` is biscuit's Fire OS 5 LK `f379dba` with its payload appended.
+  Otherwise an LK that matches both an unlock's image and a stock one reads as
+  the unlock's only while `tee1` holds that unlock's TEE payload, and as stock
+  otherwise, as on hardware, where the payload is what unlocks it:
+  amonet-radar's `lk.bin` is radar 5.5.5.4's own LK, which the OTA pads with
+  zeros to a whole 4 KiB, so 5.5.5.4's LK matches `lk_a` both after the
+  fastbrick and after `stock 5.5.5.4`. Each of the last two reads as stock. A
+  stock LK reports the `lk_build_desc` firebreak's survey reads from that image,
+  so after `stock 8888` on a Dot made on 8146 it reports 8888's LK, and the
+  fastbrick firebreak then picks is 8888's. An LK it cannot name does not boot.
+  A restore or `stock` writes an LK from an OTA it has downloaded, so the Dot it
+  leaves boots.
 - Fire OS 5, Fire OS 6 and TWRP 3.7.0 mount `userdata` at `/data` as they
   start, as an Echo does. TWRP 3.2.3 does not: the rooting scripts mount it
   there themselves. `twrp wipe data` unmounts it first and mounts it again

@@ -31,6 +31,13 @@ This project adheres to [Semantic Versioning](https://semver.org).
   use it, and no longer extract it into firebreak's cache, where a few builds'
   images ran to tens of GB. Each image is still checked by its sha256 before
   anything is written.
+- `stock` extracts its OTA's images into a `stock-<serial>` folder that it
+  deletes when the run ends, and again at the start of the next run if a killed
+  run left it, where before it kept them in firebreak's cache, about 1 GB for
+  each build. The Echo's own partition table, which the first `stock` run on an
+  Echo saves, now goes to `current-gpt-<serial>.bin` at the top of the cache,
+  which takes the oldest one an earlier release saved, if any. Folders from
+  earlier releases are not read, and can be deleted.
 
 ### Fixed
 

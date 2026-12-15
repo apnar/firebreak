@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import os
 import pathlib
 import subprocess
 import threading
@@ -98,9 +99,16 @@ def twrp(
             primary=b"A" * 512,
         ),
     )
-    monkeypatch.setattr(
-        name="restore", target=stock, value=lambda **options: restores.append(options)
-    )
+
+    def restore(**options: object) -> None:
+        work = options["work"]
+        assert isinstance(work, pathlib.Path)
+        restores.append({
+            **options,
+            "built": {path.name: path.read_bytes() for path in work.iterdir()},
+        })
+
+    monkeypatch.setattr(name="restore", target=stock, value=restore)
     return restores
 
 
@@ -383,21 +391,21 @@ def test_the_stock_stage_builds_its_images_from_the_dot(
 ) -> None:
     del tmp_path
     stock.stage_restore()
-    work = stock.CACHE / "stock-biscuit-8146"
     assert len(twrp) == 1
     options = twrp[0]
     assert options["backup_sector"] == 9999
     assert options["build"] == "8146"
-    files = options["files"]
-    assert files["gpt-primary.bin"].read_bytes() == b"A" * 512
-    assert files["gpt-backup.bin"].read_bytes() == b"B" * 512
-    assert files["boot"].stat().st_size == PARTITIONS["boot_a"].size
-    assert files["expdb"].read_bytes() == bytes(PARTITIONS["expdb"].size)
-    misc = files["misc"].read_bytes()
+    built = options["built"]
+    assert built["gpt-primary.bin"] == b"A" * 512
+    assert built["gpt-backup.bin"] == b"B" * 512
+    assert len(built["boot16.img"]) == PARTITIONS["boot_a"].size
+    assert built["expdb.zero"] == bytes(PARTITIONS["expdb"].size)
+    misc = built["misc.img"]
     assert misc[0x360:0x367] == b"\0ABB\x01\x8f\0"
     assert len(misc) == PARTITIONS["misc"].size
-    assert (work / "current-gpt-G000.bin").read_bytes() == RAW
-    assert (work / "boot0.img").read_bytes() == PRELOADER
+    assert built["boot0.img"] == PRELOADER
+    assert (stock.CACHE / "current-gpt-G000.bin").read_bytes() == RAW
+    assert not list(stock.CACHE.glob("stock-*"))
     assert stock.SESSION.dd == "toybox dd"
     out = capsys.readouterr().out
     assert (
@@ -440,6 +448,17 @@ def test_the_stock_stage_checks_the_device_of_the_target(
     assert twrp
 
 
+def test_the_stock_stage_clears_a_folder_a_killed_run_left(
+    *, twrp: list[dict[str, object]]
+) -> None:
+    left = stock.CACHE / "stock-G000" / "stale.img"
+    left.parent.mkdir(parents=True)
+    left.write_bytes(b"stale")
+    stock.stage_restore()
+    assert "stale.img" not in twrp[0]["built"]
+    assert not left.parent.exists()
+
+
 def test_the_stock_stage_counts_down_before_it_writes(
     *,
     capsys: pytest.CaptureFixture[str],
@@ -467,8 +486,8 @@ def test_the_stock_stage_gives_up_on_a_twrp_that_never_starts(
 def test_the_stock_stage_keeps_the_first_table_it_saved(
     *, twrp: list[dict[str, object]]
 ) -> None:
-    saved = stock.CACHE / "stock-biscuit-8146" / "current-gpt-G000.bin"
-    saved.parent.mkdir(parents=True)
+    saved = stock.CACHE / "current-gpt-G000.bin"
+    saved.parent.mkdir(exist_ok=True, parents=True)
     saved.write_bytes(b"first")
     stock.stage_restore()
     assert saved.read_bytes() == b"first"
@@ -481,7 +500,7 @@ def test_the_stock_stage_pads_the_preloader_to_a_larger_boot0(
     del tmp_path
     adb.answers["mmcblk0boot0/size"] = [str(4 * BOOT0_SECTORS)]
     stock.stage_restore()
-    boot0 = (stock.CACHE / "stock-biscuit-8146" / "boot0.img").read_bytes()
+    boot0 = twrp[0]["built"]["boot0.img"]
     assert boot0 == PRELOADER + bytes(3 * len(PRELOADER))
     assert len(twrp) == 1
 
@@ -501,7 +520,7 @@ def test_the_stock_stage_reads_the_backup_table_when_the_primary_is_damaged(
     adb.answers["blockdev --getsize64"] = [str(1000 * 512)]
     stock.stage_restore()
     assert reads[1] == {"count": 33, "start": 1000 - 33}
-    saved = stock.CACHE / "stock-biscuit-8146" / "current-gpt-G000.bin"
+    saved = stock.CACHE / "current-gpt-G000.bin"
     assert saved.read_bytes() == RAW[:512] + b"h" * 512 + b"T" * (32 * 512)
     assert twrp
 
@@ -529,6 +548,22 @@ def test_the_stock_stage_refuses_an_ota_made_for_another_device(
     with pytest.raises(FatalError, match="OTA 8146 is for 'radar', not biscuit"):
         stock.stage_restore()
     assert not twrp
+
+
+def test_the_stock_stage_takes_the_oldest_table_an_earlier_release_saved(
+    *, twrp: list[dict[str, object]]
+) -> None:
+    for at, (folder, table) in enumerate((
+        ("stock-biscuit-8146", b"first"),
+        ("stock-8149", b"later"),
+    )):
+        old = stock.CACHE / folder / "current-gpt-G000.bin"
+        old.parent.mkdir(parents=True)
+        old.write_bytes(table)
+        os.utime(old, (1000 + at, 1000 + at))
+    stock.stage_restore()
+    assert (stock.CACHE / "current-gpt-G000.bin").read_bytes() == b"first"
+    assert twrp
 
 
 def test_the_stock_stage_waits_for_twrp_to_finish_starting(

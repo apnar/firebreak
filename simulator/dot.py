@@ -98,12 +98,6 @@ CRONOS_TABLE = (
     ("userdata", 7188480, 8085087),
 )
 DEFAULT_STOCK = "8349"
-DESCRIBE = """\
-import pathlib, sys
-from firebreak.survey import build_description
-for path in sys.argv[1:]:
-    print(build_description(data=pathlib.Path(path).read_bytes()))
-"""
 DETACH_SHELL = "mkdir -p /sim/run && cat > /sim/run/loops && /sim/bin/sim-boot detach"
 DEVICES_SECONDS = float(os.environ.get("FIREBREAK_SIM_DEVICES_SECONDS") or 0)
 DONUT_TABLE = (
@@ -437,10 +431,8 @@ def boot(*, into: str, state: dict) -> None:
         cache=pathlib.Path(state["cache"]),
         description=state["stock_lk"],
         device=state["device"],
-        named=known.get("stock_lks", []),
+        found=known["ota_lks"],
     )
-    held = {digest for _, digest, _ in known["stock_lks"]}
-    known["stock_lks"] += [entry for entry in known["ota_lks"] if entry[1] not in held]
     known["lk"]["stock"] = [found[:2] for found in known["stock_lks"]]
     spec = {
         "prefixes": {
@@ -910,18 +902,6 @@ def decide_one_slot(*, facts: dict, into: str, lk: str | None, state: dict) -> d
         "shell_protocol": not fire_os_5,
         "uid": 0,
     }
-
-
-def described(*, paths: list[pathlib.Path]) -> list[str]:
-    if not paths:
-        return []
-    return subprocess.run(
-        [str(WORK / "venv" / "bin" / "python"), "-c", DESCRIBE, *map(str, paths)],
-        capture_output=True,
-        check=True,
-        env={**os.environ, "PYTHONPATH": str(HERE.parent)},
-        text=True,
-    ).stdout.splitlines()
 
 
 def destroy() -> None:
@@ -1940,23 +1920,14 @@ def stock_lk(*, cache: pathlib.Path, description: str, device: str) -> bytes:
 
 
 def stock_lks(
-    *, cache: pathlib.Path, description: str, device: str, named: list[list]
+    *, cache: pathlib.Path, description: str, device: str, found: list[list]
 ) -> list[list]:
     own = stock_lk(cache=cache, description=description, device=device)
-    found = [[len(own), md5(data=own), description]]
-    known = {digest: name for _, digest, name in named}
-    unnamed = []
-    for path in sorted((SIM_CACHE / TOOL_CACHE).glob(f"stock-{device}-*/lk.img")):
-        data = path.read_bytes()
-        digest = md5(data=data)
-        found.append([len(data), digest, known.get(digest)])
-        if digest not in known:
-            unnamed.append(path)
-    names = iter(described(paths=unnamed))
-    for entry in found:
-        if entry[2] is None:
-            entry[2] = next(names)
-    return found
+    digest = md5(data=own)
+    return [
+        [len(own), digest, description],
+        *(entry for entry in found if entry[1] != digest),
+    ]
 
 
 def stock_rpmb() -> bytes:
