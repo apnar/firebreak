@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from firebreak import cache, fireos, plan, route, unlock, updates
+from firebreak import cache, fireos, route, unlock, updates
 from firebreak.devices import (
     BISCUIT,
     BUILDS,
@@ -17,6 +17,7 @@ from firebreak.devices import (
     biscuit,
     radar,
 )
+from firebreak.plan import plan
 
 if TYPE_CHECKING:
     from collections.abc import Callable

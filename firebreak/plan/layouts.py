@@ -14,7 +14,7 @@ from firebreak.formats.android.gpt import (
     rebuilt_gpt,
     used_entries,
 )
-from firebreak.plan import Action
+from firebreak.plan.plan import Action
 from firebreak.plugin import Repartition
 from firebreak.ui import title
 

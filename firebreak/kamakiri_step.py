@@ -6,7 +6,6 @@ import subprocess
 import time
 from typing import TYPE_CHECKING
 
-from firebreak import bootrom
 from firebreak.bootrom_step import bootloader_plan, unwritten
 from firebreak.formats.emmc import EmmcArea
 from firebreak.host import MORE_THAN_ONE, NO_ACCESS, getvar, in_fastboot, rerun
@@ -31,6 +30,7 @@ from firebreak.mediatek.usbdl import (
     ShortReadError,
     UsbdlError,
 )
+from firebreak.plan import bootrom
 from firebreak.plugin import ClearBoot0Header
 from firebreak.ui import (
     MINUTE,

@@ -296,7 +296,7 @@ says so, and the chain does not support one yet.
 
 ## Resolution
 
-`firebreak/plan.py` turns a plan into actions: a target, a byte offset on the
+`firebreak/plan/plan.py` turns a plan into actions: a target, a byte offset on the
 disk or in boot0, a length, and the bytes. It checks that every partition
 exists and that every image fits its partition.
 
@@ -311,7 +311,7 @@ it reaches the bootrom.
 
 ## Layouts
 
-`firebreak/layouts.py` holds each layout and both ways across it, so the
+`firebreak/plan/layouts.py` holds each layout and both ways across it, so the
 shuffle and its undo sit together. A layout's numbers are the device's:
 biscuit's are in `firebreak/devices/biscuit.py`.
 
@@ -364,7 +364,7 @@ shuffle.
 
 ## The recovery executor
 
-`firebreak/recovery.py` carries out a plan's actions with `dd` under TWRP.
+`firebreak/plan/recovery.py` carries out a plan's actions with `dd` under TWRP.
 Its `carry_out` is the TWRP route in `docs/unlocking.md`. The caller passes what
 is not the plan's: the check that the Dot is amonet's, the step before the
 preloader, the partitions to zero, and the reboot after.
@@ -393,7 +393,7 @@ comparison against an installed Dot leaves it out.
 
 ## The bootrom executor
 
-`firebreak/bootrom.py` carries out a plan over USB, through any client that
+`firebreak/plan/bootrom.py` carries out a plan over USB, through any client that
 offers `firebreak/formats/emmc.py`'s operations.
 
 - The bootrom checks where its own word writes land. The GCPU's writes skip

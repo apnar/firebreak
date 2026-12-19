@@ -6,7 +6,6 @@ import sys
 import time
 from typing import TYPE_CHECKING
 
-from firebreak import recovery
 from firebreak.bootrom_step import (
     BOOTROM_STEP_TIMEOUT,
     answering_payload,
@@ -29,6 +28,7 @@ from firebreak.identify import POLL, echo_devices, identify
 from firebreak.kamakiri_step import authorized, kamakiri_step
 from firebreak.mediatek.libusb import authorized_already
 from firebreak.mediatek.usbdl import UsbdlError
+from firebreak.plan import recovery
 from firebreak.probe import state
 from firebreak.route import TWRPS, password_first
 from firebreak.states import WAITS, State, shown

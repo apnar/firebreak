@@ -31,7 +31,7 @@ from firebreak.host import (
     md5_mismatch,
     run,
 )
-from firebreak.plan import (
+from firebreak.plan.plan import (
     BOOTLOADER_CONTROL_BLOCK,
     BOOTLOADER_CONTROL_BLOCK_OFFSET,
     TABLE_SECTORS,

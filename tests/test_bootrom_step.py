@@ -8,7 +8,6 @@ from typing import TYPE_CHECKING
 import pytest
 
 from firebreak import bootrom_step, identify, ui
-from firebreak.bootrom import USER_AREA_SIGNATURE
 from firebreak.devices import BISCUIT, RADAR, radar
 from firebreak.devices.biscuit import (
     AMONET_V1_1_0_LK,
@@ -29,7 +28,8 @@ from firebreak.mediatek.usbdl import (
     ProtocolMismatchError,
     UsbdlError,
 )
-from firebreak.plan import Action
+from firebreak.plan.bootrom import USER_AREA_SIGNATURE
+from firebreak.plan.plan import Action
 from firebreak.plugin import ClearBoot0Header, FastbootFlash
 from firebreak.ui import FatalError, explained
 

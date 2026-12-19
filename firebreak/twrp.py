@@ -23,7 +23,7 @@ from firebreak.host import (
     run,
     stream,
 )
-from firebreak.plan import TABLE_SECTORS
+from firebreak.plan.plan import TABLE_SECTORS
 from firebreak.ui import (
     ARGUMENTS,
     PROGRESS,

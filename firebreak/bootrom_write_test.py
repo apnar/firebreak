@@ -5,7 +5,6 @@ import enum
 import time
 from typing import TYPE_CHECKING
 
-from firebreak import bootrom
 from firebreak.bootrom_step import (
     REPLUG_WAIT,
     answering_payload,
@@ -21,7 +20,8 @@ from firebreak.formats.android.gpt import (
 )
 from firebreak.mediatek.payloads.amonet.payload import ACKNOWLEDGEMENT
 from firebreak.mediatek.usbdl import UsbdlError
-from firebreak.plan import TABLE_SECTORS
+from firebreak.plan import bootrom
+from firebreak.plan.plan import TABLE_SECTORS
 from firebreak.ui import FatalError, again, show, status, title
 from firebreak.write_test import EMMC_TARGET, PATTERN
 

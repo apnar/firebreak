@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 
 from firebreak.formats.emmc import RPMB_SIZE, EmmcArea
 from firebreak.mediatek.usbdl import UsbdlError
-from firebreak.plan import BOOT0_HEADER, SECTOR_SIZE, whole_sectors
+from firebreak.plan.plan import BOOT0_HEADER, SECTOR_SIZE, whole_sectors
 from firebreak.plugin import (
     BOOT0,
     FastbootFlash,
@@ -19,7 +19,7 @@ from firebreak.ui import PROGRESS, FatalError, again, title
 
 if TYPE_CHECKING:
     from firebreak.formats.emmc import Emmc
-    from firebreak.plan import Action
+    from firebreak.plan.plan import Action
 
 PAYLOAD_COMMAND = PayloadCommand.__name__
 REBOOT = Reboot.__name__

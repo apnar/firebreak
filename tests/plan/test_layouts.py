@@ -7,8 +7,8 @@ import zlib
 import pytest
 from test_gpt import DISK, LAST_USABLE, OTHERS, raw
 
-from firebreak import layouts
 from firebreak.formats.android import gpt
+from firebreak.plan import layouts
 
 
 def test_a_boot_moved_layout_derives_its_identifiers_from_the_disk() -> None:

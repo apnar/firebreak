@@ -11,7 +11,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
     from firebreak.cache import Download
-    from firebreak.plan import Action
+    from firebreak.plan.plan import Action
 
 BOOT0 = "boot0"
 

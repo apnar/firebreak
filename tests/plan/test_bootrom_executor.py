@@ -5,12 +5,12 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from firebreak import bootrom, plan
 from firebreak.devices.biscuit import UNLOCK_TO_FIREOS5
 from firebreak.formats.android.gpt import Partition
 from firebreak.formats.emmc import EmmcArea
 from firebreak.mediatek.usbdl import ProtocolMismatchError
-from firebreak.plan import Action
+from firebreak.plan import bootrom, plan
+from firebreak.plan.plan import Action
 from firebreak.plugin import BOOT0, FastbootFlash, ZeroRpmb
 from firebreak.ui import FatalError
 

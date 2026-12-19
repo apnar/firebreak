@@ -52,8 +52,8 @@ from firebreak.host import (
     push_checked,
     run,
 )
+from firebreak.plan.recovery import MD5_DIGITS
 from firebreak.probe import read_recovery
-from firebreak.recovery import MD5_DIGITS
 from firebreak.twrp import (
     DISK,
     ask_fastboot,

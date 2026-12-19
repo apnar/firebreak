@@ -20,7 +20,13 @@ from firebreak.host import (
     reconnect,
     run,
 )
-from firebreak.plan import SECTOR_SIZE, TABLE_SECTORS, Action, resolve, whole_sectors
+from firebreak.plan.plan import (
+    SECTOR_SIZE,
+    TABLE_SECTORS,
+    Action,
+    resolve,
+    whole_sectors,
+)
 from firebreak.plugin import BOOT0, ClearBoot0Header, Repartition
 from firebreak.twrp import CLEAR_BOOT0, DISK, check_nodes, read_sectors, reboot
 from firebreak.ui import PROGRESS, SESSION, FatalError, again, title

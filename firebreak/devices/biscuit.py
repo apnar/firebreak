@@ -4,7 +4,7 @@ import dataclasses
 
 from firebreak.cache import Download
 from firebreak.devices.authors import RORTIZ2
-from firebreak.layouts import BootMovedLayout, StockLayout
+from firebreak.plan.layouts import BootMovedLayout, StockLayout
 from firebreak.plugin import (
     BOOT0,
     ClearBoot0Header,

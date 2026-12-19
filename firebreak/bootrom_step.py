@@ -7,7 +7,6 @@ import sys
 import time
 from typing import TYPE_CHECKING
 
-from firebreak import bootrom
 from firebreak.devices import DEVICES
 from firebreak.formats.android.gpt import (
     ENTRIES_SIZE,
@@ -35,7 +34,8 @@ from firebreak.mediatek.usbdl import (
     UsbdlError,
     mediatek_ports,
 )
-from firebreak.plan import TABLE_SECTORS, Action, resolve
+from firebreak.plan import bootrom
+from firebreak.plan.plan import TABLE_SECTORS, Action, resolve
 from firebreak.plugin import BOOT0, Write
 from firebreak.ui import (
     MINUTE,

@@ -24,8 +24,8 @@ from firebreak.host import (
     reconnect,
     run,
 )
+from firebreak.plan.recovery import MD5_DIGITS
 from firebreak.plugin import FastbootFlash, Write
-from firebreak.recovery import MD5_DIGITS
 from firebreak.twrp import DISK, partitions
 from firebreak.ui import (
     ARGUMENTS,

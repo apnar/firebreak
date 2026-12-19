@@ -26,7 +26,7 @@ from firebreak.formats.android.gpt import (
 )
 from firebreak.formats.android.ota import image_chunks
 from firebreak.host import PUSH_TRIES, adb_shell, reconnect, run
-from firebreak.plan import TABLE_SECTORS
+from firebreak.plan.plan import TABLE_SECTORS
 from firebreak.report import whole
 from firebreak.twrp import DISK, detect_dd, read_sectors, unmount, wait_for_twrp_start
 from firebreak.ui import PROGRESS, SESSION, FatalError, passed, say, title
