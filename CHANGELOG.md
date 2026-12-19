@@ -9,9 +9,9 @@ This project adheres to [Semantic Versioning](https://semver.org).
 - A run that waits for a TWRP or a bootrom on an Echo Dot (3rd Generation)
   that shows on USB without adb says that it may still be booting, and that
   if it is booted with adb off, it has to start in its bootrom. It then
-  asks for sudo on macOS, asks before an unlock to reach a TWRP, and gives
-  the button hold. Ctrl+C skips that prompt for an Echo that is only
-  booting, and the prompt ends by itself once adb answers. A skipped prompt
+  asks for sudo on macOS and gives the button hold. Ctrl+C skips that
+  prompt for an Echo that is only booting, and the prompt ends by itself
+  once adb answers. A skipped prompt
   is asked once more if adb is still off 30 seconds later. Where no password
   is asked, the hold comes after 30 seconds without adb. A run with no
   terminal only waits, as before.
@@ -20,7 +20,11 @@ This project adheres to [Semantic Versioning](https://semver.org).
 
 - Each question before a write names what it does, such as "Unlock the Echo
   Dot (3rd Generation)? Type yes or no:", in place of "Type yes to continue".
-
+- When the bootrom of an Echo Dot (3rd Generation) answers, the run waits 5
+  seconds for the button to be let go before it starts kamakiri's payload.
+  An Echo with the same bootrom failed eMMC reads while the button was still
+  held. The question before an unlock to reach a TWRP now comes after that
+  wait, with the bootrom's watchdog off, not before the button hold.
 - `stock` checks that its format of userdata erased it, as `unlock
   --factory-reset` does: it writes 1 MiB of random bytes near the end of
   userdata before the format and reads them back after it. Anything but zeros

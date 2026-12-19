@@ -34,6 +34,7 @@ from firebreak.mediatek.usbdl import (
     ShortReadError,
     UsbdlError,
 )
+from firebreak.plugin import ClearBoot0Header
 from firebreak.ui import (
     MINUTE,
     PROGRESS,
@@ -56,6 +57,7 @@ BOOTROM_WAIT = 10 * MINUTE
 FASTBOOT_TRIES = 30
 IDME_BLOCKS = 64
 IDME_MAGIC = b"beefdeed"
+LET_GO_WAIT = 5
 STAGE1 = "brom-payload/stage1/stage1.bin"
 STAGE2 = "brom-payload/stage2/stage2.bin"
 
@@ -208,13 +210,34 @@ def exploited(*, client: Bootrom, source: pathlib.Path) -> Client:
         ) from error
 
 
-def kamakiri_step(*, source: pathlib.Path, unlock: Unlock) -> bool:
+def kamakiri_step(
+    *, ask: Callable[[], None] | None = None, source: pathlib.Path, unlock: Unlock
+) -> bool:
     authorized()
     PROGRESS.begin(estimate=40, label="waiting for the bootrom")
     client = waited(device_code=unlock.device.hardware_code)
     PROGRESS.end()
-    say(text="The bootrom answered. The action button can be let go now.")
+    say(text="The bootrom answered. If the action button is still held, let it go now.")
     authorized(explained=True)
+    try:
+        client.disable_watchdog()
+    except (OSError, UsbdlError) as error:
+        close(client=client)
+        raise FatalError(
+            message=f"the {title()}'s bootrom stopped answering: {error}."
+            f" {unwritten()} Unplug the {title()}. " + again()
+        ) from error
+    time.sleep(LET_GO_WAIT)
+    if ask is not None:
+        try:
+            ask()
+        except FatalError as error:
+            close(client=client)
+            raise FatalError(
+                message=f"{error.message} The {title()} waits in its bootrom:"
+                " unplug it and plug it back in to start it.",
+                prefix=error.prefix,
+            ) from error
     PROGRESS.begin(estimate=5, label="starting kamakiri's payload")
     live = exploited(client=client, source=source)
     check_device_type(live=live, unlock=unlock)
@@ -223,7 +246,11 @@ def kamakiri_step(*, source: pathlib.Path, unlock: Unlock) -> bool:
     )
     if PROGRESS.steps:
         PROGRESS.steps += 1 + bootrom.counted(actions=actions)
+    SESSION.boot0_erased = any(
+        isinstance(step, ClearBoot0Header) for step in unlock.plan
+    )
     bootrom.execute(actions=actions, payload=live)
+    SESSION.boot0_erased = False
     await_fastboot()
     return True
 

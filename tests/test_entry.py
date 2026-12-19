@@ -82,7 +82,9 @@ def donut_reads(
     monkeypatch.setattr(
         name="kamakiri_step",
         target=entry,
-        value=lambda **options: done.append(f"kamakiri_step {options['source']}"),
+        value=lambda **options: (
+            options["ask"]() or done.append(f"kamakiri_step {options['source']}")
+        ),
     )
     monkeypatch.setattr(
         name="stage_kamakiri_recovery",
@@ -880,20 +882,15 @@ def test_a_twrp_entry_asks_before_it_unlocks_a_locked_echo(
     assert "asked: the Echo Dot (2nd Generation) is locked" in done[0]
 
 
-@pytest.mark.parametrize("confirmed", [False, True])
 def test_a_twrp_entry_asks_before_it_unlocks_a_named_echo_in_its_bootrom(
-    *, confirmed: bool, monkeypatch: pytest.MonkeyPatch
+    *, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     done = donut_reads(
         monkeypatch=monkeypatch, states=[State.BOOTROM, State.UNLOCKED_FASTBOOT]
     )
-    monkeypatch.setattr(name="unlock_confirmed", target=SESSION, value=confirmed)
     with pytest.raises(StopIteration):
         entry.twrp_entry(force=False)
-    asked = [line for line in done if line.startswith("asked:")]
-    assert len(asked) == (0 if confirmed else 1)
-    if asked:
-        assert "the Echo Dot (3rd Generation) is in its bootrom" in asked[0]
+    assert done[-3].startswith("asked: the Echo Dot (3rd Generation) is in its bootrom")
     assert done[-2:] == ["kamakiri_step kit", "stage_kamakiri_recovery"]
 
 
@@ -1071,9 +1068,9 @@ def test_a_twrp_entry_unlocks_a_locked_donut_through_its_bootrom(
     )
     with pytest.raises(StopIteration):
         entry.twrp_entry(force=False)
-    assert done[0].startswith("asked: the Echo Dot (3rd Generation) is locked")
-    assert done[1] == "sudo donut"
-    assert "start it in its bootrom" in done[2]
+    assert done[0] == "sudo donut"
+    assert "start it in its bootrom" in done[1]
+    assert done[-3].startswith("asked: the Echo Dot (3rd Generation) is in its bootrom")
     assert done[-2:] == ["kamakiri_step kit", "stage_kamakiri_recovery"]
 
 
@@ -1278,7 +1275,7 @@ def test_an_echo_on_usb_with_adb_off_is_sent_to_its_bootrom(
         assert "from there.\n\n" in capsys_out[0]
         assert "It may still be booting" in out
         assert asked[0] is entry.adb_answers
-        assert len(asked) == (2 if what == entry.TWRP else 1)
+        assert len(asked) == 1
         assert entry.adb_off(since=now - entry.ADB_OFF_AFTER, what=what) == ""
     else:
         assert gesture == ""
@@ -1312,8 +1309,7 @@ def test_an_echo_with_no_password_to_ask_gets_the_hold_only_once_none_has_lasted
     assert not confirmed
     later = now - entry.ADB_OFF_AFTER
     assert entry.adb_off(since=later, what=entry.TWRP) == DONUT.short_gesture
-    assert len(confirmed) == 1
-    assert "rewrites its preloader" in confirmed[0]
+    assert not confirmed
     assert entry.adb_off(since=later, what=entry.TWRP) == ""
 
 

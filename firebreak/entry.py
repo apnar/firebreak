@@ -159,7 +159,7 @@ def adb_off(*, since: float, what: str) -> str:
     ):
         return ""
     if SESSION.adb_off_skipped is not None:
-        return asked_again(device=device, skipped=SESSION.adb_off_skipped, what=what)
+        return asked_again(device=device, skipped=SESSION.adb_off_skipped)
     if SESSION.adb_off_told:
         return ""
     if not SESSION.adb_off_said:
@@ -173,11 +173,11 @@ def adb_off(*, since: float, what: str) -> str:
         if not authorized_already():
             SESSION.adb_off_told = True
             show(text="")
-            return asked(again=False, device=device, what=what)
+            return asked(again=False, device=device)
     if time.monotonic() - since < ADB_OFF_AFTER:
         return ""
     SESSION.adb_off_told = True
-    return held(device=device, what=what)
+    return held(device=device)
 
 
 def already_held() -> bool:
@@ -195,17 +195,17 @@ def answering() -> Client | None:
     return answering_payload()
 
 
-def asked(*, again: bool, device: Device, what: str) -> str:
+def asked(*, again: bool, device: Device) -> str:
     granted = authorized(cancel=adb_answers)
     SESSION.adb_off_at = time.monotonic()
     if granted:
-        return held(device=device, what=what)
+        return held(device=device)
     if not again and not adb_answers():
         SESSION.adb_off_skipped = SESSION.adb_off_at
     return ""
 
 
-def asked_again(*, device: Device, skipped: float, what: str) -> str:
+def asked_again(*, device: Device, skipped: float) -> str:
     if time.monotonic() - skipped < ADB_OFF_AFTER:
         return ""
     SESSION.adb_off_skipped = None
@@ -214,7 +214,7 @@ def asked_again(*, device: Device, skipped: float, what: str) -> str:
         " it has to start in its bootrom."
     )
     show(text="")
-    return asked(again=True, device=device, what=what)
+    return asked(again=True, device=device)
 
 
 def awaited() -> State:
@@ -427,16 +427,7 @@ def gesture() -> None:
     say(text=f"Start the {device.title}'s fastboot.\n\n" + device.fastboot_mode)
 
 
-def held(*, device: Device, what: str) -> str:
-    if what == TWRP and not SESSION.unlock_confirmed:
-        confirm(
-            force=SESSION.no_wait,
-            question=f"Unlock the {device.title} through its bootrom?",
-            what=f"the {device.title} still has no adb, so reaching its TWRP"
-            " unlocks it first through its bootrom, which rewrites its"
-            " preloader, its bootloaders, its TEE and its recovery",
-        )
-        SESSION.unlock_confirmed = True
+def held(*, device: Device) -> str:
     SESSION.adb_off_at = time.monotonic()
     return device.short_gesture
 
@@ -651,26 +642,10 @@ def twrp_entry(  # ruff: ignore[complex-structure]
         stage_amonet_recovery()
 
     def bootrom_unlock() -> None:
-        if SESSION.device is None and named in KAMAKIRI_UNLOCKS:
+        taken = SESSION.device is None and named in KAMAKIRI_UNLOCKS
+        if taken:
             SESSION.device = named
-            confirm(
-                force=force,
-                question=f"Unlock this Echo as the backup's {named.title}?",
-                what=f"this Echo, in its bootrom, is taken to be the backup's"
-                f" {named.title}, and reaching its TWRP unlocks it first, which"
-                " rewrites its preloader, its bootloaders, its TEE and its recovery",
-            )
-            SESSION.unlock_confirmed = True
         device = known_device()
-        if device in KAMAKIRI_UNLOCKS and not SESSION.unlock_confirmed:
-            confirm(
-                force=force,
-                question=f"Unlock the {device.title}?",
-                what=f"the {device.title} is in its bootrom, and reaching its TWRP"
-                " unlocks it first, which rewrites its preloader, its"
-                " bootloaders, its TEE and its recovery",
-            )
-            SESSION.unlock_confirmed = True
         if device not in KAMAKIRI_UNLOCKS:
             raise FatalError(
                 message=f"the {device.title} reads as"
@@ -678,19 +653,29 @@ def twrp_entry(  # ruff: ignore[complex-structure]
                 f" {TWRP} from." + WAYS_OUT[State.BOOTROM]
             )
         unlock = KAMAKIRI_UNLOCKS[device]
-        kamakiri_step(source=unpack(download=unlock.source), unlock=unlock)
+        kamakiri_step(
+            ask=functools.partial(
+                confirm,
+                force=force,
+                question=f"Unlock this Echo as the backup's {device.title}?"
+                if taken
+                else f"Unlock the {device.title}?",
+                what=(
+                    f"this Echo, in its bootrom, is taken to be the backup's"
+                    f" {device.title}"
+                    if taken
+                    else f"the {device.title} is in its bootrom"
+                )
+                + ", and reaching its TWRP unlocks it first, which rewrites its"
+                " preloader, its bootloaders, its TEE and its recovery",
+            ),
+            source=unpack(download=unlock.source),
+            unlock=unlock,
+        )
         unlocked_here.append(True)
 
     def kamakiri_locked() -> None:
         device = known_device()
-        confirm(
-            force=force,
-            question=f"Unlock the {device.title}?",
-            what=f"the {device.title} is locked, so reaching a TWRP unlocks it"
-            " first through its bootrom, which rewrites its preloader, its"
-            " bootloaders, its TEE and its recovery",
-        )
-        SESSION.unlock_confirmed = True
         password_first(device=device)
         say(
             text=f"The {device.title} is locked, and only its bootrom can unlock"
