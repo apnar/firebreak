@@ -6,7 +6,6 @@ import time
 from typing import TYPE_CHECKING
 
 from firebreak import bootrom
-from firebreak.amonet.payload import ACKNOWLEDGEMENT
 from firebreak.bootrom_step import (
     REPLUG_WAIT,
     answering_payload,
@@ -20,6 +19,7 @@ from firebreak.formats.android.gpt import (
     gpt_intact,
     partition_map,
 )
+from firebreak.mediatek.payloads.amonet.payload import ACKNOWLEDGEMENT
 from firebreak.mediatek.usbdl import UsbdlError
 from firebreak.plan import TABLE_SECTORS
 from firebreak.ui import FatalError, again, show, status, title
@@ -29,7 +29,7 @@ if TYPE_CHECKING:
     import pathlib
     from collections.abc import Callable
 
-    from firebreak.amonet.biscuit_v2_0_0 import Client
+    from firebreak.mediatek.payloads.amonet.biscuit_v2_0_0 import Client
 
 KEPT = (
     "The payload still holds the Echo's bootrom, so the next run joins it rather"

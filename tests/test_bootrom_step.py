@@ -8,7 +8,6 @@ from typing import TYPE_CHECKING
 import pytest
 
 from firebreak import bootrom_step, identify, ui
-from firebreak.amonet.payload import BLOCK_SIZE, PAYLOAD_MAGIC, Command
 from firebreak.bootrom import USER_AREA_SIGNATURE
 from firebreak.devices import BISCUIT, RADAR, radar
 from firebreak.devices.biscuit import (
@@ -19,6 +18,11 @@ from firebreak.devices.biscuit import (
     UNLOCK_V2_FROM_BOOTROM,
 )
 from firebreak.formats.android import gpt
+from firebreak.mediatek.payloads.amonet.payload import (
+    BLOCK_SIZE,
+    PAYLOAD_MAGIC,
+    Command,
+)
 from firebreak.mediatek.usbdl import (
     HandshakeTimeoutError,
     ProductId,

@@ -4,7 +4,6 @@ import contextlib
 import struct
 from typing import TYPE_CHECKING, cast
 
-from firebreak.amonet.payload import NotReadyError
 from firebreak.mediatek.libusb import (
     CONTROL_INTERFACE,
     ELEVATES,
@@ -12,6 +11,7 @@ from firebreak.mediatek.libusb import (
     TO_INTERFACE,
     trigger,
 )
+from firebreak.mediatek.payloads.amonet.payload import NotReadyError
 from firebreak.mediatek.usbdl import (
     BAUD_RATE,
     WORD_SIZE,

@@ -64,7 +64,7 @@ if TYPE_CHECKING:
     import pathlib
     from collections.abc import Callable
 
-    from firebreak.amonet.biscuit_v2_0_0 import Client
+    from firebreak.mediatek.payloads.amonet.biscuit_v2_0_0 import Client
     from firebreak.mediatek.usbdl import Bootrom
     from firebreak.plugin import Device
 

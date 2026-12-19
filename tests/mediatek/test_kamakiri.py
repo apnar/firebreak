@@ -5,8 +5,8 @@ import struct
 import pytest
 from conftest import FakePort, reply_payload, reply_read, sent_payload, sent_read
 
-from firebreak.amonet.payload import NotReadyError
 from firebreak.mediatek import kamakiri, usbdl
+from firebreak.mediatek.payloads.amonet.payload import NotReadyError
 
 LINECODE = bytes(range(kamakiri.LINE_CODING_SIZE))
 SEND = 0x1234

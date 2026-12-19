@@ -7,8 +7,8 @@ import types
 import pytest
 
 from firebreak import bootrom_write_test
-from firebreak.amonet.payload import ACKNOWLEDGEMENT
 from firebreak.formats.android import gpt
+from firebreak.mediatek.payloads.amonet.payload import ACKNOWLEDGEMENT
 from firebreak.mediatek.usbdl import ProtocolMismatchError
 from firebreak.ui import FatalError
 

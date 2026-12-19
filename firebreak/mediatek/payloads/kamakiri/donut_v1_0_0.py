@@ -3,7 +3,8 @@ from __future__ import annotations
 import enum
 import hashlib
 
-from firebreak.amonet.payload import (
+from firebreak.formats.emmc import RPMB_SIZE
+from firebreak.mediatek.payloads.amonet.payload import (
     ACKNOWLEDGEMENT,
     BLOCK_SIZE,
     Command,
@@ -11,7 +12,6 @@ from firebreak.amonet.payload import (
     Payload,
     framed,
 )
-from firebreak.formats.emmc import RPMB_SIZE
 from firebreak.mediatek.usbdl import (
     PAYLOAD_LOAD_ADDRESS,
     Connection,

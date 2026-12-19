@@ -7,8 +7,8 @@ import struct
 import pytest
 from conftest import FakePort
 
-from firebreak.amonet.payload import PAYLOAD_MAGIC, NotReadyError
-from firebreak.kamakiri import donut_v1_0_0
+from firebreak.mediatek.payloads.amonet.payload import PAYLOAD_MAGIC, NotReadyError
+from firebreak.mediatek.payloads.kamakiri import donut_v1_0_0
 from firebreak.mediatek.usbdl import (
     PAYLOAD_LOAD_ADDRESS,
     Connection,

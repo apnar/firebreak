@@ -5,9 +5,9 @@ import struct
 import pytest
 from conftest import FakePort
 
-from firebreak.amonet.payload import PAYLOAD_MAGIC, Command
-from firebreak.kamakiri import cupcake_v1_0_0
-from firebreak.kamakiri.donut_v1_0_0 import DonutCommand
+from firebreak.mediatek.payloads.amonet.payload import PAYLOAD_MAGIC, Command
+from firebreak.mediatek.payloads.kamakiri import cupcake_v1_0_0
+from firebreak.mediatek.payloads.kamakiri.donut_v1_0_0 import DonutCommand
 
 ACK = b"\xd0\xd0\xd0\xd0"
 BLOCK = bytes(range(256)) * 2

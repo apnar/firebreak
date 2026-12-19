@@ -3969,12 +3969,12 @@ alone would never have been enough.
 Its payload is two stages, and the second is the surprise: stage1 is only a
 loader, taking `0x4000` to place stage2 and `0x4001` to jump to it, and stage2
 then speaks the protocol this project already sends, down to the commands
-`firebreak/amonet/biscuit_v2_0_0.py` added. So
-`firebreak/kamakiri/donut_v1_0_0.py` is close to a copy of that client, with
-two differences. It pins two hashes rather than one, stage1's and stage2's. And
-it does not flush a read, where biscuit's client reads four bytes of the
-payload's own memory after every read to push the pipe along, because the kit
-reads straight back and never flushes.
+`firebreak/mediatek/payloads/amonet/biscuit_v2_0_0.py` added. So
+`firebreak/mediatek/payloads/kamakiri/donut_v1_0_0.py` is close to a copy of
+that client, with two differences. It pins two hashes rather than one, stage1's
+and stage2's. And it does not flush a read, where biscuit's client reads four
+bytes of the payload's own memory after every read to push the pipe along,
+because the kit reads straight back and never flushes.
 
 The `recovery` target works over fastboot even though a donut has no such
 partition: `getvar partition-size:recovery` comes back empty, `fastboot flash

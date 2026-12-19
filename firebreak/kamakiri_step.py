@@ -10,8 +10,6 @@ from firebreak import bootrom
 from firebreak.bootrom_step import bootloader_plan, unwritten
 from firebreak.formats.emmc import EmmcArea
 from firebreak.host import MORE_THAN_ONE, NO_ACCESS, getvar, in_fastboot, rerun
-from firebreak.kamakiri import cupcake_v1_0_0, donut_v1_0_0
-from firebreak.kamakiri.donut_v1_0_0 import Client, start_stage2
 from firebreak.mediatek import kamakiri
 from firebreak.mediatek.libusb import (
     NoAccessError,
@@ -24,6 +22,8 @@ from firebreak.mediatek.libusb import (
     authorized_already,
     open_bootrom,
 )
+from firebreak.mediatek.payloads.kamakiri import cupcake_v1_0_0, donut_v1_0_0
+from firebreak.mediatek.payloads.kamakiri.donut_v1_0_0 import Client, start_stage2
 from firebreak.mediatek.usbdl import (
     PORT_POLL_INTERVAL,
     Bootrom,

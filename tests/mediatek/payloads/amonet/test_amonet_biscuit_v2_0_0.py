@@ -6,8 +6,8 @@ import struct
 import pytest
 from conftest import FakePort
 
-from firebreak.amonet import biscuit_v2_0_0
-from firebreak.amonet.payload import PAYLOAD_MAGIC
+from firebreak.mediatek.payloads.amonet import biscuit_v2_0_0
+from firebreak.mediatek.payloads.amonet.payload import PAYLOAD_MAGIC
 from firebreak.mediatek.usbdl import PAYLOAD_LOAD_ADDRESS, ProtocolMismatchError
 
 BLOCK = bytes(range(256)) * 2

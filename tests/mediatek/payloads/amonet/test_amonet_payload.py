@@ -7,8 +7,8 @@ import struct
 import pytest
 from conftest import FakePort, reply_write, sent_write, shook
 
-from firebreak.amonet import payload as amonet_payload
 from firebreak.mediatek import usbdl
+from firebreak.mediatek.payloads.amonet import payload as amonet_payload
 
 IMPORTED = frozenset({"RPMB_SIZE", "TYPE_CHECKING"})
 MEASURED = {

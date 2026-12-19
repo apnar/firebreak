@@ -3,8 +3,8 @@ from __future__ import annotations
 import time
 from typing import TYPE_CHECKING
 
-from firebreak.amonet.payload import BLOCK_SIZE, Command, framed
-from firebreak.kamakiri import donut_v1_0_0
+from firebreak.mediatek.payloads.amonet.payload import BLOCK_SIZE, Command, framed
+from firebreak.mediatek.payloads.kamakiri import donut_v1_0_0
 
 if TYPE_CHECKING:
     from collections.abc import Sequence

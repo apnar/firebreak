@@ -8,12 +8,6 @@ import time
 from typing import TYPE_CHECKING
 
 from firebreak import bootrom
-from firebreak.amonet.biscuit_v2_0_0 import Client
-from firebreak.amonet.payload import (
-    Command,
-    NotReadyError,
-    start_payload,
-)
 from firebreak.devices import DEVICES
 from firebreak.formats.android.gpt import (
     ENTRIES_SIZE,
@@ -25,6 +19,12 @@ from firebreak.formats.emmc import EmmcArea
 from firebreak.host import MORE_THAN_ONE, getvar, in_fastboot, no_port_help
 from firebreak.identify import DRIVER_MISSING, DriverWatch, short_gesture
 from firebreak.mediatek import range_check
+from firebreak.mediatek.payloads.amonet.biscuit_v2_0_0 import Client
+from firebreak.mediatek.payloads.amonet.payload import (
+    Command,
+    NotReadyError,
+    start_payload,
+)
 from firebreak.mediatek.usbdl import (
     BAUD_RATE,
     PORT_POLL_INTERVAL,
