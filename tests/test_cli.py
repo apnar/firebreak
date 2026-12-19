@@ -12,7 +12,7 @@ import pytest
 
 from firebreak import __version__
 from firebreak.devices import BUILDS
-from firebreak.host import NO_ACCESS
+from firebreak.reach.host import NO_ACCESS
 
 PLAIN = {
     **{key: value for key, value in os.environ.items() if key != "FORCE_COLOR"},

@@ -47,9 +47,9 @@ from firebreak.entry import (
     short_entry,
     twrp_entry,
 )
-from firebreak.host import check_adb, check_python, check_root, check_user
 from firebreak.identify import choices, choose_target
 from firebreak.plugin import FireOs6, OneSlot
+from firebreak.reach.host import check_adb, check_python, check_root, check_user
 from firebreak.restore import restore
 from firebreak.route import root
 from firebreak.support import report, write_test

@@ -11,10 +11,11 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from firebreak import backup, restore, twrp, ui
+from firebreak import backup, restore, ui
 from firebreak.devices import CROWN, RADAR
 from firebreak.devices.radar import BUILDS
 from firebreak.devices.rook import ROOK
+from firebreak.reach import twrp
 from firebreak.ui import FatalError
 
 if TYPE_CHECKING:

@@ -11,7 +11,9 @@ import xml.parsers.expat
 from typing import TYPE_CHECKING
 
 from firebreak.devices import DEFAULTS, DEVICES, TARGETS
-from firebreak.host import (
+from firebreak.mediatek.libusb import SeveralBootromsError, bootrom_seen
+from firebreak.mediatek.usbdl import MEDIATEK_VENDOR_ID, ProductId, mediatek_ports
+from firebreak.reach.host import (
     MORE_THAN_ONE,
     adb_shell,
     command,
@@ -20,8 +22,6 @@ from firebreak.host import (
     run,
     usb_serial,
 )
-from firebreak.mediatek.libusb import SeveralBootromsError, bootrom_seen
-from firebreak.mediatek.usbdl import MEDIATEK_VENDOR_ID, ProductId, mediatek_ports
 from firebreak.report import labeled, whole
 from firebreak.states import State
 from firebreak.ui import SESSION, FatalError, asked_for, status, warn

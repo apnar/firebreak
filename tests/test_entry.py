@@ -8,10 +8,11 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from firebreak import entry, twrp
+from firebreak import entry
 from firebreak.devices import BISCUIT, CROWN, DONUT, RADAR
 from firebreak.devices.cupcake import CUPCAKE
 from firebreak.identify import UsbDevice
+from firebreak.reach import twrp
 from firebreak.states import State
 from firebreak.ui import ARGUMENTS, SESSION, FatalError
 

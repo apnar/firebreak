@@ -23,7 +23,7 @@ from firebreak.backup import (
 from firebreak.cache import CACHE, digest
 from firebreak.devices import DEVICES
 from firebreak.entry import known_device, twrp_entry
-from firebreak.host import (
+from firebreak.reach.host import (
     DOT_TEMPORARY_DIRECTORY,
     PUSH_TRIES,
     adb_shell,
@@ -32,9 +32,7 @@ from firebreak.host import (
     run,
     usb_serial,
 )
-from firebreak.report import whole
-from firebreak.stock import Shell
-from firebreak.twrp import (
+from firebreak.reach.twrp import (
     DISK,
     clear_boot0,
     clear_recovery_command,
@@ -45,6 +43,8 @@ from firebreak.twrp import (
     wait_for_twrp_start,
     write,
 )
+from firebreak.report import whole
+from firebreak.stock import Shell
 from firebreak.ui import PROGRESS, SESSION, FatalError, confirm, passed, say, title
 
 AREA_KEYS = ("extents", "first", "md5", "name", "node", "sha256", "size")

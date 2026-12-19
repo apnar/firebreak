@@ -10,7 +10,15 @@ from typing import TYPE_CHECKING
 
 from firebreak.cache import CACHE, unpack
 from firebreak.formats.android.gpt import ENTRIES_SIZE, partition_map
-from firebreak.host import (
+from firebreak.plan.plan import (
+    SECTOR_SIZE,
+    TABLE_SECTORS,
+    Action,
+    resolve,
+    whole_sectors,
+)
+from firebreak.plugin import BOOT0, ClearBoot0Header, Repartition
+from firebreak.reach.host import (
     DOT_TEMPORARY_DIRECTORY,
     PUSH_TRIES,
     adb_shell,
@@ -20,15 +28,7 @@ from firebreak.host import (
     reconnect,
     run,
 )
-from firebreak.plan.plan import (
-    SECTOR_SIZE,
-    TABLE_SECTORS,
-    Action,
-    resolve,
-    whole_sectors,
-)
-from firebreak.plugin import BOOT0, ClearBoot0Header, Repartition
-from firebreak.twrp import CLEAR_BOOT0, DISK, check_nodes, read_sectors, reboot
+from firebreak.reach.twrp import CLEAR_BOOT0, DISK, check_nodes, read_sectors, reboot
 from firebreak.ui import PROGRESS, SESSION, FatalError, again, title
 
 if TYPE_CHECKING:

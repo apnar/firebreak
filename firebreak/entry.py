@@ -6,15 +6,6 @@ import sys
 import time
 from typing import TYPE_CHECKING
 
-from firebreak.bootrom_step import (
-    BOOTROM_STEP_TIMEOUT,
-    answering_payload,
-    ask_for_short,
-    bootrom_client,
-    exploit,
-    payload_device,
-    unwritten,
-)
 from firebreak.cache import unpack
 from firebreak.devices import (
     BOOTROM_UNLOCKS,
@@ -23,16 +14,25 @@ from firebreak.devices import (
     FIREOS5_CHAINS,
     KAMAKIRI_UNLOCKS,
 )
-from firebreak.host import run
 from firebreak.identify import POLL, echo_devices, identify
-from firebreak.kamakiri_step import authorized, kamakiri_step
 from firebreak.mediatek.libusb import authorized_already
 from firebreak.mediatek.usbdl import UsbdlError
 from firebreak.plan import recovery
 from firebreak.probe import state
+from firebreak.reach.bootrom_step import (
+    BOOTROM_STEP_TIMEOUT,
+    answering_payload,
+    ask_for_short,
+    bootrom_client,
+    exploit,
+    payload_device,
+    unwritten,
+)
+from firebreak.reach.host import run
+from firebreak.reach.kamakiri_step import authorized, kamakiri_step
+from firebreak.reach.twrp import ask_fastboot, clear_boot0, reboot, restart_into_twrp
 from firebreak.route import TWRPS, password_first
 from firebreak.states import WAITS, State, shown
-from firebreak.twrp import ask_fastboot, clear_boot0, reboot, restart_into_twrp
 from firebreak.ui import (
     MINUTE,
     PROGRESS,

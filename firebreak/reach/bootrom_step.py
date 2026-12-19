@@ -15,7 +15,6 @@ from firebreak.formats.android.gpt import (
     partition_map,
 )
 from firebreak.formats.emmc import EmmcArea
-from firebreak.host import MORE_THAN_ONE, getvar, in_fastboot, no_port_help
 from firebreak.identify import DRIVER_MISSING, DriverWatch, short_gesture
 from firebreak.mediatek import range_check
 from firebreak.mediatek.payloads.amonet.biscuit_v2_0_0 import Client
@@ -37,6 +36,7 @@ from firebreak.mediatek.usbdl import (
 from firebreak.plan import bootrom
 from firebreak.plan.plan import TABLE_SECTORS, Action, resolve
 from firebreak.plugin import BOOT0, Write
+from firebreak.reach.host import MORE_THAN_ONE, getvar, in_fastboot, no_port_help
 from firebreak.ui import (
     MINUTE,
     PROGRESS,

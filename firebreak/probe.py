@@ -5,7 +5,9 @@ from typing import TYPE_CHECKING
 
 from firebreak.devices import BY_NAME, FIREOS5_CHAINS, LITTLE_KERNEL_DESCRIPTION
 from firebreak.emos import emos
-from firebreak.host import (
+from firebreak.identify import an_echo, downloading, echo_devices
+from firebreak.plugin import Feature
+from firebreak.reach.host import (
     MORE_THAN_ONE,
     adb_shell,
     adb_state,
@@ -13,11 +15,9 @@ from firebreak.host import (
     getvar,
     in_fastboot,
 )
-from firebreak.identify import an_echo, downloading, echo_devices
-from firebreak.plugin import Feature
+from firebreak.reach.twrp import partition_table
 from firebreak.report import masked
 from firebreak.states import State
-from firebreak.twrp import partition_table
 from firebreak.ui import ARGUMENTS, SESSION, FatalError, explained
 
 if TYPE_CHECKING:

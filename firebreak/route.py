@@ -8,7 +8,6 @@ import time
 from typing import TYPE_CHECKING
 
 from firebreak import screen, stock_one_slot, updates
-from firebreak.bootrom_step import bootrom_step
 from firebreak.cache import (
     MAGISK,
     Download,
@@ -50,16 +49,17 @@ from firebreak.fireos import (
     system_image,
     update_hosts_blocked,
 )
-from firebreak.host import adb_shell, run
 from firebreak.identify import NO_FASTBOOT_DRIVER, DriverWatch, check_target
-from firebreak.kamakiri_step import authorized, kamakiri_step, why_sudo
 from firebreak.mediatek.libusb import ELEVATES
 from firebreak.plan import recovery
 from firebreak.plugin import FireOs5Magisk, FireOs6, OneSlot
 from firebreak.probe import state
+from firebreak.reach.bootrom_step import bootrom_step
+from firebreak.reach.host import adb_shell, run
+from firebreak.reach.kamakiri_step import authorized, kamakiri_step, why_sudo
+from firebreak.reach.twrp import reboot, restart_into_twrp
 from firebreak.states import WAITS, State, shown
 from firebreak.stock import ends_in_fastboot, stage_restore, stock_steps
-from firebreak.twrp import reboot, restart_into_twrp
 from firebreak.ui import (
     ARGUMENTS,
     MINUTE,

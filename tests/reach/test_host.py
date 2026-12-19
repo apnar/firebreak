@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from firebreak import host
+from firebreak.reach import host
 from firebreak.ui import FatalError
 
 if TYPE_CHECKING:
@@ -495,7 +495,7 @@ def test_stream_to_a_reader_that_left_reports_its_exit(
 
 
 def test_the_docs_hold_the_same_udev_rules() -> None:
-    docs = pathlib.Path(__file__).parent.parent / "docs" / "unlocking.md"
+    docs = pathlib.Path(__file__).parents[2] / "docs" / "unlocking.md"
     written = [
         line.strip()
         for line in docs.read_text(encoding="utf-8").splitlines()

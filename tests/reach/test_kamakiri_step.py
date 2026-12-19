@@ -7,10 +7,8 @@ import types
 
 import pytest
 
-from firebreak import kamakiri_step
 from firebreak.devices import DONUT
 from firebreak.devices.donut import KAMAKIRI_V1_0_0
-from firebreak.host import NO_ACCESS
 from firebreak.mediatek.libusb import (
     NoAccessError,
     NoLibusbError,
@@ -19,6 +17,8 @@ from firebreak.mediatek.libusb import (
 )
 from firebreak.mediatek.usbdl import HandshakeTimeoutError, ShortReadError
 from firebreak.plugin import ClearBoot0Header
+from firebreak.reach import kamakiri_step
+from firebreak.reach.host import NO_ACCESS
 from firebreak.ui import FatalError
 
 HARDWARE = 0x8167

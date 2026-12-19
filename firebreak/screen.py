@@ -10,8 +10,8 @@ import threading
 import zlib
 from typing import TYPE_CHECKING
 
-from firebreak.host import adb_shell, run
 from firebreak.plugin import Feature
+from firebreak.reach.host import adb_shell, run
 from firebreak.ui import PROGRESS, SESSION
 
 if TYPE_CHECKING:

@@ -10,8 +10,9 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from firebreak import restore, twrp
+from firebreak import restore
 from firebreak.devices import BISCUIT, RADAR
+from firebreak.reach import twrp
 from firebreak.ui import SESSION, FatalError
 
 if TYPE_CHECKING:

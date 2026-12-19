@@ -10,10 +10,10 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from firebreak import twrp
 from firebreak.devices import BISCUIT, DONUT
 from firebreak.devices.cupcake import CUPCAKE
 from firebreak.formats.android import gpt
+from firebreak.reach import twrp
 from firebreak.ui import FatalError, explained
 
 if TYPE_CHECKING:

@@ -11,9 +11,10 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from firebreak import cache, fireos, host, identify, ui
+from firebreak import cache, fireos, identify, ui
 from firebreak.devices import BISCUIT, DEFAULTS, TARGETS
 from firebreak.mediatek import gcpu, libusb, usbdl
+from firebreak.reach import host
 
 if TYPE_CHECKING:
     import pathlib

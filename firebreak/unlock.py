@@ -4,7 +4,6 @@ import subprocess
 import time
 from typing import TYPE_CHECKING
 
-from firebreak.bootrom_step import bootrom_step
 from firebreak.cache import digest, fetch, unpack
 from firebreak.devices import (
     BISCUIT,
@@ -15,7 +14,10 @@ from firebreak.devices import (
     LK_VALUES,
     TARGETS,
 )
-from firebreak.host import (
+from firebreak.plan.recovery import MD5_DIGITS
+from firebreak.plugin import FastbootFlash, Write
+from firebreak.reach.bootrom_step import bootrom_step
+from firebreak.reach.host import (
     PUSH_TRIES,
     adb_shell,
     getvar,
@@ -24,9 +26,7 @@ from firebreak.host import (
     reconnect,
     run,
 )
-from firebreak.plan.recovery import MD5_DIGITS
-from firebreak.plugin import FastbootFlash, Write
-from firebreak.twrp import DISK, partitions
+from firebreak.reach.twrp import DISK, partitions
 from firebreak.ui import (
     ARGUMENTS,
     PROGRESS,

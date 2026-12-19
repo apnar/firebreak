@@ -11,7 +11,6 @@ import zipfile
 from typing import TYPE_CHECKING
 
 from firebreak import screen, updates
-from firebreak.bootrom_step import stock_preloader
 from firebreak.cache import CACHE, digest
 from firebreak.devices import ADB_OFF_BUILDS, BUILDS, FIREOS5_BUILDS, biscuit
 from firebreak.fireos import (
@@ -23,7 +22,13 @@ from firebreak.fireos import (
 )
 from firebreak.formats.android.gpt import SECTOR_SIZE, gpt_intact, stock_gpt
 from firebreak.formats.android.ota import extract
-from firebreak.host import (
+from firebreak.plan.plan import (
+    BOOTLOADER_CONTROL_BLOCK,
+    BOOTLOADER_CONTROL_BLOCK_OFFSET,
+    TABLE_SECTORS,
+)
+from firebreak.reach.bootrom_step import stock_preloader
+from firebreak.reach.host import (
     DOT_TEMPORARY_DIRECTORY,
     adb_shell,
     in_fastboot,
@@ -31,14 +36,7 @@ from firebreak.host import (
     md5_mismatch,
     run,
 )
-from firebreak.plan.plan import (
-    BOOTLOADER_CONTROL_BLOCK,
-    BOOTLOADER_CONTROL_BLOCK_OFFSET,
-    TABLE_SECTORS,
-)
-from firebreak.report import whole
-from firebreak.survey import build_properties
-from firebreak.twrp import (
+from firebreak.reach.twrp import (
     DISK,
     clear_boot0,
     detect_dd,
@@ -48,6 +46,8 @@ from firebreak.twrp import (
     wait_for_twrp_start,
     write,
 )
+from firebreak.report import whole
+from firebreak.survey import build_properties
 from firebreak.ui import (
     ARGUMENTS,
     PROGRESS,

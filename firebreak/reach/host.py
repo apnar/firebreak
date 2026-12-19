@@ -169,7 +169,7 @@ def child(*, arguments: list[str] | None = None, name: str) -> list[str]:
 
 
 def child_path() -> str:
-    return str(pathlib.Path(__file__).resolve().parents[1])
+    return str(pathlib.Path(__file__).resolve().parents[2])
 
 
 def command(  # ruff: ignore[too-many-arguments]

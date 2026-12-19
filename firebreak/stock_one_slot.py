@@ -12,12 +12,21 @@ from firebreak.cache import CACHE
 from firebreak.devices import BUILDS
 from firebreak.fireos import system_image, wipe_userdata
 from firebreak.formats.android.ota import extract
-from firebreak.host import (
+from firebreak.reach.host import (
     DOT_TEMPORARY_DIRECTORY,
     adb_shell,
     last_line,
     push_checked,
     run,
+)
+from firebreak.reach.twrp import (
+    DISK,
+    hashed,
+    no_truncate,
+    partitions,
+    unmount,
+    write,
+    write_system,
 )
 from firebreak.stock import (
     check_twrp,
@@ -26,15 +35,6 @@ from firebreak.stock import (
     made_for,
     reboot_into_fastboot,
     work_folder,
-)
-from firebreak.twrp import (
-    DISK,
-    hashed,
-    no_truncate,
-    partitions,
-    unmount,
-    write,
-    write_system,
 )
 from firebreak.ui import ARGUMENTS, PROGRESS, SESSION, FatalError, again, title
 

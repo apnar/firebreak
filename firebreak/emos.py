@@ -8,7 +8,7 @@ import sys
 import time
 
 from firebreak.cache import CACHE
-from firebreak.host import (
+from firebreak.reach.host import (
     MORE_THAN_ONE,
     NO_ACCESS,
     child,

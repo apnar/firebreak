@@ -4,7 +4,7 @@ import os
 import re
 from typing import TYPE_CHECKING
 
-from firebreak.twrp import DISK, TABLE_FIELDS, TABLE_OK
+from firebreak.reach.twrp import DISK, TABLE_FIELDS, TABLE_OK
 from firebreak.ui import this_command, title
 
 if TYPE_CHECKING:

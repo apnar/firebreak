@@ -41,7 +41,9 @@ from firebreak.formats.android.bootimg import (
     root_adb_boot,
 )
 from firebreak.formats.android.ota import transfer_list
-from firebreak.host import (
+from firebreak.plan.recovery import MD5_DIGITS
+from firebreak.probe import read_recovery
+from firebreak.reach.host import (
     DOT_TEMPORARY_DIRECTORY,
     PUSH_TRIES,
     adb_script,
@@ -52,9 +54,7 @@ from firebreak.host import (
     push_checked,
     run,
 )
-from firebreak.plan.recovery import MD5_DIGITS
-from firebreak.probe import read_recovery
-from firebreak.twrp import (
+from firebreak.reach.twrp import (
     DISK,
     ask_fastboot,
     detect_dd,
