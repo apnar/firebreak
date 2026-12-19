@@ -220,6 +220,57 @@ def test_a_restore_ends_in_the_firmware_where_no_stock_bootloader_takes_the_ask(
     assert stock.ends_in_fastboot() is False
 
 
+def test_a_restore_formats_userdata_between_a_seeded_write_and_its_read_back(
+    *, monkeypatch: pytest.MonkeyPatch, restored: FakeAdb, tmp_path: pathlib.Path
+) -> None:
+    wrote(monkeypatch=monkeypatch)
+    stock.restore(
+        backup_sector=9999,
+        build="8146",
+        files=written(tmp_path=tmp_path),
+        parts=PARTITIONS,
+        work=tmp_path,
+    )
+    (formatted,) = restored.commands(holding="echo formatted")
+    seeded = formatted.index("if=/dev/urandom")
+    made = formatted.index(
+        "mke2fs -q -t ext4 /dev/block/mmcblk0p3"
+        " && mke2fs -q -t ext4 /dev/block/mmcblk0p12 || exit 1"
+    )
+    read = formatted.index('if="$d" bs=4096 skip=$n count=256')
+    assert seeded < made < read
+    assert formatted.count("d=/dev/block/mmcblk0p12\n") == 2
+    assert ") && c=1\n" in formatted[seeded:made]
+    assert formatted[read:].endswith(") || echo discard-unchecked\necho formatted\n")
+    assert "discard-kept" in formatted
+
+
+@pytest.mark.parametrize(
+    ("dd", "seed"), [("dd", "count=256 \\"), ("toybox dd", "count=256 conv=notrunc \\")]
+)
+def test_a_restore_seeds_userdata_with_the_dd_twrp_has(
+    *,
+    dd: str,
+    monkeypatch: pytest.MonkeyPatch,
+    restored: FakeAdb,
+    seed: str,
+    tmp_path: pathlib.Path,
+) -> None:
+    wrote(monkeypatch=monkeypatch)
+    monkeypatch.setattr(stock.SESSION, "dd", dd)
+    stock.restore(
+        backup_sector=9999,
+        build="8146",
+        files=written(tmp_path=tmp_path),
+        parts=PARTITIONS,
+        work=tmp_path,
+    )
+    (formatted,) = restored.commands(holding="echo formatted")
+    assert f"{dd} if=/dev/urandom" in formatted
+    assert seed in formatted
+    assert f'r=$({dd} if="$d"' in formatted
+
+
 @pytest.mark.parametrize(
     ("key", "answer", "said"),
     [
@@ -275,6 +326,54 @@ def test_a_restore_that_times_out_rebooting_still_finishes(
         work=tmp_path,
     )
     assert stock.PROGRESS.open
+
+
+def test_a_restore_warns_and_goes_on_when_userdata_cannot_be_checked(
+    *,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+    restored: FakeAdb,
+    tmp_path: pathlib.Path,
+) -> None:
+    writes = wrote(monkeypatch=monkeypatch)
+    restored.answers["echo formatted"] = ["discard-unchecked\nformatted"]
+    stock.restore(
+        backup_sector=9999,
+        build="8146",
+        files=written(tmp_path=tmp_path),
+        parts=PARTITIONS,
+        work=tmp_path,
+    )
+    out = " ".join(capsys.readouterr().out.split())
+    assert "could not check that the" in out
+    assert "did not read back as erased" not in out
+    assert writes[-1][0] == "write TEE image to tee1 (primary)"
+    assert restored.asked[-1][-1] == "reboot"
+
+
+def test_a_restore_warns_and_goes_on_when_userdata_does_not_read_back_erased(
+    *,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+    restored: FakeAdb,
+    tmp_path: pathlib.Path,
+) -> None:
+    writes = wrote(monkeypatch=monkeypatch)
+    restored.answers["echo formatted"] = [
+        "discard-kept TWRP 3.7.0_9-0, 4.9.117\nformatted"
+    ]
+    stock.restore(
+        backup_sector=9999,
+        build="8146",
+        files=written(tmp_path=tmp_path),
+        parts=PARTITIONS,
+        work=tmp_path,
+    )
+    out = " ".join(capsys.readouterr().out.split())
+    assert "did not read back as erased" in out
+    assert "kernel: TWRP 3.7.0_9-0, 4.9.117." in out
+    assert writes[-1][0] == "write TEE image to tee1 (primary)"
+    assert restored.asked[-1][-1] == "reboot"
 
 
 def test_a_restore_writes_in_order_and_starts_stock(

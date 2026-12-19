@@ -16,6 +16,13 @@ from firebreak.android.ota import extract
 from firebreak.bootrom_step import stock_preloader
 from firebreak.cache import CACHE, digest
 from firebreak.devices import ADB_OFF_BUILDS, BUILDS, FIREOS5_BUILDS, biscuit
+from firebreak.fireos import (
+    DISCARD_KEPT,
+    DISCARD_READ_BACK,
+    DISCARD_SEED,
+    DISCARD_TARGET,
+    discard_note,
+)
 from firebreak.host import (
     DOT_TEMPORARY_DIRECTORY,
     adb_shell,
@@ -35,6 +42,7 @@ from firebreak.twrp import (
     DISK,
     clear_boot0,
     detect_dd,
+    no_truncate,
     read_sectors,
     unmount,
     wait_for_twrp_start,
@@ -68,6 +76,8 @@ if TYPE_CHECKING:
 
 CHAIN_TEE = ("tee2", "tee1")
 COUNTDOWN = 10
+DISCARD_UNCHECKED = "discard-unchecked"
+FORMATTED_OK = "formatted"
 MISC = "misc"
 NAMED = "device-named"
 STOCK_STEPS = 16
@@ -82,6 +92,18 @@ class Shell(enum.Enum):
         "$d if={source} of=/dev/block/mmcblk0{area} bs=1048576 2>/dev/null; "
         "echo 1 > /sys/block/mmcblk0{area}/force_ro; sync; "
         "echo 3 > /proc/sys/vm/drop_caches"
+    )
+    FORMATTED = (
+        "c=0\n(\n"
+        + DISCARD_TARGET
+        + DISCARD_SEED
+        + ") && c=1\n"
+        + "mke2fs -q -t ext4 {cache} && mke2fs -q -t ext4 {userdata} || exit 1\n"
+        + '[ "$c" = 1 ] && (\n'
+        + DISCARD_TARGET
+        + DISCARD_READ_BACK
+        + ") || echo {unchecked}\n"
+        + "echo {ok}\n"
     )
     TOOLS = (
         "m=; for t in sgdisk mke2fs blockdev md5sum; do"
@@ -297,6 +319,29 @@ def ends_in_fastboot() -> bool:
     return SESSION.fastboot and not ARGUMENTS.target.device.fastboot_command
 
 
+def formatted(*, cache: Partition, userdata: Partition) -> None:
+    output = adb_shell(
+        command=Shell.FORMATTED.value.format(
+            cache=f"{DISK}p{cache.number}",
+            dd=SESSION.dd,
+            kept=DISCARD_KEPT,
+            no_truncate=no_truncate(),
+            ok=FORMATTED_OK,
+            unchecked=DISCARD_UNCHECKED,
+            userdata=f"{DISK}p{userdata.number}",
+        ),
+    )
+    if last_line(said=output) != FORMATTED_OK:
+        raise FatalError(message="cache and userdata did not format; do not reboot")
+    discard_note(said=output)
+    if DISCARD_UNCHECKED in output.split(sep="\n"):
+        PROGRESS.note(
+            message=f"firebreak could not check that the {title()}'s userdata"
+            " reads back as erased, so its old data may still be readable."
+            " Continuing."
+        )
+
+
 def known_twrp(*, version: str) -> None:
     if not version.startswith(TWRP_VERSIONS):
         raise FatalError(
@@ -382,12 +427,7 @@ def restore(  # ruff: ignore[complex-structure]
         command=f'grep " {kibibytes} mmcblk0p{userdata.number}$" /proc/partitions'
     ):
         raise FatalError(message="userdata is not its stock size; do not reboot")
-    output = adb_shell(
-        command=f"mke2fs -q -t ext4 {DISK}p{cache.number}"
-        f" && mke2fs -q -t ext4 {DISK}p{userdata.number} && echo formatted"
-    )
-    if last_line(said=output) != "formatted":
-        raise FatalError(message="cache and userdata did not format; do not reboot")
+    formatted(cache=cache, userdata=userdata)
     PROGRESS.end()
 
     for step in chain_writes():

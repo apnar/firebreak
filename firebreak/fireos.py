@@ -96,6 +96,24 @@ BOOT_ROOT_INSTALL = "Installing zip file '/sdcard/boot-root.zip'"
 BUILD_NAME = "ro.build.version.name="
 BUILD_OK = "build-ok"
 DISCARD_KEPT = "discard-kept"
+DISCARD_READ_BACK = """\
+echo 3 > /proc/sys/vm/drop_caches; blockdev --flushbufs "$d"
+z=$(dd if=/dev/zero bs=4096 count=256 2>/dev/null | md5sum)
+r=$({dd} if="$d" bs=4096 skip=$n count=256 2>/tmp/firebreak-read | md5sum)
+grep -q "^256+0 records in" /tmp/firebreak-read || exit 1
+[ "$r" = "$z" ] || echo "{kept} TWRP $(getprop ro.twrp.version), $(uname -r)"
+"""
+DISCARD_SEED = """\
+{dd} if=/dev/urandom of="$d" bs=4096 seek=$n count=256{no_truncate} \\
+  2>/tmp/firebreak-write
+grep -q "^256+0 records out" /tmp/firebreak-write || exit 1
+sync
+"""
+DISCARD_TARGET = """\
+d={userdata}
+n=$(( $(blockdev --getsz "$d") / 8 - 512 ))
+[ "$n" -gt 4096 ] || exit 1
+"""
 ERASED_OK = "erased-ok"
 FASTBOOT_WAIT = 120
 HIDE_WAIT = 60
@@ -202,25 +220,18 @@ chown 1023:1023 /data/media /data/media/0 || exit 1
 chmod 770 /data/media /data/media/0 || exit 1
 restorecon -R /data/media || exit 1
 mount -o bind /data/media/0 /sdcard || exit 1"""
-    WIPED = """\
-d={by_name}/userdata
-n=$(( $(blockdev --getsz "$d") / 8 - 512 ))
-[ "$n" -gt 4096 ] || exit 1
-touch /data/.firebreak-wipe || exit 1
-{dd} if=/dev/urandom of="$d" bs=4096 seek=$n count=256{no_truncate} \\
-  2>/tmp/firebreak-write
-grep -q "^256+0 records out" /tmp/firebreak-write || exit 1
-sync
+    WIPED = (
+        DISCARD_TARGET
+        + "touch /data/.firebreak-wipe || exit 1\n"
+        + DISCARD_SEED
+        + """\
 {format}
 [ -e /data/.firebreak-wipe ] && exit 1
 grep -q " /sdcard " /proc/mounts || exit 1
-echo 3 > /proc/sys/vm/drop_caches; blockdev --flushbufs "$d"
-z=$(dd if=/dev/zero bs=4096 count=256 2>/dev/null | md5sum)
-r=$({dd} if="$d" bs=4096 skip=$n count=256 2>/tmp/firebreak-read | md5sum)
-grep -q "^256+0 records in" /tmp/firebreak-read || exit 1
-[ "$r" = "$z" ] || echo "{kept} TWRP $(getprop ro.twrp.version), $(uname -r)"
-echo {ok}
 """
+        + DISCARD_READ_BACK
+        + "echo {ok}\n"
+    )
     UPDATES = """\
 m=/tmp/fireos6-system
 mkdir -p $m
@@ -498,6 +509,23 @@ def confirm_upgrade(*, build: str, moved: bool = False) -> None:
         " anything added there has to be installed again",
     )
     SESSION.upgrade_confirmed = True
+
+
+def discard_note(*, said: str) -> None:
+    kept = next(
+        (line for line in said.split(sep="\n") if line.startswith(DISCARD_KEPT)),
+        "",
+    )
+    if kept:
+        PROGRESS.note(
+            message=f"The {title()}'s userdata did not read back as erased, so"
+            " its old data may still be readable. Continuing. Run"
+            f" {invocation(options=['report'])} afterwards and paste this"
+            " message and what the report prints in #firebreak-support in the"
+            " 0x7E Labs Discord, https://discord.gg/huE5XhWbsz: the report names"
+            " the eMMC. TWRP and its kernel:"
+            f" {kept.removeprefix(DISCARD_KEPT).strip()}."
+        )
 
 
 def erased(*, path: str, wiped: bool) -> None:
@@ -1342,7 +1370,6 @@ def wipe_userdata() -> None:
     detect_dd(asked=adb_shell)
     said = adb_shell(
         command=Shell.WIPED.value.format(
-            by_name=BY_NAME,
             dd=SESSION.dd,
             format="twrp format data"
             if SESSION.screen is None
@@ -1350,6 +1377,7 @@ def wipe_userdata() -> None:
             kept=DISCARD_KEPT,
             no_truncate=no_truncate(),
             ok=WIPED_OK,
+            userdata=f"{BY_NAME}/userdata",
         ),
         timeout=300,
     )
@@ -1358,20 +1386,7 @@ def wipe_userdata() -> None:
             message=f"wiping the {title()}'s userdata did not finish, so nothing"
             " was installed, and its data may already be gone. " + again()
         )
-    kept = next(
-        (line for line in said.split(sep="\n") if line.startswith(DISCARD_KEPT)),
-        "",
-    )
-    if kept:
-        PROGRESS.note(
-            message=f"The {title()}'s userdata did not read back as erased, so"
-            " its old data may still be readable. Continuing. Run"
-            f" {invocation(options=['report'])} afterwards and paste this"
-            " message and what the report prints in #firebreak-support in the"
-            " 0x7E Labs Discord, https://discord.gg/huE5XhWbsz: the report names"
-            " the eMMC. TWRP and its kernel:"
-            f" {kept.removeprefix(DISCARD_KEPT).strip()}."
-        )
+    discard_note(said=said)
 
 
 def write_boot(*, data: bytes, target: str) -> str:

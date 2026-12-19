@@ -2,6 +2,16 @@
 
 This project adheres to [Semantic Versioning](https://semver.org).
 
+## Unreleased
+
+### Changed
+
+- `stock` checks that its format of userdata erased it, as `unlock
+  --factory-reset` does: it writes 1 MiB of random bytes near the end of
+  userdata before the format and reads them back after it. Anything but zeros
+  gets a warning that the old data may still be readable, and the run goes on.
+  A check that cannot run gets a warning too, and does not stop the run.
+
 ## 1.12.0 - 2026-12-15
 
 ### Added

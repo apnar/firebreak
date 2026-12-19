@@ -2574,6 +2574,20 @@ locked fastboot gets the fastbrick, and in any TWRP the restore runs.
 - `sgdisk`, `mke2fs`, `blockdev` and `md5sum` are looked for before the
   countdown, because `sgdisk` and `mke2fs` are not reached until after 1.6 GB
   has gone in.
+- cache and userdata are formatted with `mke2fs`, which discards each
+  partition first. A discarded block reads back as whatever the eMMC chooses,
+  so the format gets the check the wipe in
+  [Install: Fire OS 6 with boot-root.zip](#install-fire-os-6-with-boot-rootzip)
+  has: 1 MiB of random bytes goes to the 256 blocks that end 256 blocks short
+  of userdata's end before the format, and is read back after it. Anything
+  but zeros gets the same warning, and the run goes on. The write and the
+  read each run in a subshell, so only `mke2fs` can stop this step. By then
+  boot0 is clear and the table is written, and a check that stopped the run
+  there would leave the Echo half restored. A `dd` that fails in either
+  subshell, as the Show's plain `dd` does at 2 GiB and past, gets a warning
+  that the check did not run, and the run goes on. Before this, the
+  format ran with no check, so a stock restore did not show whether the
+  discard took.
 - 4315 ships a block OTA in place of a `payload.bin`: `system.new.dat`
   with a transfer list, and boot, LK, TZ and the preloader as files in the
   zip. `system.img` is built from the list, which must be version 3 or 4
