@@ -199,21 +199,28 @@ def credit_note(*, target: Target) -> None:
     if unlock is None:
         return
     blocks = []
-    if unlock.author:
+    if unlock.authors:
+        lead, *helpers = unlock.authors
+        helped = (
+            f", with the help of {' and '.join(helper.name for helper in helpers)}"
+            if helpers
+            else ""
+        )
         blocks.append(
             filled(
                 text=f"{unlock.family}, the unlock this run used, is the work of"
-                f" {unlock.author.name}: {unlock.author.home}"
+                f" {lead.name}{helped}: {lead.home}"
             )
         )
-        if unlock.author.support:
+        if lead.support:
             blocks.append(
                 filled(
-                    text="If this tool helped bring new life to an old device,"
-                    f" consider supporting {unlock.author.short_name}'s continued"
+                    text=lead.support_text
+                    or "If this tool helped bring new life to an old device,"
+                    f" consider supporting {lead.short_name}'s continued"
                     " unlocking work:"
                 )
-                + "".join(f"\n  - {link}" for link in unlock.author.support)
+                + "".join(f"\n  - {link}" for link in lead.support)
             )
     if target.device.thread:
         blocks.append(

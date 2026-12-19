@@ -36,7 +36,7 @@ SOURCE = Download(
     url="https://xdaforums.com/attachments/amonet-crown-v2-0-1-zip.6373841/",
 )
 AMONET_V2_0_1 = Unlock(
-    author=RORTIZ2,
+    authors=(RORTIZ2,),
     device=CROWN,
     family="amonet",
     plan=(

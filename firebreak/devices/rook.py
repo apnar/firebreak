@@ -106,7 +106,7 @@ SOURCE = Download(
     url="https://xdaforums.com/attachments/amonet-rook-v2-0-0-zip.6374234/",
 )
 AMONET_V2_0_0 = Unlock(
-    author=RORTIZ2,
+    authors=(RORTIZ2,),
     device=ROOK,
     family="amonet",
     plan=(

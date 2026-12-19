@@ -77,9 +77,11 @@ the location differs: the bootrom behind it is the same part on every device
 here. `thread` is the device's XDA thread. A fastbrick that does not start
 points to it, and to `short`, when the device has both.
 
-An unlock's `author` is an `Author`: a name, a home page, and the links that
-take support for the work. An unlock run that reaches its goal after it
-changed the Echo credits the author and gives the device's `thread`. That
+An unlock's `authors` are `Author`s: each a name, a home page, the links that
+take support for the work, and optional `support_text` that introduces those
+links. An unlock run that reaches its goal after it changed the Echo credits
+the first author as the lead, names the others as help, and gives the
+device's `thread`. Only the lead's home page and links are shown. That
 includes a rooted Echo the run installs Fire OS 6 on again. A run that finds
 the Echo already at its goal, and changes nothing, does not.
 

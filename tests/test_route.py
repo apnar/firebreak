@@ -1571,6 +1571,39 @@ def test_an_empty_property_reads_as_empty(*, run: Run) -> None:
     assert route.read_prop(name="ro.adb.secure") == ""
 
 
+def test_an_unlock_by_several_credits_its_lead_and_names_the_rest(
+    *, capsys: pytest.CaptureFixture[str]
+) -> None:
+    target = TARGETS[DONUT]["fireos6"]
+    assert target.unlock is not None
+    lead = Author(
+        home="https://example.com/lead",
+        name="Lead Author (lead)",
+        short_name="Lead",
+        support=("https://example.com/lead/donate",),
+        support_text="To donate to Lead:",
+    )
+    helper = Author(
+        home="https://example.com/helper",
+        name="Helper Author (helper)",
+        short_name="Helper",
+        support=("https://example.com/helper/donate",),
+    )
+    route.credit_note(
+        target=dataclasses.replace(
+            target,
+            unlock=dataclasses.replace(target.unlock, authors=(lead, helper)),
+        )
+    )
+    out = " ".join(capsys.readouterr().out.split())
+    assert (
+        "the unlock this run used, is the work of Lead Author (lead), with the"
+        " help of Helper Author (helper): https://example.com/lead " in out
+    )
+    assert "To donate to Lead: - https://example.com/lead/donate" in out
+    assert "example.com/helper" not in out
+
+
 def test_an_unlock_credit_wraps_its_prose_and_ends_with_a_blank_line(
     *, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -1613,7 +1646,9 @@ def test_an_unlock_credits_only_what_it_has(
         target=dataclasses.replace(
             target,
             device=dataclasses.replace(BISCUIT, thread=thread),
-            unlock=dataclasses.replace(target.unlock, author=author),
+            unlock=dataclasses.replace(
+                target.unlock, authors=() if author is None else (author,)
+            ),
         )
     )
     route.credit_note(target=dataclasses.replace(target, unlock=None))

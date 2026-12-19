@@ -346,7 +346,7 @@ V1_1_0_SOURCE = Download(
     url="https://xdaforums.com/attachments/amonet-biscuit-v1-1-0-zip.6331296/",
 )
 UNLOCK_TO_FIREOS5 = Unlock(
-    author=RORTIZ2,
+    authors=(RORTIZ2,),
     device=BISCUIT,
     family="amonet",
     files={"twrp": BBOE_RECOVERY},
@@ -423,7 +423,7 @@ WRITE_KAERU = Write(image="bin/biscuit-kaeru.bin", label="write kaeru", target="
 
 
 UNLOCK_TO_FIREOS6 = Unlock(
-    author=RORTIZ2,
+    authors=(RORTIZ2,),
     device=BISCUIT,
     family="amonet",
     fastbricks={

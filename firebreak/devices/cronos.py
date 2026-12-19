@@ -141,7 +141,7 @@ SOURCE = Download(
     url="https://xdaforums.com/attachments/amonet-cronos-v2-0-2-zip.6404643/",
 )
 AMONET_V2_0_2 = Unlock(
-    author=RORTIZ2,
+    authors=(RORTIZ2,),
     device=CRONOS,
     family="amonet",
     plan=(
