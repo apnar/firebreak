@@ -5,7 +5,7 @@ import hashlib
 import struct
 from typing import TYPE_CHECKING, ClassVar
 
-from firebreak.emmc import RPMB_SIZE
+from firebreak.formats.emmc import RPMB_SIZE
 from firebreak.mediatek.usbdl import Connection, ProtocolMismatchError, verify
 
 if TYPE_CHECKING:

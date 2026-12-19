@@ -8,8 +8,8 @@ import subprocess
 import tempfile
 from typing import TYPE_CHECKING
 
-from firebreak.android.gpt import ENTRIES_SIZE, partition_map
 from firebreak.cache import CACHE, unpack
+from firebreak.formats.android.gpt import ENTRIES_SIZE, partition_map
 from firebreak.host import (
     DOT_TEMPORARY_DIRECTORY,
     PUSH_TRIES,

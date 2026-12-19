@@ -3,7 +3,7 @@ from __future__ import annotations
 import enum
 
 from firebreak.amonet.payload import BLOCK_SIZE, Command, Payload
-from firebreak.emmc import RPMB_SIZE
+from firebreak.formats.emmc import RPMB_SIZE
 from firebreak.mediatek.usbdl import (
     PAYLOAD_LOAD_ADDRESS,
     ProtocolMismatchError,

@@ -5,7 +5,7 @@ import zlib
 
 import pytest
 
-from firebreak.android import gpt
+from firebreak.formats.android import gpt
 from firebreak.ui import FatalError
 
 DISK = 10000

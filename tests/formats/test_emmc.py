@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from firebreak import emmc
+from firebreak.formats import emmc
 
 
 def test_areas_are_numbered_as_the_payload_switches_them() -> None:

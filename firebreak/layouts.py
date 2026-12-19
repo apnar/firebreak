@@ -5,7 +5,7 @@ import struct
 import uuid
 from typing import TYPE_CHECKING
 
-from firebreak.android.gpt import (
+from firebreak.formats.android.gpt import (
     ENTRIES_SIZE,
     SECTOR_SIZE,
     entry_name,
@@ -19,7 +19,7 @@ from firebreak.plugin import Repartition
 from firebreak.ui import title
 
 if TYPE_CHECKING:
-    from firebreak.android.gpt import Table
+    from firebreak.formats.android.gpt import Table
 
 KIND = Repartition.__name__
 USERDATA = "userdata"

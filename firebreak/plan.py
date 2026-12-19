@@ -3,14 +3,15 @@ from __future__ import annotations
 import dataclasses
 from typing import TYPE_CHECKING
 
-from firebreak.android.gpt import (
+from firebreak.cache import fetch
+from firebreak.formats.android.gpt import (
     ENTRIES_SIZE,
     SECTOR_SIZE,
     gpt_intact,
     partition_map,
     used_entries,
 )
-from firebreak.cache import fetch
+from firebreak.formats.sizes import padded
 from firebreak.plugin import (
     BOOT0,
     ClearBoot0Header,
@@ -22,13 +23,12 @@ from firebreak.plugin import (
     Write,
     ZeroRpmb,
 )
-from firebreak.sizes import padded
 
 if TYPE_CHECKING:
     import pathlib
     from collections.abc import Callable
 
-    from firebreak.android.gpt import Partition
+    from firebreak.formats.android.gpt import Partition
     from firebreak.plugin import Layout, Step, Unlock
 
 BOOT0_HEADER = b"EMMC_BOOT"

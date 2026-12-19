@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from firebreak.android import ota
+from firebreak.formats.android import ota
 from firebreak.ui import FatalError
 
 if TYPE_CHECKING:

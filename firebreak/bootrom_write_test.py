@@ -7,18 +7,18 @@ from typing import TYPE_CHECKING
 
 from firebreak import bootrom
 from firebreak.amonet.payload import ACKNOWLEDGEMENT
-from firebreak.android.gpt import (
-    ENTRIES_SIZE,
-    SECTOR_SIZE,
-    gpt_intact,
-    partition_map,
-)
 from firebreak.bootrom_step import (
     REPLUG_WAIT,
     answering_payload,
     bootrom_client,
     check_emmc,
     exploit,
+)
+from firebreak.formats.android.gpt import (
+    ENTRIES_SIZE,
+    SECTOR_SIZE,
+    gpt_intact,
+    partition_map,
 )
 from firebreak.mediatek.usbdl import UsbdlError
 from firebreak.plan import TABLE_SECTORS

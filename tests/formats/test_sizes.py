@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from firebreak.sizes import padded
+from firebreak.formats.sizes import padded
 
 
 def test_padded_leaves_a_whole_multiple_alone() -> None:

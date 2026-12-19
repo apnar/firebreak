@@ -8,7 +8,6 @@ from typing import TYPE_CHECKING
 import pytest
 
 from firebreak import plan
-from firebreak.android import gpt
 from firebreak.devices import LK_VALUES
 from firebreak.devices.biscuit import (
     BISCUIT,
@@ -21,6 +20,7 @@ from firebreak.devices.biscuit import (
 )
 from firebreak.devices.crown import AMONET_V2_0_1
 from firebreak.devices.radar import AMONET_V1_0_1
+from firebreak.formats.android import gpt
 from firebreak.plugin import (
     BOOT0,
     Device,

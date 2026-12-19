@@ -394,7 +394,7 @@ comparison against an installed Dot leaves it out.
 ## The bootrom executor
 
 `firebreak/bootrom.py` carries out a plan over USB, through any client that
-offers `firebreak/emmc.py`'s operations.
+offers `firebreak/formats/emmc.py`'s operations.
 
 - The bootrom checks where its own word writes land. The GCPU's writes skip
   that check, so one engine write clears it, and plain word writes then reach

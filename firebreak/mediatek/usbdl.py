@@ -6,7 +6,7 @@ import struct
 import time
 from typing import TYPE_CHECKING, Protocol
 
-from firebreak.sizes import padded
+from firebreak.formats.sizes import padded
 
 if TYPE_CHECKING:
     from collections.abc import Sequence

@@ -14,9 +14,14 @@ from firebreak.amonet.payload import (
     NotReadyError,
     start_payload,
 )
-from firebreak.android.gpt import ENTRIES_SIZE, SECTOR_SIZE, gpt_intact, partition_map
 from firebreak.devices import DEVICES
-from firebreak.emmc import EmmcArea
+from firebreak.formats.android.gpt import (
+    ENTRIES_SIZE,
+    SECTOR_SIZE,
+    gpt_intact,
+    partition_map,
+)
+from firebreak.formats.emmc import EmmcArea
 from firebreak.host import MORE_THAN_ONE, getvar, in_fastboot, no_port_help
 from firebreak.identify import DRIVER_MISSING, DriverWatch, short_gesture
 from firebreak.mediatek import range_check
@@ -55,7 +60,7 @@ if TYPE_CHECKING:
 
     import serial
 
-    from firebreak.emmc import Emmc
+    from firebreak.formats.emmc import Emmc
     from firebreak.plugin import Device, Unlock
 
 

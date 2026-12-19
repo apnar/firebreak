@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 
 from firebreak import bootrom
 from firebreak.bootrom_step import bootloader_plan, unwritten
-from firebreak.emmc import EmmcArea
+from firebreak.formats.emmc import EmmcArea
 from firebreak.host import MORE_THAN_ONE, NO_ACCESS, getvar, in_fastboot, rerun
 from firebreak.kamakiri import cupcake_v1_0_0, donut_v1_0_0
 from firebreak.kamakiri.donut_v1_0_0 import Client, start_stage2

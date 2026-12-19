@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from firebreak import vega
+from firebreak.formats import vega
 from firebreak.ui import FatalError
 
 if TYPE_CHECKING:

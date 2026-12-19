@@ -8,10 +8,10 @@ import tempfile
 import zipfile
 
 from firebreak import screen, updates
-from firebreak.android.ota import extract
 from firebreak.cache import CACHE
 from firebreak.devices import BUILDS
 from firebreak.fireos import system_image, wipe_userdata
+from firebreak.formats.android.ota import extract
 from firebreak.host import (
     DOT_TEMPORARY_DIRECTORY,
     adb_shell,

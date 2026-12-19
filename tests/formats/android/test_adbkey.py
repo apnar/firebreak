@@ -5,7 +5,7 @@ import base64
 import pytest
 from conftest import ADB_KEY, adb_private_key, der, integer
 
-from firebreak.android import adbkey
+from firebreak.formats.android import adbkey
 
 ODD = (1 << 2047) + 1
 

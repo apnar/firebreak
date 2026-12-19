@@ -11,8 +11,9 @@ from test_ota import payload, write_ota
 from test_vega import description as swu_description
 from test_vega import swu, written
 
-from firebreak import __main__, survey, vega
-from firebreak.android import ota
+from firebreak import __main__, survey
+from firebreak.formats import vega
+from firebreak.formats.android import ota
 from firebreak.ui import FatalError
 
 if TYPE_CHECKING:

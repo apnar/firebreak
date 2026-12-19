@@ -6,9 +6,9 @@ from typing import TYPE_CHECKING
 import pytest
 
 from firebreak import bootrom, plan
-from firebreak.android.gpt import Partition
 from firebreak.devices.biscuit import UNLOCK_TO_FIREOS5
-from firebreak.emmc import EmmcArea
+from firebreak.formats.android.gpt import Partition
+from firebreak.formats.emmc import EmmcArea
 from firebreak.mediatek.usbdl import ProtocolMismatchError
 from firebreak.plan import Action
 from firebreak.plugin import BOOT0, FastbootFlash, ZeroRpmb

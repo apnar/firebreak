@@ -17,8 +17,8 @@ from conftest import (
     shook,
 )
 
+from firebreak.formats.sizes import padded
 from firebreak.mediatek import usbdl
-from firebreak.sizes import padded
 
 IMPORTED = frozenset({"TYPE_CHECKING"})
 MEASURED = {

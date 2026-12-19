@@ -19,16 +19,6 @@ import zipfile
 from typing import IO, TYPE_CHECKING
 
 from firebreak import updates
-from firebreak.android.adbkey import public_key
-from firebreak.android.bootimg import (
-    boot_image,
-    cpio,
-    magisk_db,
-    magisk_files,
-    ramdisk_fosflags,
-    root_adb_boot,
-)
-from firebreak.android.ota import transfer_list
 from firebreak.cache import (
     CACHE,
     MAGISK,
@@ -41,6 +31,16 @@ from firebreak.cache import (
     write_slices,
 )
 from firebreak.devices import BUILDS, BY_NAME, FASTBRICKS, KAMAKIRI_UNLOCKS, biscuit
+from firebreak.formats.android.adbkey import public_key
+from firebreak.formats.android.bootimg import (
+    boot_image,
+    cpio,
+    magisk_db,
+    magisk_files,
+    ramdisk_fosflags,
+    root_adb_boot,
+)
+from firebreak.formats.android.ota import transfer_list
 from firebreak.host import (
     DOT_TEMPORARY_DIRECTORY,
     PUSH_TRIES,

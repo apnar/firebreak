@@ -11,8 +11,6 @@ import zipfile
 from typing import TYPE_CHECKING
 
 from firebreak import screen, updates
-from firebreak.android.gpt import SECTOR_SIZE, gpt_intact, stock_gpt
-from firebreak.android.ota import extract
 from firebreak.bootrom_step import stock_preloader
 from firebreak.cache import CACHE, digest
 from firebreak.devices import ADB_OFF_BUILDS, BUILDS, FIREOS5_BUILDS, biscuit
@@ -23,6 +21,8 @@ from firebreak.fireos import (
     DISCARD_TARGET,
     discard_note,
 )
+from firebreak.formats.android.gpt import SECTOR_SIZE, gpt_intact, stock_gpt
+from firebreak.formats.android.ota import extract
 from firebreak.host import (
     DOT_TEMPORARY_DIRECTORY,
     adb_shell,
@@ -70,7 +70,7 @@ if TYPE_CHECKING:
     import threading
     from collections.abc import Generator
 
-    from firebreak.android.gpt import Partition, Table
+    from firebreak.formats.android.gpt import Partition, Table
     from firebreak.plugin import Device
 
 

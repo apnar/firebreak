@@ -13,9 +13,9 @@ import tempfile
 import zipfile
 import zlib
 
-from firebreak import vega
-from firebreak.android import ota
 from firebreak.cache import CACHE, digest
+from firebreak.formats import vega
+from firebreak.formats.android import ota
 from firebreak.report import labeled
 from firebreak.ui import FatalError, show, warn
 

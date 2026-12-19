@@ -37,6 +37,7 @@ source_pkgs = ["firebreak"]
 path = "firebreak/__init__.py"
 
 [tool.pytest.ini_options]
+pythonpath = ["tests/formats", "tests/formats/android"]
 testpaths = ["tests"]
 
 [tool.ruff]

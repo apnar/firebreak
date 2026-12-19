@@ -9,8 +9,8 @@ import tempfile
 import time
 from typing import TYPE_CHECKING
 
-from firebreak.android.gpt import ENTRIES_SIZE, SECTOR_SIZE, partition_map
 from firebreak.cache import CACHE, SYSTEM_SLICE_BYTES, digest, gzip_intact
+from firebreak.formats.android.gpt import ENTRIES_SIZE, SECTOR_SIZE, partition_map
 from firebreak.host import (
     DOT_TEMPORARY_DIRECTORY,
     PUSH_TRIES,

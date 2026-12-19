@@ -157,7 +157,7 @@ fi
 """
 OTA_LKS = """\
 import hashlib, sys
-from firebreak.android.ota import image_chunks
+from firebreak.formats.android.ota import image_chunks
 from firebreak.backup import catalog
 from firebreak.cache import CACHE
 from firebreak.devices import BUILDS, DEVICES

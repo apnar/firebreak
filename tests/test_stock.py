@@ -12,8 +12,8 @@ from typing import TYPE_CHECKING
 import pytest
 
 from firebreak import stock
-from firebreak.android.gpt import Partition
 from firebreak.devices import BISCUIT, DONUT, RADAR, TARGETS
+from firebreak.formats.android.gpt import Partition
 from firebreak.survey import PROPERTIES
 from firebreak.ui import FatalError
 

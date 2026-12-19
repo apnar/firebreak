@@ -11,7 +11,7 @@ from firebreak.amonet.payload import (
     Payload,
     framed,
 )
-from firebreak.emmc import RPMB_SIZE
+from firebreak.formats.emmc import RPMB_SIZE
 from firebreak.mediatek.usbdl import (
     PAYLOAD_LOAD_ADDRESS,
     Connection,

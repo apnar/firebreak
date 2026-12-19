@@ -15,11 +15,16 @@ import subprocess
 from typing import TYPE_CHECKING
 
 from firebreak import __version__, screen
-from firebreak.android.gpt import ENTRIES_SIZE, SECTOR_SIZE, gpt_intact, partition_map
-from firebreak.android.ota import image_chunks
 from firebreak.cache import CACHE, Download, digest, fetch
 from firebreak.devices import BUILDS
 from firebreak.entry import known_device, twrp_entry
+from firebreak.formats.android.gpt import (
+    ENTRIES_SIZE,
+    SECTOR_SIZE,
+    gpt_intact,
+    partition_map,
+)
+from firebreak.formats.android.ota import image_chunks
 from firebreak.host import PUSH_TRIES, adb_shell, reconnect, run
 from firebreak.plan import TABLE_SECTORS
 from firebreak.report import whole

@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from firebreak.android import bootimg
+from firebreak.formats.android import bootimg
 from firebreak.ui import FatalError
 
 if TYPE_CHECKING:
