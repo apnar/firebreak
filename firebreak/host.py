@@ -11,6 +11,7 @@ import time
 from typing import BinaryIO
 
 from firebreak.cache import digest
+from firebreak.devices import DEVICES
 from firebreak.ui import (
     ARGUMENTS,
     PROGRESS,
@@ -32,8 +33,8 @@ AS_ROOT = (
 DOT_TEMPORARY_DIRECTORY = pathlib.PurePosixPath("/tmp")  # ruff: ignore[hardcoded-temp-file]
 FEED_CHUNK = 1 << 20
 MORE_THAN_ONE = (
-    "more than one Echo on USB: set ANDROID_SERIAL to one's serial (adb"
-    " devices lists them)"
+    "more than one Echo is on USB, and firebreak works on one at a time: unplug"
+    " all but the one to work on"
 )
 NEW_GROUP = """this shell predates its user joining plugdev. Log in again, or run:
 
@@ -68,7 +69,6 @@ STORE_PYTHON = (
     " under AppData in a private folder that adb and fastboot cannot see, so"
     " the unlock cannot load its image. "
 )
-USER_SERIAL = os.environ.get("ANDROID_SERIAL")
 
 
 def adb_script(*, body: str, name: str, work: pathlib.Path) -> bool:
@@ -95,6 +95,20 @@ def adb_state(*, timeout: float = 30) -> str:
     if not usb_serial():
         return ""
     return run(arguments=["adb", "get-state"], timeout=timeout).stdout.strip()
+
+
+def an_echo(*, line: str) -> bool:
+    fields = dict(
+        part.split(maxsplit=1, sep=":") for part in line.split()[2:] if ":" in part
+    )
+    if "device" not in fields:
+        return True
+    model = fields.get("model", "").replace("_", " ")
+    return any(
+        fields["device"].removesuffix("_puffin") == device.name
+        or model in device.models
+        for device in DEVICES
+    )
 
 
 def check_adb() -> None:
@@ -228,8 +242,6 @@ def in_fastboot() -> bool:
         for line in output.splitlines()
         if line.split()[1:2] == ["fastboot"]
     ]
-    if USER_SERIAL:
-        return USER_SERIAL in serials
     if len(serials) > 1:
         raise FatalError(message=MORE_THAN_ONE)
     return bool(serials)
@@ -392,19 +404,11 @@ def stream(
 
 
 def usb_serial() -> str | None:
-    if USER_SERIAL:
-        if ":" in USER_SERIAL:
-            raise FatalError(
-                message="ANDROID_SERIAL names a network device;"
-                f" this needs the {title()} on USB"
-            )
-        devices(arguments=["adb", "devices", "-l"])
-        return USER_SERIAL
     output = devices(arguments=["adb", "devices", "-l"])
     connected_serials = [
         line.split()[0]
         for line in output.splitlines()[1:]
-        if on_usb(line=line) and "no permissions" not in line
+        if on_usb(line=line) and "no permissions" not in line and an_echo(line=line)
     ]
     if len(connected_serials) > 1:
         raise FatalError(message=MORE_THAN_ONE)

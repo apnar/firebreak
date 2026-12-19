@@ -67,6 +67,10 @@ class NotThereError(UsbdlError):
     pass
 
 
+class SeveralBootromsError(UsbdlError):
+    pass
+
+
 class Usb:
     def __init__(
         self,
@@ -200,6 +204,8 @@ def bootrom_seen() -> bool:
         return False
     try:
         device = found(core=core)
+    except SeveralBootromsError:
+        raise
     except (UsbdlError, core.core.USBError):
         return False
     with contextlib.suppress(core.core.USBError):
@@ -290,15 +296,23 @@ def facing(*, core: Any, data: Any, wanted: int) -> Any:  # ruff: ignore[any-typ
 
 def found(*, core: Any) -> Any:  # ruff: ignore[any-type]
     try:
-        device = core.core.find(
-            backend=backend(), idProduct=ProductId.BOOTROM, idVendor=MEDIATEK_VENDOR_ID
+        devices = list(
+            core.core.find(
+                backend=backend(),
+                find_all=True,
+                idProduct=ProductId.BOOTROM,
+                idVendor=MEDIATEK_VENDOR_ID,
+            )
         )
     except core.core.NoBackendError as error:
         raise NoLibusbError(missing(why=str(error))) from error
-    if device is None:
+    if not devices:
         message = f"no {MEDIATEK_VENDOR_ID:04x}:{ProductId.BOOTROM:04x} answered libusb"
         raise NotThereError(message)
-    return device
+    if len(devices) > 1:
+        message = f"{len(devices)} bootroms answered libusb"
+        raise SeveralBootromsError(message)
+    return devices[0]
 
 
 def missing(*, why: str) -> str:

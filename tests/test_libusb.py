@@ -190,7 +190,7 @@ def fake_usb(
         NoBackendError=FakeNoBackendError,
         USBError=FakeUsbError,
         USBTimeoutError=FakeTimeoutError,
-        find=find if find is not None else lambda **_: device,
+        find=found_all(find=find if find is not None else lambda **_: device),
     )
     util = types.SimpleNamespace(
         ENDPOINT_IN=libusb.FROM_DEVICE,
@@ -200,6 +200,16 @@ def fake_usb(
         find_descriptor=find_descriptor,
     )
     return types.SimpleNamespace(core=core, util=util)
+
+
+def found_all(*, find: Callable[..., object]) -> Callable[..., list[object]]:
+    def finding(**options: object) -> list[object]:
+        result = find(**options)
+        if result is None:
+            return []
+        return result if isinstance(result, list) else [result]
+
+    return finding
 
 
 def interfaced(*, replies: bytes = b"") -> tuple[Any, FakeDevice, Any]:
@@ -422,7 +432,9 @@ def test_bootrom_seen_asks_libusb_for_the_bootrom(
 
     patch_usb(device=None, find=find, monkeypatch=monkeypatch)
     assert libusb.bootrom_seen()
-    assert asked == [{"backend": None, "idProduct": 0x0003, "idVendor": 0x0E8D}]
+    assert asked == [
+        {"backend": None, "find_all": True, "idProduct": 0x0003, "idVendor": 0x0E8D}
+    ]
     assert device.disposed
     assert libusb.bootrom_seen()
 
@@ -678,6 +690,18 @@ def test_open_bootrom_on_windows_retries_only_an_unset_configuration(
     ):
         libusb.open_bootrom()
     assert not device.configured
+
+
+def test_open_bootrom_refuses_two_bootroms(*, monkeypatch: pytest.MonkeyPatch) -> None:
+    patch_usb(
+        device=None,
+        find=lambda **_: [FakeDevice(), FakeDevice()],
+        monkeypatch=monkeypatch,
+    )
+    with pytest.raises(
+        expected_exception=libusb.SeveralBootromsError, match="2 bootroms answered"
+    ):
+        libusb.open_bootrom()
 
 
 def test_open_bootrom_says_when_libusb_is_missing(

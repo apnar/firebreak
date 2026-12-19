@@ -25,6 +25,12 @@ This project adheres to [Semantic Versioning](https://semver.org).
   An Echo with the same bootrom failed eMMC reads while the button was still
   held. The question before an unlock to reach a TWRP now comes after that
   wait, with the bootrom's watchdog off, not before the button hold.
+- A run stops whenever more than one Echo is on USB, in any mode, and names
+  what it sees: unplug all but the one to work on. Before, adb and fastboot
+  stopped on a second Echo, but a bootrom took the first it found.
+  `ANDROID_SERIAL` is now ignored with a warning: a bootrom has no serial
+  for it to match. A phone that adb names as one is no longer taken for the
+  Echo.
 - `stock` checks that its format of userdata erased it, as `unlock
   --factory-reset` does: it writes 1 MiB of random bytes near the end of
   userdata before the format and reads them back after it. Anything but zeros

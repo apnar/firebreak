@@ -17,7 +17,7 @@ from firebreak.amonet.payload import (
 from firebreak.android.gpt import ENTRIES_SIZE, SECTOR_SIZE, gpt_intact, partition_map
 from firebreak.devices import DEVICES
 from firebreak.emmc import EmmcArea
-from firebreak.host import getvar, in_fastboot, no_port_help
+from firebreak.host import MORE_THAN_ONE, getvar, in_fastboot, no_port_help
 from firebreak.identify import DRIVER_MISSING, DriverWatch, short_gesture
 from firebreak.mediatek import range_check
 from firebreak.mediatek.usbdl import (
@@ -79,11 +79,10 @@ class UnreadError(Exception):
 
 def answering_payload() -> Client | None:
     failures: dict[str, float] = {}
-    for name, product in sorted(mediatek_ports().items()):
-        if product == ProductId.BOOTROM:
-            live = joined_payload(failures=failures, name=name)
-            if live is not None:
-                return live
+    for name in bootrom_ports(found=mediatek_ports()):
+        live = joined_payload(failures=failures, name=name)
+        if live is not None:
+            return live
     return None
 
 
@@ -126,9 +125,7 @@ def await_bootrom_port(
         found = mediatek_ports()
         failures = {name: when for name, when in failures.items() if name in found}
         preloaders &= set(found)
-        for name in sorted(found):
-            if found[name] != ProductId.BOOTROM:
-                continue
+        for name in bootrom_ports(found=found):
             port = open_bootrom(failures=failures, name=name)
             if port is not None:
                 return port
@@ -231,6 +228,15 @@ def bootrom_client(
             with contextlib.suppress(OSError, UsbdlError):
                 SESSION.hardware_code = client.hardware_code()
             return client, None
+
+
+def bootrom_ports(*, found: dict[str, int | None]) -> list[str]:
+    named = sorted(
+        name for name, product in found.items() if product == ProductId.BOOTROM
+    )
+    if len(named) > 1:
+        raise FatalError(message=f"{MORE_THAN_ONE}. {unwritten()}")
+    return named
 
 
 def bootrom_step(  # ruff: ignore[too-many-arguments]

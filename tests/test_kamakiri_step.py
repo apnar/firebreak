@@ -11,7 +11,12 @@ from firebreak import kamakiri_step
 from firebreak.devices import DONUT
 from firebreak.devices.donut import KAMAKIRI_V1_0_0
 from firebreak.host import NO_ACCESS
-from firebreak.mediatek.libusb import NoAccessError, NoLibusbError, NotThereError
+from firebreak.mediatek.libusb import (
+    NoAccessError,
+    NoLibusbError,
+    NotThereError,
+    SeveralBootromsError,
+)
 from firebreak.mediatek.usbdl import HandshakeTimeoutError, ShortReadError
 from firebreak.plugin import ClearBoot0Header
 from firebreak.ui import FatalError
@@ -413,6 +418,16 @@ def test_the_step_refuses_to_start_without_the_privileged_call(
     patched(bootroms=[], monkeypatch=monkeypatch, permitted=False)
     with pytest.raises(expected_exception=FatalError, match="sudo refused"):
         kamakiri_step.kamakiri_step(source=pathlib.Path(), unlock=KAMAKIRI_V1_0_0)
+
+
+def test_the_step_refuses_two_bootroms(*, monkeypatch: pytest.MonkeyPatch) -> None:
+    def several() -> object:
+        message = "2 bootroms answered libusb"
+        raise SeveralBootromsError(message)
+
+    monkeypatch.setattr(name="open_bootrom", target=kamakiri_step, value=several)
+    with pytest.raises(expected_exception=FatalError, match="more than one Echo"):
+        kamakiri_step.waited(device_code=HARDWARE)
 
 
 @pytest.mark.parametrize(

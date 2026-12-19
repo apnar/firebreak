@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 from firebreak import bootrom
 from firebreak.bootrom_step import bootloader_plan, unwritten
 from firebreak.emmc import EmmcArea
-from firebreak.host import NO_ACCESS, getvar, in_fastboot, rerun
+from firebreak.host import MORE_THAN_ONE, NO_ACCESS, getvar, in_fastboot, rerun
 from firebreak.kamakiri.donut_v1_0_0 import (
     STAGE1_SHA256,
     Client,
@@ -22,6 +22,7 @@ from firebreak.mediatek.libusb import (
     NoPyusbError,
     NotPermittedError,
     NotThereError,
+    SeveralBootromsError,
     authorize,
     authorized_already,
     open_bootrom,
@@ -158,6 +159,8 @@ def checked_bootrom(*, device_code: int | None) -> Bootrom:
         raise FatalError(
             message=f"{NO_ACCESS}{rerun()}\n\n{error} {unwritten()}"
         ) from error
+    except SeveralBootromsError as error:
+        raise FatalError(message=f"{MORE_THAN_ONE}. {unwritten()}") from error
     except (NoLibusbError, NoPyusbError, NotPermittedError) as error:
         raise FatalError(message=f"{error} {unwritten()}") from error
     SESSION.raw_usb = True

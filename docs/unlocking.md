@@ -203,8 +203,8 @@ others, and [Back to stock](#back-to-stock-the-stock-target) the `stock` target.
   from Google and HTC only the IDs an Echo uses: TWRP's `18d1:d001` and
   `18d1:4ee2`, and fastboot's `0bb4:0c01`. A phone in Android's generic
   `mtp,adb`, `18d1:4ee2`, still counts.
-- With `ANDROID_SERIAL` set, only the USB device with that serial counts.
-  Without it, two Echo devices that name two different devices name none.
+- Two Echo devices that name two different devices name none. A run stops
+  before that matters, since it stops whenever more than one Echo is on USB.
 - In fastboot it asks `getvar product`, which needs no authorization:
   `BISCUIT` or `RADAR`.
 - Elsewhere it reads the USB product string, `iProduct`, which the host has
@@ -1500,14 +1500,38 @@ unlock's, not the stock bytes.
   checks the entry first: under `PYTHONSAFEPATH` Python adds no such directory.
 - `adb get-state` reports `unauthorized` on stderr, so the script reads both
   streams.
-- Without `ANDROID_SERIAL`, the run uses the one Echo on USB in
-  `adb devices -l`, and ignore network adb: a rooted Echo with tcp/5555 open
-  would make `adb get-state` answer `more than one device/emulator`.
-  The run picks again on every poll, because each reboot drops the Echo
-  off USB. With two Echo devices on USB the run stops and asks for
-  `ANDROID_SERIAL`, which fastboot follows too.
-- An `ANDROID_SERIAL` of the form `host:port` is refused: TWRP starts no
-  Wi-Fi, and fastboot and the bootrom are USB-only.
+- The run uses the one Echo on USB in `adb devices -l`, and ignores network
+  adb: a rooted Echo with tcp/5555 open would make `adb get-state` answer
+  `more than one device/emulator`. The run sets `ANDROID_SERIAL` to that
+  Echo's serial, which fastboot follows too, and picks again on every poll,
+  because each reboot drops the Echo off USB.
+- firebreak works on one Echo at a time, and every poll stops the run when
+  more than one is on USB, in any mode: it counts the devices the USB scan
+  above lists, and names their products. It counts only what an Echo shows:
+  a product an Echo names itself by, a TWRP model on TWRP's ID, or the
+  bootrom, preloader or fastboot IDs. The scan's vendors also cover MediaTek
+  Wi-Fi adapters and Amazon's Kindles, and its Google IDs a phone in
+  `mtp,adb`, and none of them may stop a run on that count. Raw USB that
+  finds two bootroms stops the run as well, rather than read as no bootrom.
+  adb and fastboot stop on a second device of their own too, and so do both
+  ways into a bootrom, raw USB and a serial port, which would otherwise take
+  the first they found. A count across the modes is needed because each
+  probe sees only its own: one Echo in Fire OS and another in its bootrom
+  each give their probe one device.
+- adb's pick passes over a device that `adb devices -l` names as something
+  else: its `device:` field, without `_puffin`, is no Echo's codename, and
+  its `model:` is no Echo's model. Otherwise a phone with USB debugging, on
+  USB while the Echo has no adb, would be read as the Echo, and a rooted
+  one as `rooted`, which the donut's route to TWRP answers by writing that
+  device's `misc`. An `unauthorized` device lists neither field, so it still
+  counts: an Echo locked to another key shows that way. On 2026-12-19 a
+  donut in TWRP listed `model:Echo_Dot__3rd_Gen_ device:donut`.
+- A user's `ANDROID_SERIAL` is dropped at the start of a run, with a
+  warning, because it cannot pick an Echo in every mode: a bootrom and a
+  preloader give USB no serial, so a run pinned to one would lose its Echo
+  at the step that writes its bootloaders, or not tell it from another. It
+  is dropped from the environment, too, so that no adb or fastboot the run
+  starts follows it.
 - Windows 11's adb prints no `usb:` field, so there a line counts as USB unless
   its serial is `host:port` or `emulator-*`.
 

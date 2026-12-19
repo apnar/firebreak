@@ -5,8 +5,15 @@ from typing import TYPE_CHECKING
 
 from firebreak.devices import BY_NAME, FIREOS5_CHAINS, LITTLE_KERNEL_DESCRIPTION
 from firebreak.emos import emos
-from firebreak.host import adb_shell, adb_state, command, getvar, in_fastboot
-from firebreak.identify import downloading
+from firebreak.host import (
+    MORE_THAN_ONE,
+    adb_shell,
+    adb_state,
+    command,
+    getvar,
+    in_fastboot,
+)
+from firebreak.identify import an_echo, downloading, echo_devices
 from firebreak.plugin import Feature
 from firebreak.report import masked
 from firebreak.states import State
@@ -27,6 +34,20 @@ def chains() -> tuple[FireOs5Chain, ...]:
         return tuple(FIREOS5_CHAINS.values())
     chain = FIREOS5_CHAINS.get(device)
     return () if chain is None else (chain,)
+
+
+def one_echo() -> None:
+    found = [usb for usb in echo_devices() if an_echo(usb=usb)]
+    if len(found) > 1:
+        shown = ", ".join(
+            sorted(
+                repr(usb.product.strip())
+                if usb.product.strip()
+                else f"{usb.vendor_id:04x}:{usb.product_id:04x}"
+                for usb in found
+            )
+        )
+        raise FatalError(message=f"{MORE_THAN_ONE}. USB shows {shown}.")
 
 
 def probe() -> State:  # ruff: ignore[complex-structure, too-many-return-statements, too-many-branches]
@@ -128,6 +149,7 @@ def slotted() -> bool:
 
 
 def state() -> State:
+    one_echo()
     SESSION.probing = True
     try:
         current = probe()

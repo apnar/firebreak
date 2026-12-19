@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 
 from firebreak.devices import DEFAULTS, DEVICES, TARGETS
 from firebreak.host import (
-    USER_SERIAL,
+    MORE_THAN_ONE,
     adb_shell,
     command,
     getvar,
@@ -20,7 +20,7 @@ from firebreak.host import (
     run,
     usb_serial,
 )
-from firebreak.mediatek.libusb import bootrom_seen
+from firebreak.mediatek.libusb import SeveralBootromsError, bootrom_seen
 from firebreak.mediatek.usbdl import MEDIATEK_VENDOR_ID, ProductId, mediatek_ports
 from firebreak.report import labeled, whole
 from firebreak.states import State
@@ -40,6 +40,11 @@ DRIVER_MISSING = (
     " https://github.com/bboe/firebreak#windows in an administrator PowerShell."
 )
 ECHO_IDS = frozenset({(0x0BB4, 0x0C01), (0x18D1, 0x4EE2), (0x18D1, 0xD001)})
+ECHO_MODES = frozenset({
+    (0x0BB4, 0x0C01),
+    (MEDIATEK_VENDOR_ID, ProductId.BOOTROM),
+    (MEDIATEK_VENDOR_ID, ProductId.PRELOADER),
+})
 ECHO_VENDORS = frozenset({0x0E8D, 0x1949})
 FASTBOOT_ID = (0x0BB4, 0x0C01)
 INSTANCE_PARTS = 3
@@ -124,6 +129,17 @@ def adb_device() -> str | None:
         )
     except subprocess.TimeoutExpired:
         return None
+
+
+def an_echo(*, usb: UsbDevice) -> bool:
+    return (usb.vendor_id, usb.product_id) in ECHO_MODES or any(
+        usb.product in device.models
+        or (
+            usb.product in device.twrp_models
+            and (usb.vendor_id, usb.product_id) == TWRP_ID
+        )
+        for device in DEVICES
+    )
 
 
 def bootrom_appeared() -> bool:
@@ -227,7 +243,6 @@ def echo_devices() -> list[UsbDevice]:
         if (
             usb.vendor_id in ECHO_VENDORS or (usb.vendor_id, usb.product_id) in ECHO_IDS
         )
-        and (not USER_SERIAL or usb.serial.casefold() == USER_SERIAL.casefold())
     ]
 
 
@@ -344,7 +359,11 @@ def port_state() -> State | None:
         ports = set(mediatek_ports().values())
     except OSError:
         ports = set()
-    if ProductId.BOOTROM in ports or bootrom_seen():
+    try:
+        seen = ProductId.BOOTROM in ports or bootrom_seen()
+    except SeveralBootromsError as error:
+        raise FatalError(message=f"{MORE_THAN_ONE}. {error}.") from error
+    if seen:
         return State.BOOTROM
     if ProductId.PRELOADER in ports:
         return State.PRELOADER

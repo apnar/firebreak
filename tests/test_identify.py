@@ -589,14 +589,6 @@ def test_a_wait_for_a_device_name_names_a_missing_fastboot_driver_once(
     assert "The run continues when fastboot sees the Echo." in joined
 
 
-def test_android_serial_matches_whatever_its_case(
-    *, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.setattr(name="usb_devices", target=identify, value=lambda: [AEOBC])
-    monkeypatch.setattr(name="USER_SERIAL", target=identify, value=AEOBC.serial.lower())
-    assert identify.echo_devices() == [AEOBC]
-
-
 @pytest.mark.usefixtures("real_usb_devices")
 def test_another_platform_lists_nothing(*, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(name="platform", target=identify.sys, value="freebsd")
@@ -815,6 +807,19 @@ def test_the_usb_read_is_kept_for_a_moment(*, monkeypatch: pytest.MonkeyPatch) -
     assert len(reads) == 2
 
 
+def test_two_bootroms_libusb_sees_stop_the_run(
+    *, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def several() -> bool:
+        message = "2 bootroms answered libusb"
+        raise identify.SeveralBootromsError(message)
+
+    monkeypatch.setattr(name="mediatek_ports", target=identify, value=dict)
+    monkeypatch.setattr(name="bootrom_seen", target=identify, value=several)
+    with pytest.raises(expected_exception=FatalError, match="more than one Echo"):
+        identify.port_state()
+
+
 def test_windows_reads_the_bus_reported_name(
     *, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -841,13 +846,3 @@ def test_windows_reads_the_bus_reported_name(
     assert "-InstanceId 'USB\\VID_0BB4&PID_0C01\\*'," in query
     assert "'USB\\VID_0E8D&PID_*'" in query
     assert "PATTERNS" not in query
-
-
-def test_with_android_serial_only_that_device_counts(
-    *, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    connected(monkeypatch=monkeypatch, usb=[AEOBC, AEORD])
-    monkeypatch.setattr(name="USER_SERIAL", target=identify, value=AEOBC.serial)
-    assert identify.identify() == identify.Identity(
-        device=BISCUIT, how="USB product 'AEOBC'"
-    )

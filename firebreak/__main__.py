@@ -363,7 +363,7 @@ def check_for_update() -> None:
 def child_main(*, arguments: list[str], name: str) -> int:
     if sys.path[0] == str(pathlib.Path.cwd()):
         del sys.path[0]
-    return {"emos": child_emos}[name](action=arguments[0], want=arguments[1])
+    return {"emos": child_emos}[name](action=arguments[0])
 
 
 def chosen_device(*, name: str | None) -> Device | None:
@@ -384,6 +384,11 @@ def cli() -> None:
         return
     ARGUMENTS.build = options.build
     ARGUMENTS.verbose = options.verbose
+    if os.environ.pop("ANDROID_SERIAL", None):
+        warn(
+            text="ANDROID_SERIAL is ignored: firebreak works on the one Echo on USB,"
+            " in any mode, and a bootrom or a preloader has no serial to match."
+        )
     check_python()
     for tool in ("adb", "fastboot"):
         if not shutil.which(cmd=tool):

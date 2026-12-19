@@ -27,7 +27,6 @@ STORE = (
 @pytest.fixture(autouse=True)
 def no_waiting(*, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(name="sleep", target=host.time, value=lambda _: None)
-    monkeypatch.setattr(name="USER_SERIAL", target=host, value=None)
 
 
 def answers(
@@ -297,10 +296,6 @@ def test_in_fastboot(*, monkeypatch: pytest.MonkeyPatch) -> None:
     answers(monkeypatch=monkeypatch, replies=["S1\tfastboot\nS2\tfastboot\n"])
     with pytest.raises(expected_exception=FatalError, match="more than one Echo"):
         host.in_fastboot()
-    monkeypatch.setattr(name="USER_SERIAL", target=host, value="S2")
-    assert host.in_fastboot()
-    monkeypatch.setattr(name="USER_SERIAL", target=host, value="S3")
-    assert not host.in_fastboot()
 
 
 def test_md5_mismatch(*, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -521,12 +516,17 @@ def test_usb_serial(*, monkeypatch: pytest.MonkeyPatch) -> None:
     assert "ANDROID_SERIAL" not in os.environ
     answers(
         monkeypatch=monkeypatch,
-        replies=[head + "S1 device usb:1 product:x\n10.0.0.2:5555 device\n"],
+        replies=[
+            head + "S1 device usb:1 product:x device:donut\n10.0.0.2:5555 device\n"
+        ],
     )
     assert host.usb_serial() == "S1"
     assert os.environ["ANDROID_SERIAL"] == "S1"
     answers(
-        monkeypatch=monkeypatch, replies=[head + "S1 device usb:1\nS2 recovery usb:2\n"]
+        monkeypatch=monkeypatch,
+        replies=[
+            head + "S1 device usb:1 device:donut\nS2 recovery usb:2 model:AEODN\n"
+        ],
     )
     with pytest.raises(expected_exception=FatalError, match="more than one Echo"):
         host.usb_serial()
@@ -542,11 +542,25 @@ def test_usb_serial_finds_an_unauthorized_dot(
     assert host.usb_serial() == "S1"
 
 
-def test_usb_serial_from_the_environment(*, monkeypatch: pytest.MonkeyPatch) -> None:
-    asked = answers(monkeypatch=monkeypatch, replies=[""])
-    monkeypatch.setattr(name="USER_SERIAL", target=host, value="S9")
-    assert host.usb_serial() == "S9"
-    assert asked == [["adb", "devices", "-l"]]
-    monkeypatch.setattr(name="USER_SERIAL", target=host, value="10.0.0.2:5555")
-    with pytest.raises(expected_exception=FatalError, match="names a network device"):
-        host.usb_serial()
+def test_usb_serial_passes_over_a_phone(*, monkeypatch: pytest.MonkeyPatch) -> None:
+    phone = "S2 device usb:2 product:panther model:Pixel_7 device:panther\n"
+    answers(monkeypatch=monkeypatch, replies=["List of devices attached\n" + phone])
+    assert host.usb_serial() is None
+    answers(
+        monkeypatch=monkeypatch,
+        replies=[
+            "List of devices attached\n"
+            + phone
+            + "S1 recovery usb:1 model:Echo_Dot__3rd_Gen_ device:donut\n"
+        ],
+    )
+    assert host.usb_serial() == "S1"
+    answers(
+        monkeypatch=monkeypatch,
+        replies=[
+            "List of devices attached\n"
+            + phone
+            + "S1 device usb:1 model:Echo device:biscuit_puffin\n"
+        ],
+    )
+    assert host.usb_serial() == "S1"

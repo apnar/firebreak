@@ -11,7 +11,6 @@ from firebreak.cache import CACHE
 from firebreak.host import (
     MORE_THAN_ONE,
     NO_ACCESS,
-    USER_SERIAL,
     child,
     child_path,
     rerun,
@@ -29,14 +28,14 @@ from firebreak.ui import (
 EMOS_DEVICE_ID = (0x1949, 0x2007)
 
 
-def child_emos(*, action: str, want: str) -> int:
+def child_emos(*, action: str) -> int:
     import serial  # ruff: ignore[import-outside-top-level]
     from serial.tools import list_ports  # ruff: ignore[import-outside-top-level]
 
     ports = [
         port.device
         for port in list_ports.comports()
-        if (port.vid, port.pid) == EMOS_DEVICE_ID and want in {"", port.serial_number}
+        if (port.vid, port.pid) == EMOS_DEVICE_ID
     ]
     if action == "find" or len(ports) != 1:
         print(len(ports))
@@ -73,7 +72,7 @@ def emos(*, action: str) -> str:
             + shlex.join(split_command=child(arguments=[action], name="emos"))
         )
     output = subprocess.run(
-        args=child(arguments=[action, USER_SERIAL or ""], name="emos"),
+        args=child(arguments=[action], name="emos"),
         capture_output=True,
         check=False,
         cwd=CACHE,

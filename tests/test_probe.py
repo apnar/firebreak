@@ -7,9 +7,10 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from firebreak import host, probe
+from firebreak import probe
 from firebreak.devices import BISCUIT, RADAR, TARGETS, biscuit
 from firebreak.devices.cronos import CRONOS
+from firebreak.identify import UsbDevice
 from firebreak.states import State
 from firebreak.ui import FatalError
 
@@ -25,7 +26,6 @@ TWRP_BBOE = b"B" * 8192
 
 @pytest.fixture
 def dot(*, adb: FakeAdb, monkeypatch: pytest.MonkeyPatch) -> FakeAdb:
-    monkeypatch.setattr(name="USER_SERIAL", target=host, value=None)
     monkeypatch.delenv(name="ANDROID_SERIAL", raising=False)
     monkeypatch.setattr(name="emos", target=probe, value=lambda **_: "0")
     return adb
@@ -215,6 +215,56 @@ def test_fastboot_is_read_from_its_unlock_and_bootloader(
 ) -> None:
     fastboot(dot=dot, little_kernel=little_kernel, unlock=unlock)
     assert probe.probe() == found
+
+
+def test_more_than_one_echo_on_usb_stops_every_probe(
+    *, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        name="echo_devices",
+        target=probe,
+        value=lambda: [
+            UsbDevice(
+                manufacturer="Amazon",
+                product=product,
+                product_id=0x0003,
+                serial="",
+                vendor_id=0x0E8D,
+            )
+            for product in ("AEODN", "")
+        ],
+    )
+    monkeypatch.setattr(name="probe", target=probe, value=lambda: pytest.fail("probed"))
+    with pytest.raises(
+        expected_exception=FatalError, match="USB shows 'AEODN', 0e8d:0003"
+    ):
+        probe.state()
+
+
+def test_one_echo_ignores_other_mediatek_amazon_and_android_devices(
+    *, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        name="echo_devices",
+        target=probe,
+        value=lambda: [
+            UsbDevice(
+                manufacturer="",
+                product=product,
+                product_id=product_id,
+                serial="",
+                vendor_id=vendor_id,
+            )
+            for vendor_id, product_id, product in (
+                (0x0E8D, 0x2008, "AEODN"),
+                (0x0E8D, 0x7961, "Wireless_Device"),
+                (0x1949, 0x0004, "Kindle"),
+                (0x18D1, 0x4EE2, "Pixel 7"),
+                (0x18D1, 0xD001, "Pixel 7"),
+            )
+        ],
+    )
+    probe.one_echo()
 
 
 def test_probed_prints_an_unreadable_state_plain_and_masked(

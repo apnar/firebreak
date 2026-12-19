@@ -1106,3 +1106,13 @@ def test_the_v2_bootrom_unlock_clears_boot0_before_amonet_s_own_plan() -> None:
     assert unlock.plan[0] == ClearBoot0Header()
     assert unlock.plan[1:] == UNLOCK_TO_FIREOS6.plan
     assert unlock.layout is UNLOCK_TO_FIREOS6.layout
+
+
+def test_two_bootrom_ports_stop_the_run(*, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(
+        name="mediatek_ports",
+        target=bootrom_step,
+        value=lambda: {"/dev/one": 0x0003, "/dev/three": 0x2000, "/dev/two": 0x0003},
+    )
+    with pytest.raises(expected_exception=FatalError, match="more than one Echo"):
+        bootrom_step.answering_payload()

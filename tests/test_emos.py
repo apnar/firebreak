@@ -92,7 +92,7 @@ def test_a_console_another_program_holds_is_busy(
         raise serial.SerialException(errno.EBUSY, "Resource busy")
 
     monkeypatch.setattr(name="Serial", target=serial, value=held)
-    assert emos.child_emos(action="recovery", want="") == 1
+    assert emos.child_emos(action="recovery") == 1
     assert capsys.readouterr().out == "busy\n"
 
 
@@ -102,7 +102,7 @@ def test_a_console_that_asks_for_a_password_is_not_answered(
     consoles(monkeypatch=monkeypatch, serials=["A"])
     console = FakeConsole(said=b"\nPassword: password: ")
     opened(console=console, monkeypatch=monkeypatch)
-    assert emos.child_emos(action="recovery", want="") == 1
+    assert emos.child_emos(action="recovery") == 1
     assert capsys.readouterr().out == "password\n"
     assert console.written == b"\n"
 
@@ -136,7 +136,7 @@ def test_a_console_that_says_nothing_is_silent(
     opened(console=FakeConsole(said=b""), monkeypatch=monkeypatch)
     clock = itertools.count(start=0, step=3)
     monkeypatch.setattr(name="monotonic", target=emos.time, value=lambda: next(clock))
-    assert emos.child_emos(action="recovery", want="") == 1
+    assert emos.child_emos(action="recovery") == 1
     assert capsys.readouterr().out == "silent\n"
 
 
@@ -149,18 +149,18 @@ def test_a_console_the_user_cannot_open_is_denied(
         raise serial.SerialException
 
     monkeypatch.setattr(name="Serial", target=serial, value=refuse)
-    assert emos.child_emos(action="recovery", want="") == 1
+    assert emos.child_emos(action="recovery") == 1
     assert capsys.readouterr().out == "denied\n"
 
 
 def test_a_root_prompt_is_told_to_start_recovery(
     *, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    consoles(monkeypatch=monkeypatch, serials=["A", "B"])
+    consoles(monkeypatch=monkeypatch, serials=["B"])
     console = FakeConsole(said=b"\n# ")
     asked = opened(console=console, monkeypatch=monkeypatch)
-    assert emos.child_emos(action="recovery", want="B") == 0
-    assert asked == ["/dev/tty1"]
+    assert emos.child_emos(action="recovery") == 0
+    assert asked == ["/dev/tty0"]
     assert console.written == b"\n/init recovery\n"
     assert capsys.readouterr().out == "recovery\n"
 
@@ -168,10 +168,9 @@ def test_a_root_prompt_is_told_to_start_recovery(
 def test_emos_runs_its_child_for_this_dot(
     *, monkeypatch: pytest.MonkeyPatch, tmp_path: pathlib.Path
 ) -> None:
-    monkeypatch.setattr(name="USER_SERIAL", target=emos, value="G0")
     calls = ran(monkeypatch=monkeypatch, stdout=" 1\n")
     assert emos.emos(action="find") == "1"
-    assert calls[0]["args"][-3:] == ["emos", "find", "G0"]
+    assert calls[0]["args"][-2:] == ["emos", "find"]
     assert calls[0]["cwd"] == tmp_path / "real-cache"
 
 
@@ -200,12 +199,12 @@ def test_emos_stops_when_more_than_one_answers(
 
 
 @pytest.mark.parametrize(
-    ("action", "serials", "want", "printed", "returned"),
+    ("action", "serials", "printed", "returned"),
     [
-        ("find", ["A", "B"], "", "2\n", 0),
-        ("find", ["A"], "B", "0\n", 0),
-        ("recovery", [], "", "0\n", 1),
-        ("recovery", ["A", "B"], "", "2\n", 1),
+        ("find", ["A", "B"], "2\n", 0),
+        ("find", ["A"], "1\n", 0),
+        ("recovery", [], "0\n", 1),
+        ("recovery", ["A", "B"], "2\n", 1),
     ],
 )
 def test_finding_consoles_counts_the_emos_ports(  # ruff: ignore[too-many-arguments]
@@ -216,13 +215,12 @@ def test_finding_consoles_counts_the_emos_ports(  # ruff: ignore[too-many-argume
     printed: str,
     returned: int,
     serials: list[str],
-    want: str,
 ) -> None:
     consoles(monkeypatch=monkeypatch, serials=serials)
     monkeypatch.setattr(
         name="Serial", target=serial, value=lambda **_: pytest.fail("opened")
     )
-    assert emos.child_emos(action=action, want=want) == returned
+    assert emos.child_emos(action=action) == returned
     assert capsys.readouterr().out == printed
 
 
