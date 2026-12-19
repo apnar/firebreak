@@ -6,7 +6,7 @@ import re
 
 import pytest
 
-from firebreak.survey import BOOT0, BOOT0_LK, CSV_HEADER, CSV_ORDER, SPARE
+from firebreak.commands.survey import BOOT0, BOOT0_LK, CSV_HEADER, CSV_ORDER, SPARE
 
 COPIES = (BOOT0, BOOT0_LK)
 DEVICES = pathlib.Path(__file__).resolve().parent.parent / "firebreak" / "devices"

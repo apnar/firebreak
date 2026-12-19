@@ -5,6 +5,7 @@ import enum
 import time
 from typing import TYPE_CHECKING
 
+from firebreak.commands.write_test import EMMC_TARGET, PATTERN
 from firebreak.formats.android.gpt import (
     ENTRIES_SIZE,
     SECTOR_SIZE,
@@ -23,7 +24,6 @@ from firebreak.reach.bootrom_step import (
     exploit,
 )
 from firebreak.ui import FatalError, again, show, status, title
-from firebreak.write_test import EMMC_TARGET, PATTERN
 
 if TYPE_CHECKING:
     import pathlib

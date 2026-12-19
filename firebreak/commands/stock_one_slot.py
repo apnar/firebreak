@@ -9,6 +9,14 @@ import zipfile
 
 from firebreak import updates
 from firebreak.cache import CACHE
+from firebreak.commands.stock import (
+    check_twrp,
+    confirm,
+    ends_in_fastboot,
+    made_for,
+    reboot_into_fastboot,
+    work_folder,
+)
 from firebreak.devices import BUILDS
 from firebreak.formats.android.ota import extract
 from firebreak.reach.host import (
@@ -29,14 +37,6 @@ from firebreak.reach.twrp import (
 )
 from firebreak.run import screen
 from firebreak.run.fireos import system_image, wipe_userdata
-from firebreak.stock import (
-    check_twrp,
-    confirm,
-    ends_in_fastboot,
-    made_for,
-    reboot_into_fastboot,
-    work_folder,
-)
 from firebreak.ui import ARGUMENTS, PROGRESS, SESSION, FatalError, again, title
 
 BOOT0 = "/dev/block/mmcblk0boot0"

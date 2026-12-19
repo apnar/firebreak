@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from firebreak import stock, stock_one_slot
+from firebreak.commands import stock, stock_one_slot
 from firebreak.devices import TARGETS
 from firebreak.devices.rook import ROOK, VERSION
 from firebreak.ui import PROGRESS, FatalError

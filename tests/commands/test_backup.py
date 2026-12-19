@@ -11,7 +11,8 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from firebreak import backup, restore, ui
+from firebreak import ui
+from firebreak.commands import backup, restore
 from firebreak.devices import CROWN, RADAR
 from firebreak.devices.radar import BUILDS
 from firebreak.devices.rook import ROOK

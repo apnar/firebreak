@@ -6,7 +6,8 @@ import types
 
 import pytest
 
-from firebreak import cache, stock
+from firebreak import cache
+from firebreak.commands import stock
 from firebreak.devices import BISCUIT, DONUT, RADAR, TARGETS, biscuit, radar
 from firebreak.devices.biscuit import BUILDS
 from firebreak.devices.cupcake import CUPCAKE

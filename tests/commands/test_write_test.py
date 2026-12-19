@@ -4,7 +4,7 @@ import hashlib
 import subprocess
 from typing import TYPE_CHECKING
 
-from firebreak import write_test
+from firebreak.commands import write_test
 
 if TYPE_CHECKING:
     import pathlib

@@ -10,8 +10,16 @@ import time
 from typing import TYPE_CHECKING
 
 from firebreak import __version__
-from firebreak.bootrom_write_test import bootrom_write_test
 from firebreak.cache import CACHE
+from firebreak.commands.bootrom_write_test import bootrom_write_test
+from firebreak.commands.write_test import (
+    EMMC_TARGET,
+    MEBIBYTE,
+    TIMED_OUT,
+    USB_TEST,
+    emmc_leg,
+    usb_leg,
+)
 from firebreak.devices import BISCUIT, BY_NAME, TARGETS
 from firebreak.plugin import FireOs5Magisk, OneSlot
 from firebreak.reach.host import (
@@ -60,14 +68,6 @@ from firebreak.ui import (
     this_command,
     title,
     warn,
-)
-from firebreak.write_test import (
-    EMMC_TARGET,
-    MEBIBYTE,
-    TIMED_OUT,
-    USB_TEST,
-    emmc_leg,
-    usb_leg,
 )
 
 if TYPE_CHECKING:

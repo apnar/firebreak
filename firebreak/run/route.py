@@ -7,7 +7,7 @@ import threading
 import time
 from typing import TYPE_CHECKING
 
-from firebreak import stock_one_slot, updates
+from firebreak import updates
 from firebreak.cache import (
     MAGISK,
     Download,
@@ -17,6 +17,8 @@ from firebreak.cache import (
     lock_for,
     unpack,
 )
+from firebreak.commands import stock_one_slot
+from firebreak.commands.stock import ends_in_fastboot, stage_restore, stock_steps
 from firebreak.devices import (
     ADB_OFF_BUILDS,
     BOOTROM_UNLOCKS,
@@ -70,7 +72,6 @@ from firebreak.run.unlock import (
     stage_kamakiri_recovery,
 )
 from firebreak.states import WAITS, State, shown
-from firebreak.stock import ends_in_fastboot, stage_restore, stock_steps
 from firebreak.ui import (
     ARGUMENTS,
     MINUTE,

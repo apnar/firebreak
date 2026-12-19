@@ -11,10 +11,10 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from firebreak import stock
+from firebreak.commands import stock
+from firebreak.commands.survey import PROPERTIES
 from firebreak.devices import BISCUIT, DONUT, RADAR, TARGETS
 from firebreak.formats.android.gpt import Partition
-from firebreak.survey import PROPERTIES
 from firebreak.ui import FatalError
 
 if TYPE_CHECKING:

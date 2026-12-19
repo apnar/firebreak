@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING
 
 from firebreak import updates
 from firebreak.cache import CACHE, digest
+from firebreak.commands.survey import build_properties
 from firebreak.devices import ADB_OFF_BUILDS, BUILDS, FIREOS5_BUILDS, biscuit
 from firebreak.formats.android.gpt import SECTOR_SIZE, gpt_intact, stock_gpt
 from firebreak.formats.android.ota import extract
@@ -49,7 +50,6 @@ from firebreak.run.fireos import (
 )
 from firebreak.run.report import whole
 from firebreak.run.unlock import amonet_payload
-from firebreak.survey import build_properties
 from firebreak.ui import (
     ARGUMENTS,
     PROGRESS,

@@ -20,8 +20,12 @@ import textwrap
 from typing import TYPE_CHECKING
 
 from firebreak import __version__
-from firebreak.backup import backup
 from firebreak.cache import make_cache
+from firebreak.commands.backup import backup
+from firebreak.commands.restore import restore
+from firebreak.commands.support import report, write_test
+from firebreak.commands.survey import survey_all
+from firebreak.commands.write_test import EMMC_TARGET
 from firebreak.devices import (
     BUILDS,
     DEFAULT_BUILDS,
@@ -33,7 +37,6 @@ from firebreak.devices import (
 )
 from firebreak.plugin import FireOs6, OneSlot
 from firebreak.reach.host import check_adb, check_python, check_root, check_user
-from firebreak.restore import restore
 from firebreak.run import screen
 from firebreak.run.emos import child_emos
 from firebreak.run.entry import (
@@ -53,8 +56,6 @@ from firebreak.run.entry import (
 )
 from firebreak.run.identify import choices, choose_target
 from firebreak.run.route import root
-from firebreak.support import report, write_test
-from firebreak.survey import survey_all
 from firebreak.targets import STOCK
 from firebreak.ui import (
     ARGUMENTS,
@@ -69,7 +70,6 @@ from firebreak.ui import (
     upgrade,
     warn,
 )
-from firebreak.write_test import EMMC_TARGET
 
 if TYPE_CHECKING:
     from collections.abc import Iterable

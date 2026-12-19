@@ -158,10 +158,10 @@ fi
 OTA_LKS = """\
 import hashlib, sys
 from firebreak.formats.android.ota import image_chunks
-from firebreak.backup import catalog
+from firebreak.commands.backup import catalog
 from firebreak.cache import CACHE
 from firebreak.devices import BUILDS, DEVICES
-from firebreak.survey import build_description
+from firebreak.commands.survey import build_description
 device = next(device for device in DEVICES if device.name == sys.argv[1])
 seen = set()
 for row in catalog(device=device):

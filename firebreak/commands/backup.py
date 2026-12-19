@@ -47,7 +47,7 @@ if TYPE_CHECKING:
 BLOCK = 4096
 BOOT_AREAS = ("boot0", "boot1")
 BUILD_NUMBER = re.compile(rb"\nro\.build\.version\.number=(\d+)\n")
-CATALOGS = pathlib.Path(__file__).parent / "devices"
+CATALOGS = pathlib.Path(__file__).parents[1] / "devices"
 CHUNK = 1 << 20
 CID = re.compile(r"[0-9a-f]{32}")
 ECHO_FIELDS = 3
