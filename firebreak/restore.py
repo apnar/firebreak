@@ -161,6 +161,7 @@ def every_written(
 ) -> None:
     confirm(
         force=force,
+        question=f"Restore {folder}?",
         what=f"restoring {folder} overwrites every partition of this {title()},"
         " its boot areas and its partition table",
     )
@@ -434,6 +435,7 @@ def userdata_written(
 ) -> None:
     confirm(
         force=force,
+        question=f"Restore {USERDATA} from {folder}?",
         what=f"restoring {USERDATA} from {folder} overwrites this {title()}'s"
         " setup and everything else in /data",
     )

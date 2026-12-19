@@ -18,6 +18,9 @@ This project adheres to [Semantic Versioning](https://semver.org).
 
 ### Changed
 
+- Each question before a write names what it does, such as "Unlock the Echo
+  Dot (3rd Generation)? Type yes or no:", in place of "Type yes to continue".
+
 - `stock` checks that its format of userdata erased it, as `unlock
   --factory-reset` does: it writes 1 MiB of random bytes near the end of
   userdata before the format and reads them back after it. Anything but zeros

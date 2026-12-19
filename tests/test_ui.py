@@ -31,7 +31,7 @@ def test_a_write_is_asked_about_below_the_step_it_interrupts(
     monkeypatch.setattr(name="isatty", target=sys.stdout, value=lambda: True)
     monkeypatch.setattr(name="input", target=builtins, value=lambda _: "yes")
     ui.PROGRESS.begin(estimate=40, label="restarting into fastboot")
-    ui.confirm(force=False, what="this writes")
+    ui.confirm(force=False, question="Write it?", what="this writes")
     assert ui.PROGRESS.open is False
     said = capsys.readouterr().out
     assert said.index("restarting into fastboot") < said.index("This writes.")
@@ -42,12 +42,18 @@ def test_a_write_is_asked_about_once(
 ) -> None:
     monkeypatch.setattr(name="isatty", target=sys.stdin, value=lambda: True)
     monkeypatch.setattr(name="isatty", target=sys.stdout, value=lambda: True)
-    monkeypatch.setattr(name="input", target=builtins, value=lambda _: " YES \n")
-    ui.confirm(force=False, what="this writes")
+    asked = []
+    monkeypatch.setattr(
+        name="input",
+        target=builtins,
+        value=lambda prompt: asked.append(prompt) or " YES \n",
+    )
+    ui.confirm(force=False, question="Write it?", what="this writes")
     assert "This writes.\n\n" in capsys.readouterr().out.replace("\x1b[0m", "")
+    assert asked == ["Write it? Type yes or no: "]
     monkeypatch.setattr(name="input", target=builtins, value=lambda _: "no")
     with pytest.raises(ui.FatalError, match="Nothing was written") as declined:
-        ui.confirm(force=False, what="this writes")
+        ui.confirm(force=False, question="Write it?", what="this writes")
     assert declined.value.prefix == ""
 
 
@@ -59,7 +65,7 @@ def test_a_write_is_asked_about_with_the_ticker_stopped(
     monkeypatch.setattr(name="input", target=builtins, value=lambda _: "yes")
     ui.PROGRESS.begin(estimate=40, label="waiting for fastboot")
     assert ui.PROGRESS.ticker is not None
-    ui.confirm(force=False, what="this writes")
+    ui.confirm(force=False, question="Write it?", what="this writes")
     assert ui.PROGRESS.ticker is None
     assert "This writes.\n\n" in capsys.readouterr().out.replace("\x1b[0m", "")
 
@@ -69,8 +75,8 @@ def test_a_write_with_no_terminal_to_ask_at_names_force(
 ) -> None:
     monkeypatch.setattr(name="isatty", target=sys.stdin, value=lambda: False)
     with pytest.raises(ui.FatalError, match="Pass --force to write anyway"):
-        ui.confirm(force=False, what="this writes")
-    ui.confirm(force=True, what="this writes")
+        ui.confirm(force=False, question="Write it?", what="this writes")
+    ui.confirm(force=True, question="Write it?", what="this writes")
 
 
 @pytest.mark.parametrize(

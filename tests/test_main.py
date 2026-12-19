@@ -475,11 +475,11 @@ def test_reset_reaches_a_fire_os_6_unlock(
 def test_stock_asks_before_a_build_not_verified(
     *, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    asked: list[tuple[bool, str]] = []
+    asked: list[tuple[bool, str, str]] = []
     monkeypatch.setattr(
         name="confirm",
         target=main,
-        value=lambda *, force, what: asked.append((force, what)),
+        value=lambda *, force, question, what: asked.append((force, question, what)),
     )
     monkeypatch.setitem(
         BUILDS[RADAR],
@@ -492,6 +492,7 @@ def test_stock_asks_before_a_build_not_verified(
     assert asked == [
         (
             True,
+            "Restore stock 8338 anyway?",
             (
                 "stock 8338 has not been restored to and unlocked from on an Echo"
                 " (2nd Generation), so this run would be its first"

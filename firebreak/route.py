@@ -840,6 +840,7 @@ def root() -> None:  # ruff: ignore[complex-structure, too-many-branches, too-ma
                     if magisk:
                         confirm(
                             force=SESSION.no_wait,
+                            question="Install Fire OS 5 again?",
                             what=f"Leaving this rooted {title()}'s adb"
                             f" {adb_wanted()} installs Fire OS 5 again, which"
                             " erases it",

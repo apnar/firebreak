@@ -219,7 +219,7 @@ def color(*, stream: TextIO) -> bool:
     return stream.isatty()
 
 
-def confirm(*, force: bool, what: str) -> None:
+def confirm(*, force: bool, question: str, what: str) -> None:
     if force:
         return
     if not (sys.stdin.isatty() and sys.stdout.isatty()):
@@ -231,7 +231,7 @@ def confirm(*, force: bool, what: str) -> None:
     warn(text=f"{what[:1].upper()}{what[1:]}.")
     print()
     try:
-        answer = input("Type yes to continue: ")
+        answer = input(f"{question} Type yes or no: ")
     except EOFError as error:
         raise FatalError(message="Nothing was written.", prefix="") from error
     if answer.strip().lower() != "yes":

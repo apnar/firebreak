@@ -482,6 +482,7 @@ def confirm_migration() -> None:
         return
     confirm(
         force=SESSION.no_wait,
+        question=f"Move the setup to Fire OS 6 {ARGUMENTS.target.installs.build}?",
         what=f"This {title()} runs Fire OS {LAST_FIREOS5}. To keep its setup,"
         f" firebreak installs Amazon's bridge build, Fire OS 6 {MIGRATE_BUILD},"
         " starts it once so it moves the setup over and reaches Alexa on its"
@@ -503,6 +504,7 @@ def confirm_upgrade(*, build: str, moved: bool = False) -> None:
         return
     confirm(
         force=SESSION.no_wait,
+        question=f"Install Fire OS 6 {ARGUMENTS.target.installs.build}?",
         what=f"This {title()} holds Fire OS 6 {build}. firebreak installs"
         f" Fire OS 6 {ARGUMENTS.target.installs.build} over it in both slots."
         " That keeps its setup and the rest of /data, but replaces /system, so"
@@ -791,7 +793,7 @@ def offer_factory_reset(*, why: str) -> None:
             " as --factory-reset does."
         )
         try:
-            answer = input("Type yes to continue: ")
+            answer = input(f"Erase it and install Fire OS 6 {build}? Type yes or no: ")
         except EOFError:
             print()
             answer = ""
@@ -1106,6 +1108,7 @@ def stage_install_root_adb() -> None:
         held = f"Fire OS build {build}" if build else "a /system with no build"
         confirm(
             force=SESSION.no_wait,
+            question=f"Write build {installs.build}'s /system?",
             what=f"This {title()} holds {held}. firebreak writes"
             f" build {installs.build}'s /system over it. That keeps its setup and"
             " the rest of /data, but anything added to /system has to be installed"

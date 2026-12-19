@@ -293,6 +293,7 @@ def bootrom_entry(*, force: bool) -> None:
         device = chainable()
         confirm(
             force=force,
+            question="Clear boot0's header?",
             what=f"clearing boot0's header leaves the {device.title} able to start"
             " from its bootrom alone, until something writes a preloader back. "
             + ONLY_THE_PAYLOAD,
@@ -306,6 +307,7 @@ def bootrom_entry(*, force: bool) -> None:
         device = chainable()
         confirm(
             force=force,
+            question="Erase boot0?",
             what=f"erasing boot0 leaves the {device.title} able to start from its"
             " bootrom alone, until something writes a preloader back. "
             + ONLY_THE_PAYLOAD,
@@ -394,6 +396,7 @@ def finish_moved_table(*, force: bool) -> None:
     unlock = FASTBRICKS[device]
     confirm(
         force=force,
+        question=f"Finish {unlock.name}?",
         what=f"the {device.title} runs {unlock.name}'s bootloader on amonet"
         " v1.1.0's partition table, which no firebreak target ends in, so"
         f" reaching a TWRP finishes {unlock.name}, which rewrites its table,"
@@ -428,6 +431,7 @@ def held(*, device: Device, what: str) -> str:
     if what == TWRP and not SESSION.unlock_confirmed:
         confirm(
             force=SESSION.no_wait,
+            question=f"Unlock the {device.title} through its bootrom?",
             what=f"the {device.title} still has no adb, so reaching its TWRP"
             " unlocks it first through its bootrom, which rewrites its"
             " preloader, its bootloaders, its TEE and its recovery",
@@ -651,6 +655,7 @@ def twrp_entry(  # ruff: ignore[complex-structure]
             SESSION.device = named
             confirm(
                 force=force,
+                question=f"Unlock this Echo as the backup's {named.title}?",
                 what=f"this Echo, in its bootrom, is taken to be the backup's"
                 f" {named.title}, and reaching its TWRP unlocks it first, which"
                 " rewrites its preloader, its bootloaders, its TEE and its recovery",
@@ -660,6 +665,7 @@ def twrp_entry(  # ruff: ignore[complex-structure]
         if device in KAMAKIRI_UNLOCKS and not SESSION.unlock_confirmed:
             confirm(
                 force=force,
+                question=f"Unlock the {device.title}?",
                 what=f"the {device.title} is in its bootrom, and reaching its TWRP"
                 " unlocks it first, which rewrites its preloader, its"
                 " bootloaders, its TEE and its recovery",
@@ -679,6 +685,7 @@ def twrp_entry(  # ruff: ignore[complex-structure]
         device = known_device()
         confirm(
             force=force,
+            question=f"Unlock the {device.title}?",
             what=f"the {device.title} is locked, so reaching a TWRP unlocks it"
             " first through its bootrom, which rewrites its preloader, its"
             " bootloaders, its TEE and its recovery",
@@ -726,6 +733,7 @@ def twrp_entry(  # ruff: ignore[complex-structure]
             )
         confirm(
             force=force,
+            question=f"Unlock the {device.title}?",
             what=f"the {device.title} is locked, so reaching a TWRP unlocks it"
             " first, which rewrites its bootloaders, its TEE and its recovery",
         )

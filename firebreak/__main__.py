@@ -676,6 +676,7 @@ def stock_build(*, device: Device, force: bool, wanted: str) -> None:
     if not BUILDS[device][ARGUMENTS.build].verified:
         confirm(
             force=force,
+            question=f"Restore stock {ARGUMENTS.build} anyway?",
             what=f"stock {ARGUMENTS.build} has not been restored to and unlocked"
             f" from on an {device.title}, so this run would be its first",
         )

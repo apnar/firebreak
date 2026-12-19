@@ -2403,7 +2403,7 @@ moved the setup in 37 s.
   error, asked which command to run. `--force` does not answer the question,
   because the erase loses the setup. Without a terminal, or on any other
   answer, the run stops and prints the whole command with `--factory-reset`.
-- Each move is asked for first: `Type yes to continue`, or `--force`. It
+- Each move is asked for first, as a question to answer yes, or `--force`. It
   takes two more boots and the 4315 write, where `--factory-reset` takes
   neither.
 - A run stopped after the 4315 write finds 4315 in the slot. While
