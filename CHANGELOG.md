@@ -31,6 +31,11 @@ This project adheres to [Semantic Versioning](https://semver.org).
   gets a warning that the old data may still be readable, and the run goes on.
   A check that cannot run gets a warning too, and does not stop the run.
 
+### Fixed
+
+- A `yes` to a question before a write is followed by one blank line, not
+  two.
+
 ## 1.12.0 - 2026-12-15
 
 ### Added

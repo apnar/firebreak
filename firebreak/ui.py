@@ -236,6 +236,7 @@ def confirm(*, force: bool, question: str, what: str) -> None:
     if answer.strip().lower() != "yes":
         raise FatalError(message="Nothing was written.", prefix="")
     print()
+    SESSION.shown = None
 
 
 def explained(*, error: FatalError) -> str:

@@ -70,6 +70,20 @@ def test_a_write_is_asked_about_with_the_ticker_stopped(
     assert "This writes.\n\n" in capsys.readouterr().out.replace("\x1b[0m", "")
 
 
+def test_a_write_is_followed_by_one_blank_line_after_yes(
+    *, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(name="isatty", target=sys.stdin, value=lambda: True)
+    monkeypatch.setattr(name="isatty", target=sys.stdout, value=lambda: True)
+    monkeypatch.setattr(name="input", target=builtins, value=lambda _: "yes")
+    ui.confirm(force=False, question="Write it?", what="this writes")
+    ui.say(text="Next.")
+    ui.confirm(force=False, question="Write it?", what="this writes")
+    ui.warn(text="Careful.")
+    out = ui.ANSI_ESCAPE.sub(repl="", string=capsys.readouterr().out)
+    assert out == "This writes.\n\n\nNext.\n\nThis writes.\n\n\nCareful.\n"
+
+
 def test_a_write_with_no_terminal_to_ask_at_names_force(
     *, monkeypatch: pytest.MonkeyPatch
 ) -> None:

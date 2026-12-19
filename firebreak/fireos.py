@@ -799,6 +799,7 @@ def offer_factory_reset(*, why: str) -> None:
             answer = ""
         if answer.strip().lower() == "yes":
             print()
+            SESSION.shown = None
             ARGUMENTS.factory_reset = True
             return
     command = invocation(options=[*sys.argv[1:], "--factory-reset"])
