@@ -10,16 +10,9 @@ import time
 import zipfile
 from typing import TYPE_CHECKING
 
-from firebreak import screen, updates
+from firebreak import updates
 from firebreak.cache import CACHE, digest
 from firebreak.devices import ADB_OFF_BUILDS, BUILDS, FIREOS5_BUILDS, biscuit
-from firebreak.fireos import (
-    DISCARD_KEPT,
-    DISCARD_READ_BACK,
-    DISCARD_SEED,
-    DISCARD_TARGET,
-    discard_note,
-)
 from firebreak.formats.android.gpt import SECTOR_SIZE, gpt_intact, stock_gpt
 from firebreak.formats.android.ota import extract
 from firebreak.plan.plan import (
@@ -46,7 +39,16 @@ from firebreak.reach.twrp import (
     wait_for_twrp_start,
     write,
 )
-from firebreak.report import whole
+from firebreak.run import screen
+from firebreak.run.fireos import (
+    DISCARD_KEPT,
+    DISCARD_READ_BACK,
+    DISCARD_SEED,
+    DISCARD_TARGET,
+    discard_note,
+)
+from firebreak.run.report import whole
+from firebreak.run.unlock import amonet_payload
 from firebreak.survey import build_properties
 from firebreak.ui import (
     ARGUMENTS,
@@ -63,7 +65,6 @@ from firebreak.ui import (
     title,
     warn,
 )
-from firebreak.unlock import amonet_payload
 
 if TYPE_CHECKING:
     import pathlib

@@ -19,7 +19,7 @@ import sys
 import textwrap
 from typing import TYPE_CHECKING
 
-from firebreak import __version__, screen
+from firebreak import __version__
 from firebreak.backup import backup
 from firebreak.cache import make_cache
 from firebreak.devices import (
@@ -31,8 +31,12 @@ from firebreak.devices import (
     TARGETS,
     biscuit,
 )
-from firebreak.emos import child_emos
-from firebreak.entry import (
+from firebreak.plugin import FireOs6, OneSlot
+from firebreak.reach.host import check_adb, check_python, check_root, check_user
+from firebreak.restore import restore
+from firebreak.run import screen
+from firebreak.run.emos import child_emos
+from firebreak.run.entry import (
     BOOTROM,
     FASTBOOT,
     HARDWARE_CODES,
@@ -47,11 +51,8 @@ from firebreak.entry import (
     short_entry,
     twrp_entry,
 )
-from firebreak.identify import choices, choose_target
-from firebreak.plugin import FireOs6, OneSlot
-from firebreak.reach.host import check_adb, check_python, check_root, check_user
-from firebreak.restore import restore
-from firebreak.route import root
+from firebreak.run.identify import choices, choose_target
+from firebreak.run.route import root
 from firebreak.support import report, write_test
 from firebreak.survey import survey_all
 from firebreak.targets import STOCK

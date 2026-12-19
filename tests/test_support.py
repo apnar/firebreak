@@ -8,9 +8,10 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from firebreak import identify, support, ui, unlock
+from firebreak import support, ui
 from firebreak.devices import BISCUIT, RADAR, biscuit
-from firebreak.identify import Identity, UsbDevice
+from firebreak.run import identify, unlock
+from firebreak.run.identify import Identity, UsbDevice
 from firebreak.states import State
 
 if TYPE_CHECKING:

@@ -8,7 +8,6 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from firebreak import unlock
 from firebreak.devices import (
     BISCUIT,
     CROWN,
@@ -19,6 +18,7 @@ from firebreak.devices import (
     biscuit,
     radar,
 )
+from firebreak.run import unlock
 from firebreak.ui import FatalError
 
 if TYPE_CHECKING:

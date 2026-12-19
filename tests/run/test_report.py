@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 
 from conftest import NEEDS_SH
 
-from firebreak import report
+from firebreak.run import report
 
 if TYPE_CHECKING:
     import pathlib

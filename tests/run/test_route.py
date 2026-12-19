@@ -6,13 +6,14 @@ import types
 
 import pytest
 
-from firebreak import cache, fireos, identify, route, stock, unlock
+from firebreak import cache, stock
 from firebreak.devices import BISCUIT, DONUT, RADAR, TARGETS, biscuit, radar
 from firebreak.devices.biscuit import BUILDS
 from firebreak.devices.cupcake import CUPCAKE
 from firebreak.devices.rook import ROOK
 from firebreak.plugin import Author, ClearBoot0Header, Device
 from firebreak.reach import twrp
+from firebreak.run import fireos, identify, route, unlock
 
 
 class RanOutError(Exception):

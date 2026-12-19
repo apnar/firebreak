@@ -7,10 +7,10 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from firebreak import probe
 from firebreak.devices import BISCUIT, RADAR, TARGETS, biscuit
 from firebreak.devices.cronos import CRONOS
-from firebreak.identify import UsbDevice
+from firebreak.run import probe
+from firebreak.run.identify import UsbDevice
 from firebreak.states import State
 from firebreak.ui import FatalError
 

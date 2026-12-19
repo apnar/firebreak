@@ -6,9 +6,9 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from firebreak import screen
 from firebreak.devices.biscuit import BISCUIT
 from firebreak.devices.rook import ROOK
+from firebreak.run import screen
 from firebreak.ui import PROGRESS, SESSION
 
 if TYPE_CHECKING:

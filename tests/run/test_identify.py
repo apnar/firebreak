@@ -11,9 +11,9 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from firebreak import identify
 from firebreak.devices import BISCUIT, CROWN, RADAR, TARGETS
 from firebreak.devices.rook import ROOK
+from firebreak.run import identify
 from firebreak.states import State
 from firebreak.ui import FatalError, asked_for
 

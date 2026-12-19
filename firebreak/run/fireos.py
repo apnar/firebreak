@@ -42,7 +42,6 @@ from firebreak.formats.android.bootimg import (
 )
 from firebreak.formats.android.ota import transfer_list
 from firebreak.plan.recovery import MD5_DIGITS
-from firebreak.probe import read_recovery
 from firebreak.reach.host import (
     DOT_TEMPORARY_DIRECTORY,
     PUSH_TRIES,
@@ -65,6 +64,8 @@ from firebreak.reach.twrp import (
     wait_for_twrp,
     write_system,
 )
+from firebreak.run.probe import read_recovery
+from firebreak.run.unlock import amonet_chain, kaeru_chain, restart_refusals
 from firebreak.ui import (
     ARGUMENTS,
     PROGRESS,
@@ -77,7 +78,6 @@ from firebreak.ui import (
     title,
     warn,
 )
-from firebreak.unlock import amonet_chain, kaeru_chain, restart_refusals
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator

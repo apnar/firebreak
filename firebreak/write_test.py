@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 from firebreak.cache import CACHE
 from firebreak.reach.host import DOT_TEMPORARY_DIRECTORY, last_line, run
 from firebreak.reach.twrp import no_truncate
-from firebreak.report import masked
+from firebreak.run.report import masked
 from firebreak.ui import PROGRESS, SESSION, this_command, title
 
 if TYPE_CHECKING:

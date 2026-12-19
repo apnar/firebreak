@@ -13,9 +13,7 @@ from firebreak import __version__
 from firebreak.bootrom_write_test import bootrom_write_test
 from firebreak.cache import CACHE
 from firebreak.devices import BISCUIT, BY_NAME, TARGETS
-from firebreak.identify import identify, identity_lines
 from firebreak.plugin import FireOs5Magisk, OneSlot
-from firebreak.probe import probed, state
 from firebreak.reach.host import (
     adb_shell,
     adb_state,
@@ -24,7 +22,9 @@ from firebreak.reach.host import (
     run,
 )
 from firebreak.reach.twrp import DISK, TABLE_OK, detect_dd
-from firebreak.report import (
+from firebreak.run.identify import identify, identity_lines
+from firebreak.run.probe import probed, state
+from firebreak.run.report import (
     LISTING_OK,
     PARTITIONS_OK,
     dot_details,
@@ -40,6 +40,7 @@ from firebreak.report import (
     system_record,
     whole,
 )
+from firebreak.run.unlock import amonet_payload, one_line, restart_refusals
 from firebreak.states import State
 from firebreak.targets import FIREOS5
 from firebreak.ui import (
@@ -60,7 +61,6 @@ from firebreak.ui import (
     title,
     warn,
 )
-from firebreak.unlock import amonet_payload, one_line, restart_refusals
 from firebreak.write_test import (
     EMMC_TARGET,
     MEBIBYTE,

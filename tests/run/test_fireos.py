@@ -17,10 +17,10 @@ from typing import TYPE_CHECKING
 import pytest
 from conftest import ADB_KEY
 
-from firebreak import fireos
 from firebreak.devices import BISCUIT, DONUT, RADAR, TARGETS, biscuit
 from firebreak.devices.cupcake import CUPCAKE
 from firebreak.devices.rook import BUILD, ROOK
+from firebreak.run import fireos
 from firebreak.ui import FatalError
 
 if TYPE_CHECKING:

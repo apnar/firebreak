@@ -706,7 +706,7 @@ entry tests cover the entry
 - The `0x3000` reboot hands the Dot back to the boot rules, 3 s later.
 - The port is not modeled: the short, the watchdog and USB packet sizes do
   not exist here, and the preloader offers no `0e8d:2000` serial port.
-- `ports.py` also replaces `firebreak.identify.usb_devices`, so a run never
+- `ports.py` also replaces `firebreak.run.identify.usb_devices`, so a run never
   sees the host's own USB devices. `FIREBREAK_SIM_USB_CACHE` sets how many
   seconds a run keeps that list, 10 for Windows'. It lists the simulated Dot
   as `AEOBC` when it is booted, adb `unauthorized` too, as

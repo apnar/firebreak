@@ -8,8 +8,8 @@ import pytest
 import update_checker
 
 from firebreak import __main__ as main
-from firebreak import identify
 from firebreak.devices import BISCUIT, BUILDS, DEFAULTS, DONUT, RADAR, TARGETS
+from firebreak.run import identify
 
 if TYPE_CHECKING:
     from firebreak.plugin import Device

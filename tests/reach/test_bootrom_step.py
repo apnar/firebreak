@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from firebreak import identify, ui
+from firebreak import ui
 from firebreak.devices import BISCUIT, RADAR, radar
 from firebreak.devices.biscuit import (
     AMONET_V1_1_0_LK,
@@ -32,6 +32,7 @@ from firebreak.plan.bootrom import USER_AREA_SIGNATURE
 from firebreak.plan.plan import Action
 from firebreak.plugin import ClearBoot0Header, FastbootFlash
 from firebreak.reach import bootrom_step
+from firebreak.run import identify
 from firebreak.ui import FatalError, explained
 
 if TYPE_CHECKING:

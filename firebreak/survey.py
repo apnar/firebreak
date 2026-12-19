@@ -16,7 +16,7 @@ import zlib
 from firebreak.cache import CACHE, digest
 from firebreak.formats import vega
 from firebreak.formats.android import ota
-from firebreak.report import labeled
+from firebreak.run.report import labeled
 from firebreak.ui import FatalError, show, warn
 
 BL_FIRST = 0xF000

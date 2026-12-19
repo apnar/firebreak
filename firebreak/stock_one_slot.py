@@ -7,10 +7,9 @@ import subprocess
 import tempfile
 import zipfile
 
-from firebreak import screen, updates
+from firebreak import updates
 from firebreak.cache import CACHE
 from firebreak.devices import BUILDS
-from firebreak.fireos import system_image, wipe_userdata
 from firebreak.formats.android.ota import extract
 from firebreak.reach.host import (
     DOT_TEMPORARY_DIRECTORY,
@@ -28,6 +27,8 @@ from firebreak.reach.twrp import (
     write,
     write_system,
 )
+from firebreak.run import screen
+from firebreak.run.fireos import system_image, wipe_userdata
 from firebreak.stock import (
     check_twrp,
     confirm,

@@ -14,10 +14,9 @@ import struct
 import subprocess
 from typing import TYPE_CHECKING
 
-from firebreak import __version__, screen
+from firebreak import __version__
 from firebreak.cache import CACHE, Download, digest, fetch
 from firebreak.devices import BUILDS
-from firebreak.entry import known_device, twrp_entry
 from firebreak.formats.android.gpt import (
     ENTRIES_SIZE,
     SECTOR_SIZE,
@@ -34,7 +33,9 @@ from firebreak.reach.twrp import (
     unmount,
     wait_for_twrp_start,
 )
-from firebreak.report import whole
+from firebreak.run import screen
+from firebreak.run.entry import known_device, twrp_entry
+from firebreak.run.report import whole
 from firebreak.ui import PROGRESS, SESSION, FatalError, passed, say, title
 
 if TYPE_CHECKING:

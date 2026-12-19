@@ -7,7 +7,7 @@ import threading
 import time
 from typing import TYPE_CHECKING
 
-from firebreak import screen, stock_one_slot, updates
+from firebreak import stock_one_slot, updates
 from firebreak.cache import (
     MAGISK,
     Download,
@@ -27,8 +27,16 @@ from firebreak.devices import (
     KAMAKIRI_UNLOCKS,
     biscuit,
 )
-from firebreak.emos import stage_emos
-from firebreak.fireos import (
+from firebreak.mediatek.libusb import ELEVATES
+from firebreak.plan import recovery
+from firebreak.plugin import FireOs5Magisk, FireOs6, OneSlot
+from firebreak.reach.bootrom_step import bootrom_step
+from firebreak.reach.host import adb_shell, run
+from firebreak.reach.kamakiri_step import authorized, kamakiri_step, why_sudo
+from firebreak.reach.twrp import reboot, restart_into_twrp
+from firebreak.run import screen
+from firebreak.run.emos import stage_emos
+from firebreak.run.fireos import (
     BOOT_ROOT,
     TWRP,
     UPDATER,
@@ -49,15 +57,18 @@ from firebreak.fireos import (
     system_image,
     update_hosts_blocked,
 )
-from firebreak.identify import NO_FASTBOOT_DRIVER, DriverWatch, check_target
-from firebreak.mediatek.libusb import ELEVATES
-from firebreak.plan import recovery
-from firebreak.plugin import FireOs5Magisk, FireOs6, OneSlot
-from firebreak.probe import state
-from firebreak.reach.bootrom_step import bootrom_step
-from firebreak.reach.host import adb_shell, run
-from firebreak.reach.kamakiri_step import authorized, kamakiri_step, why_sudo
-from firebreak.reach.twrp import reboot, restart_into_twrp
+from firebreak.run.identify import NO_FASTBOOT_DRIVER, DriverWatch, check_target
+from firebreak.run.probe import state
+from firebreak.run.unlock import (
+    amonet_chain,
+    amonet_payload,
+    amonet_sources,
+    stage_amonet_recovery,
+    stage_downgrade,
+    stage_fastbrick,
+    stage_fireos5_recovery,
+    stage_kamakiri_recovery,
+)
 from firebreak.states import WAITS, State, shown
 from firebreak.stock import ends_in_fastboot, stage_restore, stock_steps
 from firebreak.ui import (
@@ -80,16 +91,6 @@ from firebreak.ui import (
     this_command,
     title,
     warn,
-)
-from firebreak.unlock import (
-    amonet_chain,
-    amonet_payload,
-    amonet_sources,
-    stage_amonet_recovery,
-    stage_downgrade,
-    stage_fastbrick,
-    stage_fireos5_recovery,
-    stage_kamakiri_recovery,
 )
 
 if TYPE_CHECKING:

@@ -10,7 +10,7 @@ import pytest
 import serial
 from serial.tools import list_ports
 
-from firebreak import emos
+from firebreak.run import emos
 from firebreak.ui import FatalError
 
 if TYPE_CHECKING:

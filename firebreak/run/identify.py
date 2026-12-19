@@ -22,7 +22,7 @@ from firebreak.reach.host import (
     run,
     usb_serial,
 )
-from firebreak.report import labeled, whole
+from firebreak.run.report import labeled, whole
 from firebreak.states import State
 from firebreak.ui import SESSION, FatalError, asked_for, status, warn
 

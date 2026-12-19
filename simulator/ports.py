@@ -1,5 +1,5 @@
 """Show the simulated Dot's bootrom as the only serial port pyserial lists,
-and the simulated Dot as the only USB device firebreak.identify lists. Give
+and the simulated Dot as the only USB device firebreak.run.identify lists. Give
 firebreak.cache a Downloads folder in the state folder, not the user's. Hand
 firebreak.mediatek.libusb the bootrom's pseudo-terminal in place of a device,
 with its control transfers on a second one, and a trigger that needs no sudo.
@@ -43,7 +43,7 @@ ELEVATES = os.environ.get("FIREBREAK_SIM_ELEVATES", "")
 MEDIATEK_VENDOR_ID = 0x0E8D
 MODULES = (
     "firebreak.cache",
-    "firebreak.identify",
+    "firebreak.run.identify",
     "firebreak.mediatek.libusb",
     "firebreak.mediatek.usbdl",
     "serial.tools.list_ports",
@@ -173,7 +173,7 @@ class Loader(importlib.abc.Loader):
         self.inner.exec_module(module)
         if module.__name__ == "firebreak.cache":
             module.downloads_dir = downloads_dir
-        elif module.__name__ == "firebreak.identify":
+        elif module.__name__ == "firebreak.run.identify":
             module.usb_devices = usb_devices
             if USB_CACHE:
                 module.USB_CACHE = USB_CACHE
@@ -434,7 +434,7 @@ def transfer(*, control: int, request: dict) -> bytes:
 
 
 def usb_devices() -> list:
-    from firebreak.identify import UsbDevice  # ruff: ignore[import-outside-top-level]
+    from firebreak.run.identify import UsbDevice  # ruff: ignore[import-outside-top-level]
 
     try:
         state = json.loads(STATE.read_text())
