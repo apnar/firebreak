@@ -81,7 +81,9 @@ def patched(
         return made[-1].port
 
     monkeypatch.setattr(name="open_bootrom", target=kamakiri_step, value=open_bootrom)
-    monkeypatch.setattr(name="authorize", target=kamakiri_step, value=lambda: permitted)
+    monkeypatch.setattr(
+        name="authorize", target=kamakiri_step, value=lambda **_: permitted
+    )
     monkeypatch.setattr(
         name="authorized_already", target=kamakiri_step, value=lambda: permitted
     )
@@ -102,6 +104,27 @@ def test_a_bootrom_that_will_not_shake_hands_says_nothing_was_written(
     with pytest.raises(expected_exception=FatalError, match="did not answer as one"):
         kamakiri_step.waited(device_code=HARDWARE)
     assert made[0].port.closed
+
+
+@pytest.mark.parametrize(("granted", "kept"), [(None, False), (True, True)])
+def test_a_cancelable_prompt_offers_ctrl_c_and_reports_a_skip(
+    *,
+    capsys: pytest.CaptureFixture[str],
+    granted: bool | None,
+    kept: bool,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    patched(bootroms=[], monkeypatch=monkeypatch)
+    monkeypatch.setattr(
+        name="authorized_already", target=kamakiri_step, value=lambda: False
+    )
+    monkeypatch.setattr(
+        name="authorize", target=kamakiri_step, value=lambda **_: granted
+    )
+    assert kamakiri_step.authorized(cancel=lambda: False) is kept
+    out = " ".join(capsys.readouterr().out.split())
+    assert "press Ctrl+C to skip the password" in out
+    assert ("The password was skipped" in out) is not kept
 
 
 def test_a_device_that_declares_no_type_id_skips_the_idme_check() -> None:
@@ -349,12 +372,14 @@ def test_the_step_says_why_before_sudo_asks(
     )
     asked: list[int] = []
     monkeypatch.setattr(
-        name="authorize", target=kamakiri_step, value=lambda: asked.append(1) or True
+        name="authorize",
+        target=kamakiri_step,
+        value=lambda **_: asked.append(1) or True,
     )
-    kamakiri_step.authorized(explained=explained)
+    assert kamakiri_step.authorized(explained=explained) is True
     said = capsys.readouterr().out
     out = " ".join(said.split())
-    assert ("so sudo asks for your password now" in out) is says
+    assert ("So sudo asks for your password now" in out) is says
     assert asked == ([] if cached else [1])
     assert said.endswith("\n\n") is not cached
 

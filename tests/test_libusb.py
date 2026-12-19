@@ -13,7 +13,35 @@ from firebreak.mediatek import libusb
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
 
+NOTHING_ANSWERED = "the probe failed"
+
+
 PACKET = 8
+
+
+class Asking:
+    def __init__(self, *, code: int | None, interrupted: bool) -> None:
+        self.code = code
+        self.interrupted = interrupted
+        self.returncode: int | None = None
+        self.terminated = False
+
+    def poll(self) -> int | None:
+        if self.returncode is not None:
+            return self.returncode
+        if self.interrupted:
+            self.interrupted = False
+            self.returncode = 1
+            raise KeyboardInterrupt
+        self.returncode = self.code
+        return self.returncode
+
+    def terminate(self) -> None:
+        self.terminated = True
+
+    def wait(self) -> int:
+        self.returncode = -15
+        return self.returncode
 
 
 class FakeDevice:
@@ -294,6 +322,52 @@ def test_a_backend_on_windows_with_no_libusb_says_how_to_install_it(
     monkeypatch.setattr(name="get_backend", target=libusb1, value=lambda: None)
     with pytest.raises(expected_exception=libusb.NoLibusbError, match="#windows"):
         libusb.backend()
+
+
+@pytest.mark.parametrize(
+    ("code", "back", "interrupted", "ended"),
+    [
+        (0, False, False, (True, False)),
+        (1, False, False, (False, False)),
+        (None, True, False, (None, True)),
+        (None, False, True, (None, False)),
+    ],
+    ids=["granted", "refused", "adb-answered", "ctrl-c"],
+)
+def test_a_cancelable_sudo_prompt_ends_when_adb_answers_or_on_ctrl_c(
+    *,
+    back: bool,
+    code: int | None,
+    ended: tuple[bool | None, bool],
+    interrupted: bool,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    granted, terminated = ended
+    asking = Asking(code=code, interrupted=interrupted)
+    monkeypatch.setattr(name="ELEVATES", target=libusb, value=True)
+    monkeypatch.setattr(
+        name="Popen", target=libusb.subprocess, value=lambda *_, **__: asking
+    )
+    monkeypatch.setattr(name="sleep", target=libusb.time, value=lambda _: None)
+    assert libusb.authorize(cancel=lambda: back) is granted
+    assert asking.terminated is terminated
+
+
+def test_a_cancelable_sudo_prompt_is_ended_when_the_probe_fails(
+    *, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    asking = Asking(code=None, interrupted=False)
+    monkeypatch.setattr(name="ELEVATES", target=libusb, value=True)
+    monkeypatch.setattr(
+        name="Popen", target=libusb.subprocess, value=lambda *_, **__: asking
+    )
+
+    def failed() -> bool:
+        raise OSError(NOTHING_ANSWERED)
+
+    with pytest.raises(OSError, match=NOTHING_ANSWERED):
+        libusb.authorize(cancel=failed)
+    assert asking.terminated
 
 
 def test_a_device_with_no_cdc_interface_is_named() -> None:

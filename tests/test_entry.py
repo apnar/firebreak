@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import itertools
+import sys
 import types
 from typing import TYPE_CHECKING
 
@@ -8,11 +9,14 @@ import pytest
 
 from firebreak import entry, twrp
 from firebreak.devices import BISCUIT, CROWN, DONUT, RADAR
+from firebreak.identify import UsbDevice
 from firebreak.states import State
 from firebreak.ui import ARGUMENTS, SESSION, FatalError
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
+
+    from firebreak.plugin import Device
 
 
 NOTHING = types.SimpleNamespace(device=None)
@@ -129,6 +133,11 @@ def reads(*, monkeypatch: pytest.MonkeyPatch, states: Iterable[State]) -> list[s
         value=lambda: done.append("restarted") and [],
     )
     return done
+
+
+def terminal(*, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(name="isatty", target=sys.stdin, value=lambda: True)
+    monkeypatch.setattr(name="isatty", target=sys.stdout, value=lambda: True)
 
 
 def test_a_bootrom_device_joins_a_payload_that_already_holds_one(
@@ -530,6 +539,26 @@ def test_a_bootrom_is_read_once_however_often_it_is_asked_for(
     assert reads == [1]
 
 
+def test_a_bootrom_wait_gives_no_adb_off_advice(
+    *, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    said: list[str] = []
+    reported = iter([State.NONE, State.NONE, State.UNLOCKED_TWRP])
+    monkeypatch.setattr(name="state", target=entry, value=lambda: next(reported))
+    monkeypatch.setattr(name="noticed", target=entry, value=lambda: None)
+    monkeypatch.setattr(name="echo_devices", target=entry, value=list)
+    monkeypatch.setattr(name="sleep", target=entry.time, value=lambda _: None)
+    monkeypatch.setattr(
+        name="say", target=entry, value=lambda *, text: said.append(text)
+    )
+    monkeypatch.setattr(
+        name="adb_off", target=entry, value=lambda **_: pytest.fail("advised")
+    )
+    assert entry.awaited() == State.UNLOCKED_TWRP
+    assert len(said) == 1
+    assert said[0].startswith("Waiting for the")
+
+
 def test_a_device_the_run_was_given_is_not_corrected_but_refused(
     *, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -599,6 +628,21 @@ def test_a_marker_from_another_echo_is_corrected_not_obeyed(
     assert SESSION.device is RADAR
 
 
+def test_a_prompt_that_adb_ended_is_not_asked_again(
+    *, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    terminal(monkeypatch=monkeypatch)
+    monkeypatch.setattr(name="device", target=SESSION, value=DONUT)
+    monkeypatch.setattr(
+        name="echo_devices", target=entry, value=lambda: [usb(product="AEODN")]
+    )
+    monkeypatch.setattr(name="authorized_already", target=entry, value=lambda: False)
+    monkeypatch.setattr(name="authorized", target=entry, value=lambda **_: None)
+    monkeypatch.setattr(name="adb_answers", target=entry, value=lambda: True)
+    assert entry.adb_off(since=0.0, what=entry.BOOTROM) == ""
+    assert SESSION.adb_off_skipped is None
+
+
 def test_a_reboot_entry_leaves_a_running_echo_alone(
     *, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -659,6 +703,19 @@ def test_a_reboot_entry_says_what_an_echo_with_adb_off_looks_like(
     with pytest.raises(FatalError, match="turns adb off"):
         entry.reboot_entry()
     assert done == ["ran"]
+
+
+def test_a_run_with_no_terminal_waits_without_the_adb_off_advice(
+    *, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(name="device", target=SESSION, value=DONUT)
+    monkeypatch.setattr(
+        name="echo_devices", target=entry, value=lambda: [usb(product="AEODN")]
+    )
+    monkeypatch.setattr(name="isatty", target=sys.stdin, value=lambda: False)
+    assert entry.adb_off(since=0.0, what=entry.BOOTROM) == ""
+    assert not SESSION.adb_off_said
+    assert capsys.readouterr().out == ""
 
 
 def test_a_short_asks_for_no_short_where_a_payload_already_holds_one(
@@ -729,6 +786,65 @@ def test_a_short_refuses_a_donut_that_usb_names(
     assert done == []
 
 
+def test_a_skip_is_forgotten_once_adb_answers(
+    *, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    terminal(monkeypatch=monkeypatch)
+    monkeypatch.setattr(name="device", target=SESSION, value=DONUT)
+    monkeypatch.setattr(name="adb_off_skipped", target=SESSION, value=0.0)
+    monkeypatch.setattr(name="adb_off_told", target=SESSION, value=True)
+    monkeypatch.setattr(
+        name="echo_devices", target=entry, value=lambda: [usb(product="AEODN")]
+    )
+    entry.named_from(current=State.NONE)
+    assert SESSION.adb_off_skipped is not None
+    entry.named_from(current=State.UNLOCKED_BOOTED)
+    assert SESSION.adb_off_skipped is None
+    assert entry.adb_off(since=0.0, what=entry.TWRP) == ""
+
+
+def test_a_skipped_password_gives_no_gesture(
+    *, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    terminal(monkeypatch=monkeypatch)
+    monkeypatch.setattr(name="device", target=SESSION, value=DONUT)
+    monkeypatch.setattr(
+        name="echo_devices", target=entry, value=lambda: [usb(product="AEODN")]
+    )
+    monkeypatch.setattr(name="authorized_already", target=entry, value=lambda: False)
+    monkeypatch.setattr(name="authorized", target=entry, value=lambda **_: False)
+    monkeypatch.setattr(name="adb_answers", target=entry, value=lambda: True)
+    now = entry.time.monotonic()
+    assert entry.adb_off(since=now - entry.ADB_OFF_AFTER, what=entry.BOOTROM) == ""
+    assert entry.adb_off(since=now - entry.ADB_OFF_AFTER, what=entry.BOOTROM) == ""
+
+
+def test_a_skipped_password_is_asked_once_more_while_adb_stays_off(
+    *, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    terminal(monkeypatch=monkeypatch)
+    answers = iter([None, True])
+    monkeypatch.setattr(name="device", target=SESSION, value=DONUT)
+    monkeypatch.setattr(
+        name="echo_devices", target=entry, value=lambda: [usb(product="AEODN")]
+    )
+    monkeypatch.setattr(name="authorized_already", target=entry, value=lambda: False)
+    monkeypatch.setattr(
+        name="authorized", target=entry, value=lambda **_: next(answers)
+    )
+    monkeypatch.setattr(name="adb_answers", target=entry, value=lambda: False)
+    now = entry.time.monotonic()
+    assert entry.adb_off(since=now, what=entry.BOOTROM) == ""
+    assert SESSION.adb_off_skipped is not None
+    assert entry.adb_off(since=now, what=entry.BOOTROM) == ""
+    capsys.readouterr()
+    SESSION.adb_off_skipped -= entry.ADB_OFF_AFTER
+    assert entry.adb_off(since=now, what=entry.BOOTROM) == DONUT.short_gesture
+    assert "it is not only booting" in " ".join(capsys.readouterr().out.split())
+    assert SESSION.adb_off_skipped is None
+    assert entry.adb_off(since=now, what=entry.BOOTROM) == ""
+
+
 def test_a_twrp_entry_asks_a_rooted_donuts_bootloader_for_its_recovery(
     *, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -762,6 +878,23 @@ def test_a_twrp_entry_asks_before_it_unlocks_a_locked_echo(
         in done[0]
     )
     assert "asked: the Echo Dot (2nd Generation) is locked" in done[0]
+
+
+@pytest.mark.parametrize("confirmed", [False, True])
+def test_a_twrp_entry_asks_before_it_unlocks_a_named_echo_in_its_bootrom(
+    *, confirmed: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    done = donut_reads(
+        monkeypatch=monkeypatch, states=[State.BOOTROM, State.UNLOCKED_FASTBOOT]
+    )
+    monkeypatch.setattr(name="unlock_confirmed", target=SESSION, value=confirmed)
+    with pytest.raises(StopIteration):
+        entry.twrp_entry(force=False)
+    asked = [line for line in done if line.startswith("asked:")]
+    assert len(asked) == (0 if confirmed else 1)
+    if asked:
+        assert "the Echo Dot (3rd Generation) is in its bootrom" in asked[0]
+    assert done[-2:] == ["kamakiri_step kit", "stage_kamakiri_recovery"]
 
 
 def test_a_twrp_entry_finishes_amonet_v2_again_after_a_pass_that_wrote_only_the_table(
@@ -853,6 +986,7 @@ def test_a_twrp_entry_names_an_unnamed_bootrom_as_it_was_told(
         states=[State.NONE, State.BOOTROM, State.UNLOCKED_FASTBOOT],
     )
     monkeypatch.setattr(name="device", target=SESSION, value=None)
+    monkeypatch.setattr(name="identify", target=entry, value=lambda: NOTHING)
     with pytest.raises(StopIteration):
         entry.twrp_entry(force=False, named=DONUT)
     assert SESSION.device is DONUT
@@ -1001,6 +1135,19 @@ def test_a_twrp_entry_writes_no_recovery_it_has_none_for(
         entry.twrp_entry(force=True)
 
 
+def test_a_wait_after_the_advice_says_nothing_more(
+    *, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    said: list[str] = []
+    monkeypatch.setattr(
+        name="say", target=entry, value=lambda *, text: said.append(text)
+    )
+    monkeypatch.setattr(name="adb_off", target=entry, value=lambda **_: "")
+    monkeypatch.setattr(name="adb_off_said", target=SESSION, value=True)
+    assert entry.unseen(said=False, silent=None, since=0.0, what=entry.TWRP)
+    assert said == []
+
+
 def test_a_walk_says_a_gesture_again_after_a_missed_one(
     *, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -1067,6 +1214,107 @@ def test_a_walk_stops_waiting_for_an_echo_that_never_comes(
     monkeypatch.setattr(name="monotonic", target=entry.time, value=monotonic)
     with pytest.raises(FatalError, match="firebreak short` reaches that one"):
         entry.fastboot_entry()
+
+
+@pytest.mark.parametrize(
+    ("current", "answers"),
+    [
+        (State.NONE, False),
+        (State.STARTING, False),
+        (State.BOOTROM, False),
+        (State.PRELOADER, False),
+        (State.UNLOCKED_TWRP, True),
+    ],
+)
+def test_adb_answers_once_the_echo_leaves_none(
+    *, answers: bool, current: State, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(name="state", target=entry, value=lambda: current)
+    assert entry.adb_answers() is answers
+
+
+@pytest.mark.parametrize(
+    ("seen", "what", "told"),
+    [
+        ((DONUT, "AEODN"), entry.BOOTROM, True),
+        ((DONUT, "AEODN"), entry.TWRP, True),
+        ((DONUT, "AEODN"), "fastboot", False),
+        ((DONUT, "AEOCK"), entry.BOOTROM, False),
+        ((BISCUIT, "RS03QR"), entry.BOOTROM, False),
+    ],
+)
+def test_an_echo_on_usb_with_adb_off_is_sent_to_its_bootrom(
+    *,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+    seen: tuple[Device, str],
+    told: bool,
+    what: str,
+) -> None:
+    terminal(monkeypatch=monkeypatch)
+    device, product = seen
+    asked: list[object] = []
+    monkeypatch.setattr(name="device", target=SESSION, value=device)
+    monkeypatch.setattr(
+        name="echo_devices", target=entry, value=lambda: [usb(product=product)]
+    )
+    monkeypatch.setattr(name="authorized_already", target=entry, value=lambda: False)
+    monkeypatch.setattr(
+        name="authorized",
+        target=entry,
+        value=lambda **options: asked.append(options["cancel"]) or True,
+    )
+    monkeypatch.setattr(
+        name="confirm",
+        target=entry,
+        value=lambda **options: asked.append(options["what"]),
+    )
+    now = entry.time.monotonic()
+    gesture = entry.adb_off(since=now, what=what)
+    capsys_out = [capsys.readouterr().out]
+    out = " ".join(capsys_out[0].split())
+    if told:
+        assert gesture == device.short_gesture
+        assert "from there.\n\n" in capsys_out[0]
+        assert "It may still be booting" in out
+        assert asked[0] is entry.adb_answers
+        assert len(asked) == (2 if what == entry.TWRP else 1)
+        assert entry.adb_off(since=now - entry.ADB_OFF_AFTER, what=what) == ""
+    else:
+        assert gesture == ""
+        assert not out
+        assert not asked
+
+
+def test_an_echo_with_no_password_to_ask_gets_the_hold_only_once_none_has_lasted(
+    *, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    terminal(monkeypatch=monkeypatch)
+    confirmed: list[str] = []
+    monkeypatch.setattr(name="device", target=SESSION, value=DONUT)
+    monkeypatch.setattr(
+        name="echo_devices", target=entry, value=lambda: [usb(product="AEODN")]
+    )
+    monkeypatch.setattr(name="authorized_already", target=entry, value=lambda: True)
+    monkeypatch.setattr(
+        name="authorized", target=entry, value=lambda **_: pytest.fail("prompted")
+    )
+    monkeypatch.setattr(
+        name="confirm",
+        target=entry,
+        value=lambda **options: confirmed.append(options["what"]),
+    )
+    now = entry.time.monotonic()
+    assert entry.adb_off(since=now, what=entry.TWRP) == ""
+    assert "It may still be booting" in " ".join(capsys.readouterr().out.split())
+    assert entry.adb_off(since=now, what=entry.TWRP) == ""
+    assert not capsys.readouterr().out
+    assert not confirmed
+    later = now - entry.ADB_OFF_AFTER
+    assert entry.adb_off(since=later, what=entry.TWRP) == DONUT.short_gesture
+    assert len(confirmed) == 1
+    assert "rewrites its preloader" in confirmed[0]
+    assert entry.adb_off(since=later, what=entry.TWRP) == ""
 
 
 def test_an_entry_gives_up_on_a_state_that_will_not_move(
@@ -1159,3 +1407,34 @@ def test_an_entry_will_not_wait_for_an_echo_whose_boot0_is_erased(
     entry.SESSION.boot0_erased = True
     with pytest.raises(FatalError, match="reaches no fastboot until a chain"):
         entry.fastboot_entry()
+
+
+@pytest.mark.parametrize(
+    ("products", "named"), [(["AEODN"], True), (["AEODN", "AEOCK"], False), ([], False)]
+)
+def test_none_names_the_echo_only_where_one_is_on_usb(
+    *, monkeypatch: pytest.MonkeyPatch, named: bool, products: list[str]
+) -> None:
+    monkeypatch.setattr(name="device", target=SESSION, value=None)
+    monkeypatch.setattr(
+        name="echo_devices",
+        target=entry,
+        value=lambda: [usb(product=product) for product in products],
+    )
+    monkeypatch.setattr(
+        name="identify",
+        target=entry,
+        value=lambda **_: types.SimpleNamespace(device=DONUT),
+    )
+    entry.named_from(current=State.NONE)
+    assert (SESSION.device is DONUT) is named
+
+
+def usb(*, product: str) -> UsbDevice:
+    return UsbDevice(
+        manufacturer="Amazon",
+        product=product,
+        product_id=0x2008,
+        serial="SERIAL",
+        vendor_id=0x0E8D,
+    )

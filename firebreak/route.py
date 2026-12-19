@@ -52,7 +52,7 @@ from firebreak.fireos import (
 )
 from firebreak.host import adb_shell, run
 from firebreak.identify import NO_FASTBOOT_DRIVER, DriverWatch, check_target
-from firebreak.kamakiri_step import authorized, kamakiri_step
+from firebreak.kamakiri_step import authorized, kamakiri_step, why_sudo
 from firebreak.mediatek.libusb import ELEVATES
 from firebreak.plugin import FireOs5Magisk, FireOs6, OneSlot
 from firebreak.probe import state
@@ -446,10 +446,8 @@ def password_first(*, device: Device) -> None:
     if device not in KAMAKIRI_UNLOCKS or not ELEVATES:
         return
     say(
-        text=f"Unlocking this {title()} needs one privileged USB call, the one"
-        " that starts its unlock running in its bootrom, so sudo asks for your"
-        " password here rather than while the button is held. Nothing is"
-        " written yet, and nothing else in the run asks again."
+        text=why_sudo() + " here rather than while the button is held. Nothing"
+        " is written yet, and nothing else in the run asks again."
     )
     authorized(explained=True)
 

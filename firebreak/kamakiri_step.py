@@ -48,6 +48,7 @@ from firebreak.ui import (
 
 if TYPE_CHECKING:
     import pathlib
+    from collections.abc import Callable
 
     from firebreak.plugin import Unlock
 
@@ -67,23 +68,34 @@ def answered(*, device_code: int | None) -> Bootrom | None:
         return None
 
 
-def authorized(*, explained: bool = False) -> None:
+def authorized(
+    *, cancel: Callable[[], bool] | None = None, explained: bool = False
+) -> bool:
     if authorized_already():
-        return
+        return True
     if not explained:
         say(
-            text=f"Unlocking this {title()} needs one privileged USB call, the one"
-            " that starts its unlock running in its bootrom, so sudo asks for your"
-            " password now. Nothing is written yet."
+            text=why_sudo()
+            + " now. Nothing is written yet."
+            + (
+                f" If the {title()} is only booting, press Ctrl+C to skip the"
+                " password. The prompt also goes away by itself once adb answers."
+                if cancel
+                else ""
+            )
         )
     show(text="")
-    granted = authorize()
+    granted = authorize(cancel=cancel)
     show(text="")
+    if granted is None:
+        say(text="The password was skipped, and nothing needs it yet.")
+        return False
     if not granted:
         raise FatalError(
             message="this run needs one privileged USB call to start the unlock's"
             " payload, and sudo refused. Nothing was written."
         )
+    return True
 
 
 def await_fastboot() -> None:
@@ -229,3 +241,12 @@ def waited(*, device_code: int | None) -> Bootrom:
                 " in. " + again()
             )
         time.sleep(PORT_POLL_INTERVAL)
+
+
+def why_sudo() -> str:
+    return (
+        f"Unlocking this {title()} sends one USB request to its bootrom, the one"
+        " that starts the unlock. The bootrom takes it on the part of the USB"
+        " device that macOS's serial driver holds, and macOS lets only root send"
+        " a request there. So sudo asks for your password"
+    )

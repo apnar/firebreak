@@ -153,6 +153,10 @@ class Progress:
 
 @dataclasses.dataclass
 class Session:
+    adb_off_at: float = 0.0
+    adb_off_said: bool = False
+    adb_off_skipped: float | None = None
+    adb_off_told: bool = False
     boot0_erased: bool = False
     carries: bool | None = None
     dd: str = "dd"
@@ -172,6 +176,7 @@ class Session:
     shown: Kind | None = None
     stock_seen: bool = False
     system_lock: threading.Lock = dataclasses.field(default_factory=threading.Lock)
+    unlock_confirmed: bool = False
     upgrade_confirmed: bool = False
     usb_read: tuple[float, list] | None = None
     verified: set[pathlib.Path] = dataclasses.field(default_factory=set)
@@ -223,13 +228,14 @@ def confirm(*, force: bool, what: str) -> None:
             " can ask whether that is wanted. Pass --force to write anyway."
         )
     PROGRESS.end()
-    warn(text=f"{what}.")
+    warn(text=f"{what[:1].upper()}{what[1:]}.")
+    print()
     try:
         answer = input("Type yes to continue: ")
     except EOFError as error:
-        raise FatalError(message="Nothing was written.") from error
+        raise FatalError(message="Nothing was written.", prefix="") from error
     if answer.strip().lower() != "yes":
-        raise FatalError(message="Nothing was written.")
+        raise FatalError(message="Nothing was written.", prefix="")
     print()
 
 

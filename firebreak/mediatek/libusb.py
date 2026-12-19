@@ -6,6 +6,7 @@ import errno
 import functools
 import subprocess
 import sys
+import time
 import types
 from typing import TYPE_CHECKING, Any
 
@@ -17,7 +18,7 @@ from firebreak.mediatek.usbdl import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Callable, Iterator
 
 CDC_DATA_CLASS = 0x0A
 CONTROL_INTERFACE = 0
@@ -25,6 +26,7 @@ DRAIN_TIMEOUT = 0.05
 ELEVATES = sys.platform == "darwin"
 FROM_DEVICE = 0x80
 MILLISECONDS = 1000
+PROMPT_POLL = 1
 TO_INTERFACE = 0x21
 TRANSFER_LIMIT = 0x4000
 TRIGGER = """
@@ -135,12 +137,24 @@ class Usb:
         return len(data)
 
 
-def authorize() -> bool:
-    return (
-        subprocess.run(["sudo", "-v"], check=False).returncode == 0
-        if ELEVATES
-        else True
-    )
+def authorize(*, cancel: Callable[[], bool] | None = None) -> bool | None:
+    if not ELEVATES:
+        return True
+    if cancel is None:
+        return subprocess.run(["sudo", "-v"], check=False).returncode == 0
+    asking = subprocess.Popen(["sudo", "-v"])
+    try:
+        while asking.poll() is None:
+            if cancel():
+                return None
+            time.sleep(PROMPT_POLL)
+    except KeyboardInterrupt:
+        return None
+    finally:
+        if asking.poll() is None:
+            asking.terminate()
+            asking.wait()
+    return asking.returncode == 0
 
 
 def authorized_already() -> bool:

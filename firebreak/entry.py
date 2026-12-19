@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import contextlib
 import functools
+import sys
 import time
 from typing import TYPE_CHECKING
 
@@ -24,8 +25,9 @@ from firebreak.devices import (
     KAMAKIRI_UNLOCKS,
 )
 from firebreak.host import run
-from firebreak.identify import POLL, identify
-from firebreak.kamakiri_step import kamakiri_step
+from firebreak.identify import POLL, echo_devices, identify
+from firebreak.kamakiri_step import authorized, kamakiri_step
+from firebreak.mediatek.libusb import authorized_already
 from firebreak.mediatek.usbdl import UsbdlError
 from firebreak.probe import state
 from firebreak.route import TWRPS, password_first
@@ -41,6 +43,7 @@ from firebreak.ui import (
     confirm,
     passed,
     say,
+    show,
     this_command,
     title,
 )
@@ -64,6 +67,7 @@ if TYPE_CHECKING:
     from firebreak.mediatek.usbdl import Bootrom
     from firebreak.plugin import Device
 
+ADB_OFF_AFTER = 30
 BOOTROM = "bootrom"
 FASTBOOT = "fastboot"
 FASTBOOTS = frozenset({
@@ -79,7 +83,8 @@ HARDWARE_CODES = {
 }
 LOCKED_FASTBOOTS = frozenset({State.STOCK_FASTBOOT, State.STOCK_FIREOS5_FASTBOOT})
 LOCKED = frozenset({State.STOCK_BOOTED, *LOCKED_FASTBOOTS})
-NAMELESS = frozenset({State.BOOTROM, State.NONE, State.PRELOADER})
+NAMELESS = frozenset({State.BOOTROM, State.PRELOADER})
+NO_ADB = frozenset({State.NONE, State.STARTING, *NAMELESS})
 ONLY_THE_PAYLOAD = (
     "Only amonet's payload can write one back from there, and an eMMC that payload"
     " cannot reach keeps the Echo in its bootrom for good"
@@ -140,6 +145,41 @@ class NotAmonetError(FatalError):
         )
 
 
+def adb_answers() -> bool:
+    return state() not in NO_ADB
+
+
+def adb_off(*, since: float, what: str) -> str:
+    device = SESSION.device
+    if (
+        what not in {BOOTROM, TWRP}
+        or device not in KAMAKIRI_UNLOCKS
+        or not (sys.stdin.isatty() and sys.stdout.isatty())
+        or not any(usb.product in device.models for usb in echo_devices())
+    ):
+        return ""
+    if SESSION.adb_off_skipped is not None:
+        return asked_again(device=device, skipped=SESSION.adb_off_skipped, what=what)
+    if SESSION.adb_off_told:
+        return ""
+    if not SESSION.adb_off_said:
+        SESSION.adb_off_said = True
+        say(
+            text=f"The {device.title} is on USB, but adb does not answer. It may"
+            " still be booting, and then the run goes on by itself. If it is"
+            " booted with adb off, which this run cannot reach, it has to start"
+            " in its bootrom instead, and the run goes on from there."
+        )
+        if not authorized_already():
+            SESSION.adb_off_told = True
+            show(text="")
+            return asked(again=False, device=device, what=what)
+    if time.monotonic() - since < ADB_OFF_AFTER:
+        return ""
+    SESSION.adb_off_told = True
+    return held(device=device, what=what)
+
+
 def already_held() -> bool:
     live = answering()
     if live is None:
@@ -155,13 +195,34 @@ def answering() -> Client | None:
     return answering_payload()
 
 
+def asked(*, again: bool, device: Device, what: str) -> str:
+    granted = authorized(cancel=adb_answers)
+    SESSION.adb_off_at = time.monotonic()
+    if granted:
+        return held(device=device, what=what)
+    if not again and not adb_answers():
+        SESSION.adb_off_skipped = SESSION.adb_off_at
+    return ""
+
+
+def asked_again(*, device: Device, skipped: float, what: str) -> str:
+    if time.monotonic() - skipped < ADB_OFF_AFTER:
+        return ""
+    SESSION.adb_off_skipped = None
+    say(
+        text=f"The {device.title} still has no adb, so it is not only booting:"
+        " it has to start in its bootrom."
+    )
+    show(text="")
+    return asked(again=True, device=device, what=what)
+
+
 def awaited() -> State:
     said = False
     since = time.monotonic()
     while True:
         current = state()
-        if current not in NAMELESS:
-            noticed()
+        named_from(current=current)
         if current not in WAITS:
             return current
         if not said:
@@ -363,6 +424,19 @@ def gesture() -> None:
     say(text=f"Start the {device.title}'s fastboot.\n\n" + device.fastboot_mode)
 
 
+def held(*, device: Device, what: str) -> str:
+    if what == TWRP and not SESSION.unlock_confirmed:
+        confirm(
+            force=SESSION.no_wait,
+            what=f"the {device.title} still has no adb, so reaching its TWRP"
+            " unlocks it first through its bootrom, which rewrites its"
+            " preloader, its bootloaders, its TEE and its recovery",
+        )
+        SESSION.unlock_confirmed = True
+    SESSION.adb_off_at = time.monotonic()
+    return device.short_gesture
+
+
 def held_payload(*, client: Bootrom) -> pathlib.Path:
     try:
         client.disable_watchdog()
@@ -387,6 +461,19 @@ def known() -> str:
 def known_device() -> Device:
     noticed()
     return current_device()
+
+
+def named_from(*, current: State) -> None:
+    if current not in NO_ADB:
+        SESSION.adb_off_skipped = None
+    if current in NAMELESS or SESSION.device is not None:
+        return
+    if current != State.NONE:
+        noticed()
+        return
+    found = echo_devices()
+    if len(found) == 1:
+        SESSION.device = identify(found=found).device
 
 
 def noticed() -> None:
@@ -568,7 +655,16 @@ def twrp_entry(  # ruff: ignore[complex-structure]
                 f" {named.title}, and reaching its TWRP unlocks it first, which"
                 " rewrites its preloader, its bootloaders, its TEE and its recovery",
             )
+            SESSION.unlock_confirmed = True
         device = known_device()
+        if device in KAMAKIRI_UNLOCKS and not SESSION.unlock_confirmed:
+            confirm(
+                force=force,
+                what=f"the {device.title} is in its bootrom, and reaching its TWRP"
+                " unlocks it first, which rewrites its preloader, its"
+                " bootloaders, its TEE and its recovery",
+            )
+            SESSION.unlock_confirmed = True
         if device not in KAMAKIRI_UNLOCKS:
             raise FatalError(
                 message=f"the {device.title} reads as"
@@ -587,6 +683,7 @@ def twrp_entry(  # ruff: ignore[complex-structure]
             " first through its bootrom, which rewrites its preloader, its"
             " bootloaders, its TEE and its recovery",
         )
+        SESSION.unlock_confirmed = True
         password_first(device=device)
         say(
             text=f"The {device.title} is locked, and only its bootrom can unlock"
@@ -672,13 +769,17 @@ def unseen(
         )
     if silent is not None and time.monotonic() - since > QUIET:
         raise FatalError(message=silent())
-    if said or PROGRESS.open:
+    if PROGRESS.open:
         return said
-    say(
-        text=f"Waiting for the {known()} on USB. A reboot reads this way"
-        " until it comes back. An Echo that shows no light never does:"
-        f" `firebreak {SHORT}` reaches that one."
-    )
+    gesture = adb_off(since=since, what=what)
+    if gesture:
+        say(text=gesture)
+    elif not said and not SESSION.adb_off_said:
+        say(
+            text=f"Waiting for the {known()} on USB. A reboot reads this way"
+            " until it comes back. An Echo that shows no light never does:"
+            f" `firebreak {SHORT}` reaches that one."
+        )
     return True
 
 
@@ -707,8 +808,7 @@ def walk(
         if current != seen:
             seen = current
             since = revisited(acted=acted, current=current, since=since, tries=tries)
-        if current not in NAMELESS:
-            noticed()
+        named_from(current=current)
         if current in goal:
             PROGRESS.end()
             arrived = "runs its firmware, read as" if current in RUNNING else "is in"
@@ -723,6 +823,7 @@ def walk(
             )
         if current == State.NONE:
             said = unseen(said=said, silent=silent, since=since, what=what)
+            since = max(since, SESSION.adb_off_at)
         if act is not None and current not in acted:
             acted.add(current)
             act()

@@ -709,6 +709,57 @@ reaching its state by hand first.
   point.
 - An empty system reads as `no-system`, which `reboot` cannot leave, so it
   says that `unlock` or `stock` installs one.
+- A kamakiri device that runs stock Fire OS with adb off, such as a donut on
+  a stock build, has no way to a TWRP but its bootrom. `none` used to name
+  nothing, so a run that waited for a TWRP or a bootrom there waited in
+  silence. Now `none` names the Echo from its USB product, as every state but
+  the bootrom and the preloader does, but only where one Echo is on USB. With
+  two, the one shown may not be the one the run is working on: the Echo it
+  waits for may be off USB while it restarts, and another be plugged in.
+- A kamakiri device named that way, in a wait for a TWRP or a bootrom, is
+  told at once that it may still be booting, and that if it is booted with
+  adb off it has to start in its bootrom. Then comes sudo's
+  prompt, then, for a TWRP, the question the unlock asks before it rewrites
+  the bootloaders, then its bootrom hold. sudo comes before the hold so that
+  nobody types a password while holding the button, and the question comes
+  before it because a bootrom answers for only about 40 seconds. `firebreak
+  bootrom` gives no such advice: it is amonet's, and it refuses a kamakiri
+  device in its bootrom.
+- Measured on a rooted donut on 2026-12-19, with adb turned off by
+  `setprop sys.usb.config mtp`: its init maps that to `0e8d:2008` with no adb
+  function, the ID a stock donut shows with adb off, and a power cycle
+  restores adb. `bootrom` named it from `AEODN` and only waited. `twrp` gave
+  the advice, the password, the question and the hold, in that order, and
+  reached TWRP in 1 min 33 s; each bootloader write was skipped, since the
+  donut already held them. With sudo's password cached, `twrp` gave the
+  advice, no prompt, and the question after the wait, and a `no` wrote
+  nothing. Ctrl+C at the password gave `sudo: a password is required`, then
+  the line that says it was skipped, and no hold steps.
+- An Echo that is only restarting, or booting when the run starts, also reads
+  as `none` with its USB product shown until adb answers, and it needs no
+  password and no hold. So the prompt can be skipped: Ctrl+C ends it, and the
+  run ends it by itself when the Echo reads as a state with adb. A bootrom or
+  preloader does not end it, because a user who holds the button at once
+  still has to give the password. A skipped prompt gives no hold steps, and
+  the bootrom step asks for the password again if the Echo reaches it. A
+  prompt skipped by Ctrl+C is asked once more if the Echo still has no adb
+  30 seconds later, since a booting Echo answers well before that; a second
+  Ctrl+C leaves the run to wait out its 10-minute limit. Once the Echo reads
+  as a state with adb, the skip is forgotten: the route restarts it later, and
+  that restart must not be taken for an Echo with adb off. A
+  timed-out probe reads as `starting`, which does not end the prompt, because
+  it does not show that adb answers. Where no prompt is asked, on Linux and
+  Windows or with sudo's password already given, nothing guards the hold
+  steps, so they come only once the Echo has read as `none` for 30 seconds.
+  A restarting Echo answers adb well before that. The run's 10-minute limit
+  on one state starts again when the advice ends, so a prompt left open
+  does not use it up. sudo
+  prints `sudo: a password is required` as it closes, so the run then says
+  that the password was skipped. On 2026-12-19 on macOS the prompt closed
+  both ways, by Ctrl+C and by the run, and the terminal echoed input again
+  after each. The advice is given once a run. A run with no terminal, such
+  as `ssh` without `-t`, gets no advice and only waits: sudo cannot ask
+  there and exits 1, which would stop a run whose Echo is only booting.
 - No command but `short` takes `--device`, and a run that cannot name the Echo
   stops rather than ask for one. Every state these commands write from names
   the device itself: a fastboot answers `getvar product`, a TWRP gives its
