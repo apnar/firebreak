@@ -15,7 +15,8 @@ from firebreak import cache, ui
 from firebreak.devices import BISCUIT, DEFAULTS, TARGETS
 from firebreak.mediatek import gcpu, libusb, usbdl
 from firebreak.reach import host
-from firebreak.run import fireos, identify
+from firebreak.run import identify
+from firebreak.run.fireos import root
 
 if TYPE_CHECKING:
     import pathlib
@@ -128,7 +129,7 @@ class FakePort:
 def adb_home(*, monkeypatch: pytest.MonkeyPatch, tmp_path: pathlib.Path) -> None:
     key = tmp_path / "adbkey"
     key.write_bytes(data=adb_private_key())
-    monkeypatch.setattr(name="HOST_KEY", target=fireos, value=key)
+    monkeypatch.setattr(name="HOST_KEY", target=root, value=key)
 
 
 @pytest.fixture(autouse=True)

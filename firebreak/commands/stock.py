@@ -41,13 +41,8 @@ from firebreak.reach.twrp import (
     write,
 )
 from firebreak.run import screen
-from firebreak.run.fireos import (
-    DISCARD_KEPT,
-    DISCARD_READ_BACK,
-    DISCARD_SEED,
-    DISCARD_TARGET,
-    discard_note,
-)
+from firebreak.run.fireos.common import DISCARD_READ_BACK, DISCARD_SEED, DISCARD_TARGET
+from firebreak.run.fireos.wipe import DISCARD_KEPT, discard_note
 from firebreak.run.report import whole
 from firebreak.run.unlock import amonet_payload
 from firebreak.ui import (

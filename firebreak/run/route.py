@@ -38,27 +38,29 @@ from firebreak.reach.kamakiri_step import authorized, kamakiri_step, why_sudo
 from firebreak.reach.twrp import reboot, restart_into_twrp
 from firebreak.run import screen
 from firebreak.run.emos import stage_emos
-from firebreak.run.fireos import (
+from firebreak.run.fireos.install import (
     BOOT_ROOT,
     TWRP,
-    UPDATER,
-    adb_key,
-    build_number,
     confirm_upgrade,
+    stage_install_fireos6,
+    stage_install_kamakiri,
+    stage_replace_twrp,
+    stage_swap_twrp,
+)
+from firebreak.run.fireos.migrate import (
+    UPDATER,
     from_fireos5_twrp,
     install_steps,
     leave_fireos5,
-    outdated,
     set_updater_hidden,
+)
+from firebreak.run.fireos.root import (
+    adb_key,
     stage_install_fireos,
-    stage_install_fireos6,
-    stage_install_kamakiri,
     stage_install_root_adb,
-    stage_replace_twrp,
-    stage_swap_twrp,
-    system_image,
     update_hosts_blocked,
 )
+from firebreak.run.fireos.system import build_number, outdated, system_image
 from firebreak.run.identify import NO_FASTBOOT_DRIVER, DriverWatch, check_target
 from firebreak.run.probe import state
 from firebreak.run.unlock import (

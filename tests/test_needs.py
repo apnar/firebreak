@@ -18,7 +18,8 @@ from firebreak.devices import (
     radar,
 )
 from firebreak.plan import plan
-from firebreak.run import fireos, route, unlock
+from firebreak.run import route, unlock
+from firebreak.run.fireos import migrate, system
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -118,11 +119,11 @@ class Scan:
             self.maybe |= set(unlocking.payloads.values())
         elif function is unlock.kaeru_chain:
             self.found.add(bound["unlock"].source)
-        elif function is fireos.write_bridge_to:
+        elif function is migrate.write_bridge_to:
             self.maybe.add(
-                BUILDS[route.ARGUMENTS.target.device].get(fireos.MIGRATE_BUILD)
+                BUILDS[route.ARGUMENTS.target.device].get(migrate.MIGRATE_BUILD)
             )
-        elif function is fireos.system_image and "package" not in bound:
+        elif function is system.system_image and "package" not in bound:
             self.found.add(route.ota_build)
         elif function is unlock.amonet_lk:
             first, *rest = AMONET_LKS[route.ARGUMENTS.target.device]

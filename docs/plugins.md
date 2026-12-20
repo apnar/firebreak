@@ -130,9 +130,9 @@ amonet release holds an `amonet/` and kamakiri's holds a `kamakiri/`.
 
 `probe` asks the chain of the target's device, or of every device that declares
 one before a target names it. Two things stay outside a device: `boot_a_x`,
-which is the boot moved layout's name and which `fireos.py` reads too, and the
-Fire OS 5 and bootrom build sets, which are still biscuit's wherever they are
-read.
+which is the boot moved layout's name and which `fireos/install.py` reads too,
+and the Fire OS 5 and bootrom build sets, which are still biscuit's wherever
+they are read.
 
 An unlock's `little_kernel` is the one other place an LK is named: the
 `lk_build_desc` the unlock's own `lk.bin` reports once it is written. It says

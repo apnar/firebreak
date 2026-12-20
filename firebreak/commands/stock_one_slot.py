@@ -36,7 +36,8 @@ from firebreak.reach.twrp import (
     write_system,
 )
 from firebreak.run import screen
-from firebreak.run.fireos import system_image, wipe_userdata
+from firebreak.run.fireos.system import system_image
+from firebreak.run.fireos.wipe import wipe_userdata
 from firebreak.ui import ARGUMENTS, PROGRESS, SESSION, FatalError, again, title
 
 BOOT0 = "/dev/block/mmcblk0boot0"

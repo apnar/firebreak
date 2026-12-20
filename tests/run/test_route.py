@@ -14,7 +14,8 @@ from firebreak.devices.cupcake import CUPCAKE
 from firebreak.devices.rook import ROOK
 from firebreak.plugin import Author, ClearBoot0Header, Device
 from firebreak.reach import twrp
-from firebreak.run import fireos, identify, route, unlock
+from firebreak.run import identify, route, unlock
+from firebreak.run.fireos import install, migrate, root
 
 
 class RanOutError(Exception):
@@ -757,12 +758,16 @@ def test_a_rooted_dot_on_an_older_build_installs_the_default_from_twrp(  # ruff:
     monkeypatch.setattr(name="insecure_adb", target=route.ARGUMENTS, value=insecure)
     build = version.rpartition("/")[2].rstrip(")")
     asked: list[dict[str, object]] = []
+    monkeypatch.setattr(name="confirm", target=root, value=lambda **o: asked.append(o))
     monkeypatch.setattr(
-        name="confirm", target=fireos, value=lambda **o: asked.append(o)
+        name="confirm", target=migrate, value=lambda **o: asked.append(o)
+    )
+    monkeypatch.setattr(
+        name="confirm", target=install, value=lambda **o: asked.append(o)
     )
     ran: list[str] = []
 
-    def install() -> None:
+    def installing() -> None:
         ran.append("install")
         route.PROGRESS.begin(label="boot")
 
@@ -774,7 +779,7 @@ def test_a_rooted_dot_on_an_older_build_installs_the_default_from_twrp(  # ruff:
         ),
         route.State.UNLOCKED_TWRP: route.Stage(
             needs=(route.BOOT_ROOT,),
-            run=install,
+            run=installing,
             steps=None,
             then=route.State.UNLOCKED_BOOTED,
         ),
@@ -1304,7 +1309,7 @@ def test_a_short_run_takes_the_chain_its_target_wants(*, run: Run) -> None:
 
 @pytest.mark.parametrize(
     ("blocked", "said_blocked"),
-    [(True, "the update hosts blocked"), (False, f"{fireos.UPDATER} hidden")],
+    [(True, "the update hosts blocked"), (False, f"{migrate.UPDATER} hidden")],
 )
 def test_a_spot_at_its_goal_shows_its_updater_only_behind_the_hosts_block(
     *,
