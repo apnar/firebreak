@@ -70,7 +70,8 @@ so `firebreak fastboot` and `twrp` reboot it the ordinary way, while the
 `fastboot_command` it keeps still shapes how `stock` and `unlock fireos6`
 end and count their steps, as they were measured.
 `recovery_command` does the same for TWRP from rooted Fire OS, where `adb
-reboot recovery` is not reliable: donut's is `boot-recovery`.
+reboot recovery` is not reliable: donut's is `boot-recovery`. sapphire, the Echo
+Link, takes the donut's two commands, since its kaeru holds the same handler.
 
 A device gives the two gestures its owner is asked for in words of its own:
 `fastboot_mode`, the button and the ring that follow it, and `short_gesture`,

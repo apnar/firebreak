@@ -4832,3 +4832,107 @@ the Spot's restore, below.
   kernel's reboot into the bootloader sets bit 2 of a watchdog register that
   outlives the reset, the preloader leaves it, and the LK enters fastboot on
   it. That stock side is not yet run on an Input.
+
+### Echo Link
+
+#### Naming it
+
+- The Link carries the MT8516 that the donut and the Input carry, and
+  kamakiri-sapphire's `stage1.bin` and `stage2.bin` are the donut kit's, byte
+  for byte. So the donut's client speaks to it, and the Link declares the
+  donut's hardware code, `0x8167`, which a Link's bootrom gave firebreak on
+  2026-12-20.
+- The code now names three devices, and the question lists all three. The
+  answer is checked as the Input's is: the Link's `device_type_id` is
+  `A27VEYGQBW3YR5`. Two Links read here hold it in IDME, whose first 64
+  blocks of boot1 begin `beefdeed`, and 5411's `build.prop` gives it as
+  `ro.product.config.type`. The Echo Link Amp, kyanite, has its own LK and
+  TEE, and the kit is not for it.
+- Read by hand on 2026-12-18, from a Linux host's udev log and from fastboot,
+  and through firebreak on 2026-12-20: stock 5411 shows `0e8d:2008` with the
+  product `AEOSP`, and rooted 5411, with adb on, `0e8d:201c`. kamakiri's
+  fastboot is `0bb4:0c01` and answers `getvar product` with `SAPPHIRE`. The
+  kit's TWRP 3.7.0_9-0 is `18d1:4ee2`, which udev logs as `Echo_Link`, the
+  product `Echo Link` with its space replaced, and gives `sapphire` as
+  `ro.product.device`. So the Link's models are `AEOSP` and `Echo Link`. The
+  TWRP's ID is not `18d1:d001`, so `twrp_models` would not match it, and the
+  name goes in `models` as biscuit's and radar's do.
+- 5411 starts with adb off, as the Input's stock builds do. Measured on
+  2026-12-20: after `stock 5411`, the Link showed only as `0e8d:2008`, and a
+  run with no `--device` named it the Echo Link from that and asked for its
+  bootrom, so it never asked which of the three it is.
+
+#### Its power and its button
+
+- The Link takes its power from its own adapter, not from USB, and its
+  micro-USB port is on the board, inside the case. So the case is opened to
+  reach it, and a hold is timed against the power plug, not the cable.
+- Held as the power goes in, the action button reaches the bootrom. Pressed
+  about a second after the power goes in and held about five seconds, it
+  reaches kamakiri's fastboot. Measured by hand on one Link on 2026-12-18: a
+  hold from the start reached the bootrom where fastboot was wanted. The
+  button is on the back. The kit's thread says the light cycles through
+  colors in kamakiri's fastboot. The released kit's kaeru adds a
+  `led_thread` that the copy run by hand lacked, so that light is not yet
+  seen here.
+
+#### Its misc command
+
+- The kit's kaeru holds `%s: Bootloader command pending.`,
+  `boot-recovery` and `bootonce-bootloader`, as the donut's does and the
+  Input's does not, in the copy run by hand and in the released kit, both
+  `V1.1.4.TB`. So the Link takes the donut's commands: firebreak writes
+  `bootonce-bootloader` for fastboot and `boot-recovery` for TWRP, and does
+  not clear `misc` as it does on an Input. Measured on 2026-12-20: from
+  rooted 5411, `twrp` reached TWRP in 17 s and `fastboot` reached kamakiri's
+  fastboot in 8 s, and the unlock's hop to the second slot asked for
+  fastboot from TWRP the same way.
+
+#### The kit, run by hand
+
+- On 2026-12-18 the kit's own scripts unlocked two Links outside firebreak.
+  They were a copy from before the thread. The released zip differs from it
+  only in kaeru, as above, and in the text of its scripts, README, AGENTS.md
+  and LICENSE: every other image, both payloads and the plan in `main.py` are
+  the same.
+  One had never taken an update and carried the 2018 preloader and LK; the
+  other carried 5411's. On the first, `bootrom-step.sh` wrote `tee2`, both
+  LKs, kaeru, the TEE payload and the preloader in under 15 s and restarted into
+  kamakiri's fastboot, and `fastboot-step.sh` started TWRP 3.7.0_9-0 with
+  `unlock_status: true`.
+- 5411, installed from that TWRP into both slots, started Fire OS. A power
+  cycle with the hold then reached kamakiri's fastboot, and `fastboot reboot
+  recovery` reached TWRP. The install left boot0 and `expdb` as the kit wrote
+  them, put `tee1` back to stock and rewrote `lk_b`.
+- The kit also zeroes the RPMB before it writes. The plan here leaves that
+  out, as the Input's does. On 2026-12-20 a Link unlocked without it started
+  rooted 5411 twice, once from a Link running another firmware and once from
+  stock 5411.
+- In those two runs the TEE and both LKs skipped, since the Link already held
+  the kit's, 5411's. So on 2026-12-20 the Link that never took an update had
+  its own 2018 preloader, LK, TEE and an empty `expdb` written back, read back
+  to match its factory dump, and `twrp --device sapphire` met it in its
+  bootrom: every write in the plan ran, the TEE in 13 s, both LKs in 3 s,
+  kaeru in 1 s, the TEE payload in 6 s and the preloader in 1 s. kamakiri's
+  fastboot came 6 s after the flag, and TWRP 17 s later. The payload had
+  waited 7 minutes at the question before it was answered.
+
+#### Its stock restore
+
+- `stock` takes 5411, the one build ftvdb has, and 5411 is verified:
+  `stock 5411`, then an `unlock` from it, ran on one Link on 2026-12-20, as
+  [measurements.md](measurements.md#whole-run-timings) records. Both LKs and
+  `tee2` skipped, since the kit's LK and TEE are 5411's, and the restore
+  wrote `tee1` and the preloader back and zeroed `expdb`, where kaeru lives.
+  So a restored Link has no `bootonce-bootloader`, and the next unlock starts
+  from its bootrom.
+
+#### Its boot-root.zip
+
+- The Link's thread attaches a `boot-root.zip` of its own. It is the shared
+  one without `patch/sepolicy/`, the two prebuilt policies, and its
+  `update-binary`, `updater-script`, `magiskpolicy32` and rules are the
+  shared one's, byte for byte. The prebuilt policies are used only when
+  `magiskpolicy` fails, and only for a policy whose md5 matches one of them,
+  so the route installs the shared zip on a Link too. On 2026-12-20 it rooted
+  5411 on a Link in 9 s, twice.

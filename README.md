@@ -2,7 +2,8 @@
 
 firebreak unlocks and roots an Echo Dot (2nd Generation), an Echo (2nd
 Generation), an Echo Dot (3rd Generation), an Echo Spot (1st Generation), an
-Echo Show 5 (2nd Generation) or an Echo Input over USB, or returns it to stock.
+Echo Show 5 (2nd Generation), an Echo Input or an Echo Link over USB, or
+returns it to stock.
 Run it again with another target to move the device. A stopped run picks up
 where it left off.
 
@@ -17,6 +18,7 @@ where it left off.
 > - [Echo Show 5 (2nd Generation), cronos](https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-show-5-2nd-gen-2021-cronos.4772596/)
 > - [Echo Input, cupcake](https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-input-2018-cupcake.4797603/),
 >   by [Ben Grisdale (bengris32)](https://github.com/bengris32) with Rortiz2's help
+> - [Echo Link, sapphire](https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-link-2018-sapphire.4813682/)
 >
 > To support that work:
 >
@@ -148,9 +150,9 @@ usage: firebreak [-h] [--credits] [--no-update-check] [--verbose] [--version]
 
 Change the firmware on an Echo Dot (2nd Generation), an Echo (2nd
 Generation), an Echo Dot (3rd Generation), an Echo Spot (1st Generation), an
-Echo Show 5 (2nd Generation) or an Echo Input over USB: unlock it, or return it
-to stock. It discovers what state the Echo is in and moves it toward the
-target.
+Echo Show 5 (2nd Generation), an Echo Input or an Echo Link over USB: unlock
+it, or return it to stock. It discovers what state the Echo is in and moves it
+toward the target.
 
 positional arguments:
   COMMAND            the command to run, one of those listed below
@@ -226,6 +228,16 @@ commands for the Echo Spot (1st Generation):
         root adb on Fire OS 5.5.6.9-9181 (690918120), installed over an
         older Fire OS 5 if need be, which keeps the Echo's setup; with
         --factory-reset, the Echo erased.
+
+commands for the Echo Link:
+  stock [BUILD]
+      Amazon's Fire OS BUILD, 5411 when left out, which erases the whole
+      Echo and locks it again.
+  unlock [TARGET], where TARGET is one of:
+    fireos6, the default
+        boot-root.zip's root adb on Fire OS 6 5411, installed over an older
+        Fire OS 6 if need be, which keeps the Echo's setup; with
+        --factory-reset, Fire OS 6 5411, with the Echo erased.
 
 Run it again with another of these to move the Echo there.
 
@@ -352,15 +364,16 @@ firebreak automates work that other people did first.
   [that port](https://github.com/R0rt1z2/amonet/tree/mt8163-biscuit), released
   it with TWRP, and keeps its
   [XDA thread](https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-dot-2nd-gen-2016-biscuit.4761416/).
-  Rortiz2 also wrote amonet-radar, kamakiri-donut, amonet-rook and
-  amonet-cronos, the unlocks for the
+  Rortiz2 also wrote amonet-radar, kamakiri-donut, amonet-rook, amonet-cronos
+  and kamakiri-sapphire, the unlocks for the
   [Echo (2nd Generation)](https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-2nd-gen-2017-radar.4801290/),
   the
   [Echo Dot (3rd Generation)](https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-dot-3rd-gen-2018-donut.4801400/),
   the
-  [Echo Spot (1st Generation)](https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-spot-2017-rook.4754878/)
-  and the
-  [Echo Show 5 (2nd Generation)](https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-show-5-2nd-gen-2021-cronos.4772596/).
+  [Echo Spot (1st Generation)](https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-spot-2017-rook.4754878/),
+  the
+  [Echo Show 5 (2nd Generation)](https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-show-5-2nd-gen-2021-cronos.4772596/)
+  and the [Echo Link](https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-link-2018-sapphire.4813682/).
   The `bboe` TWRP is a fork of
   [their TWRP tree](https://github.com/R0rt1z2/twrp_device_amazon_echo-mt8163).
   Rortiz2 takes support for that work through

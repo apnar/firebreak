@@ -6,10 +6,14 @@ is named by the hardware code its bootrom reports rather than by a bootloader;
 the whole route has run on a donut, three times, including with
 `--factory-reset`. crown declares
 an unlock and no target, so no route reaches it, and that unlock has never run.
-The other thirty-five devices here declare nothing at all, and are here
+sapphire declares kamakiri-sapphire v1.0.0, a `fireos6` target and `stock`,
+and each has run on one Link. cupcake, cronos and rook declare unlocks and
+targets too, and their sections say what has run on each. The other
+thirty-one devices here declare
+nothing at all, and are here
 because their OTAs are read the same way: crumpet, doebrite, pascal, sonar,
 lidar, laser, brownie, ganache, cannoli, cheesecake, churro, checkers,
-croissant, cupcake, octave, pablo, sapphire, kyanite, cronos, rook, bishop,
+croissant, octave, pablo, kyanite, bishop,
 knight, athena, theia, cypress, hoya, rhodes, sycamore, and the seven
 [Vega](#vega) devices, galileo, hypnos, baklava, macaroon, electra, madeleine
 and persimmon. That is every Echo ftvdb lists.
@@ -1382,7 +1386,9 @@ read as biscuit's are.
 ## sapphire
 
 The Echo Link of 2018, model `AEOSP`. Read from every OTA ftvdb lists, and none
-is Fire OS 5. No kit here unlocks it, and no route reaches it.
+is Fire OS 5. kamakiri-sapphire v1.0.0 unlocks it, and `unlock fireos6` roots
+it on 5411; [unlocking.md](unlocking.md#echo-link) has what was read and run on
+two Links.
 
 ### Builds
 
@@ -1392,6 +1398,10 @@ is Fire OS 5. No kit here unlocks it, and no route reaches it.
 
 - sapphire is read as [donut](#donut) is, so 6 rows a build.
 - `/system` is 1073741824 bytes and `boot` is 10334208.
+- An Echo Link that never took an update carries LK
+  `6da5d5d-20181019_052502` and a preloader built `20181019_052502`, both
+  signed for the Link. No OTA ships either. kamakiri-sapphire's preloader is
+  that one, byte for byte, and its LK is 5411's.
 
 ### TEE images
 
@@ -1406,7 +1416,8 @@ has the sha256 of the 6 partitions the OTA writes, read as biscuit's are.
 
 - The sapphire OTA is an A/B payload OTA, so every hash is the one in its
   `payload.bin` manifest, and none carries the erased-block caveat.
-- Nothing here has looked inside a sapphire, and none has been seen here.
+- Two Links have been read here by hand, and one has run every command
+  through firebreak: [unlocking.md](unlocking.md#echo-link).
 
 ## kyanite
 

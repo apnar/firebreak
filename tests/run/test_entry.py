@@ -10,6 +10,7 @@ import pytest
 
 from firebreak.devices import BISCUIT, CROWN, DONUT, RADAR
 from firebreak.devices.cupcake import CUPCAKE
+from firebreak.devices.sapphire import SAPPHIRE
 from firebreak.reach import twrp
 from firebreak.run import entry
 from firebreak.run.identify import UsbDevice
@@ -172,6 +173,7 @@ def test_a_bootrom_device_asks_which_echo_shares_its_hardware_code(
     out = capsys.readouterr().out
     assert "1. Echo Dot (3rd Generation) (donut)" in out
     assert "2. Echo Input (cupcake)" in out
+    assert "3. Echo Link (sapphire)" in out
 
 
 def test_a_bootrom_device_joins_a_payload_that_already_holds_one(
@@ -569,8 +571,8 @@ def test_a_bootrom_from_another_family_stops_an_amonet_run(
     assert SESSION.device is not None
     with pytest.raises(
         expected_exception=FatalError,
-        match="answers as an Echo Dot \\(3rd Generation\\) or an Echo Input does,"
-        " not as the Echo Dot \\(2nd Generation\\)",
+        match="answers as an Echo Dot \\(3rd Generation\\), an Echo Input or an"
+        " Echo Link does, not as the Echo Dot \\(2nd Generation\\)",
     ):
         entry.reached(erase=None)
 
@@ -623,10 +625,10 @@ def test_a_bootrom_shared_by_several_echoes_stops_at_the_end_of_input(
 @pytest.mark.parametrize(
     ("answer", "force", "tty", "said"),
     [
-        ("3", False, True, "Nothing was written"),
+        ("4", False, True, "Nothing was written"),
         ("cupcake", False, True, "Nothing was written"),
-        ("1", True, True, "--device donut, --device cupcake"),
-        ("1", False, False, "--device donut, --device cupcake"),
+        ("1", True, True, "--device donut, --device cupcake, --device sapphire"),
+        ("1", False, False, "--device donut, --device cupcake, --device sapphire"),
     ],
 )
 def test_a_bootrom_shared_by_several_echoes_writes_nothing_without_an_answer(
@@ -1358,6 +1360,7 @@ def test_adb_answers_once_the_echo_leaves_none(
         ((DONUT, "AEODN"), "fastboot", False),
         ((DONUT, "AEOCK"), entry.BOOTROM, False),
         ((CUPCAKE, "AEOCK"), entry.BOOTROM, True),
+        ((SAPPHIRE, "AEOSP"), entry.BOOTROM, True),
         ((BISCUIT, "RS03QR"), entry.BOOTROM, False),
     ],
 )

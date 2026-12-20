@@ -4,10 +4,23 @@ This project adheres to [Semantic Versioning](https://semver.org).
 
 ## Unreleased
 
+### Added
+
+- The Echo Link, sapphire, with kamakiri-sapphire v1.0.0 by Rortiz2. `unlock`
+  roots Fire OS 6 5411 with boot-root.zip, as on the Echo Dot (3rd
+  Generation), and `twrp`, `backup`, `restore` and `stock` work as they do
+  there. `stock` takes 5411, the one build ftvdb has. The Link's bootrom
+  answers as a donut's and an Input's do, so a run that meets it with no
+  `--device` asks which of the three it is, and `--device sapphire` gives that
+  answer ([#316](https://github.com/bboe/firebreak/issues/316)). Proposed by
+  [apnar](https://github.com/apnar).
+
 ### Changed
 
 - A `stock` run stopped part way by Ctrl+C names the Echo not to reboot, as
   a one-slot `stock` run already did.
+- A bootrom that several Echoes share is named in a list, "an Echo Dot (3rd
+  Generation), an Echo Input or an Echo Link", where two were joined by "or".
 
 ## 1.13.0 - 2026-12-19
 

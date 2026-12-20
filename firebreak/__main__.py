@@ -1,8 +1,8 @@
 """Change the firmware on an Echo Dot (2nd Generation), an Echo (2nd
 Generation), an Echo Dot (3rd Generation), an Echo Spot (1st Generation), an
-Echo Show 5 (2nd Generation) or an Echo Input over USB: unlock it, or return it
-to stock. It discovers what state the Echo is in and moves it toward the
-target.
+Echo Show 5 (2nd Generation), an Echo Input or an Echo Link over USB: unlock
+it, or return it to stock. It discovers what state the Echo is in and moves it
+toward the target.
 """
 
 from __future__ import annotations
@@ -91,14 +91,15 @@ The bboe TWRP is a fork of their TWRP tree.
   https://github.com/R0rt1z2/amonet/tree/mt8163-biscuit
   https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-dot-2nd-gen-2016-biscuit.4761416/
   https://github.com/R0rt1z2/twrp_device_amazon_echo-mt8163
-Rortiz2 also wrote amonet-radar, kamakiri-donut, amonet-rook and
-amonet-cronos, the unlocks for the Echo (2nd Generation), the Echo Dot (3rd
-Generation), the Echo Spot (1st Generation) and the Echo Show 5 (2nd
-Generation).
+Rortiz2 also wrote amonet-radar, kamakiri-donut, amonet-rook, amonet-cronos
+and kamakiri-sapphire, the unlocks for the Echo (2nd Generation), the Echo Dot
+(3rd Generation), the Echo Spot (1st Generation), the Echo Show 5 (2nd
+Generation) and the Echo Link.
   https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-2nd-gen-2017-radar.4801290/
   https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-dot-3rd-gen-2018-donut.4801400/
   https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-spot-2017-rook.4754878/
   https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-show-5-2nd-gen-2021-cronos.4772596/
+  https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-link-2018-sapphire.4813682/
 Rortiz2 takes support for that work.
   https://www.paypal.com/paypalme/R0rt1z2/
   https://ko-fi.com/r0rt1z2

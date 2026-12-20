@@ -3,6 +3,11 @@
 These people reported, tested or changed firebreak. The README's
 [Credits](README.md#credits) name the work firebreak builds on.
 
+- [apnar](https://github.com/apnar) brought the Echo Link (sapphire) into
+  firebreak, tested kamakiri-sapphire on two Links, and gave Rortiz2 the 2018
+  images it is built from, while making
+  [sendspin-link](https://github.com/apnar/sendspin-link), a Sendspin player
+  that replaces Fire OS on the Link and installs through firebreak.
 - Astronaut Jones reported an Echo Dot (3rd Generation) Refresh whose unlock
   stopped at an unexplained IDME read
   ([#246](https://github.com/bboe/firebreak/pull/246)), and that an unlisted
