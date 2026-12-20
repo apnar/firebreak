@@ -64,6 +64,7 @@ from firebreak.ui import (
     FatalError,
     Kind,
     confirm,
+    conjoined,
     paint,
     show,
     stop,
@@ -736,8 +737,8 @@ def stock_builds_help() -> str:
     return "\n".join(
         textwrap.wrap(
             "BUILD is the stock build to install. Left out, it is "
-            + ", ".join(defaults[:-1])
-            + f" and {defaults[-1]}. `firebreak builds` lists every build it"
+            + conjoined(conjunction="and", items=defaults)
+            + ". `firebreak builds` lists every build it"
             " takes, with its Fire OS version.",
             width=74,
         )

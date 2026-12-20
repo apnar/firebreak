@@ -317,7 +317,7 @@ def test_writes_that_read_back_pass_and_put_cache_back() -> None:
     assert said["cache's blocks put back"] == ["yes"]
     assert said["verdict"] == [
         (
-            "the eMMC took writes of 1, 34 and 64 blocks over USB and gave them"
+            "the eMMC took writes of 1, 34, and 64 blocks over USB and gave them"
             " back unchanged, so neither the card nor the cable is at fault"
         )
     ]

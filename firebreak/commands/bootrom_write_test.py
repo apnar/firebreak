@@ -23,7 +23,7 @@ from firebreak.reach.bootrom_step import (
     check_emmc,
     exploit,
 )
-from firebreak.ui import FatalError, again, show, status, title
+from firebreak.ui import FatalError, again, conjoined, show, status, title
 
 if TYPE_CHECKING:
     import pathlib
@@ -126,7 +126,7 @@ def legs(*, line: Callable[[str, object], None], live: Client) -> bool:
             return True
         line(f"write of {blocks(count=count)}", "read back unchanged")
     restore(first=first, held=held[0], line=line, live=live)
-    sizes = ", ".join(map(str, WRITE_SIZES[:-1])) + f" and {WRITE_SIZES[-1]}"
+    sizes = conjoined(conjunction="and", items=[str(size) for size in WRITE_SIZES])
     line(
         "verdict",
         f"the eMMC took writes of {sizes} blocks over USB and gave them back"

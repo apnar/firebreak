@@ -86,6 +86,7 @@ from firebreak.ui import (
     amonet_has_no_fastboot,
     clock,
     confirm,
+    conjoined,
     filled,
     invocation,
     passed,
@@ -207,7 +208,8 @@ def credit_note(*, target: Target) -> None:
     if unlock.authors:
         lead, *helpers = unlock.authors
         helped = (
-            f", with the help of {' and '.join(helper.name for helper in helpers)}"
+            ", with the help of "
+            + conjoined(conjunction="and", items=[helper.name for helper in helpers])
             if helpers
             else ""
         )

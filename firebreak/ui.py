@@ -14,7 +14,7 @@ import time
 from typing import TYPE_CHECKING, NoReturn, TextIO
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Sequence
 
     from firebreak.plugin import Device
 
@@ -238,6 +238,12 @@ def confirm(*, force: bool, question: str, what: str) -> None:
         raise FatalError(message="Nothing was written.", prefix="")
     print()
     SESSION.shown = None
+
+
+def conjoined(*, conjunction: str, items: Sequence[str]) -> str:
+    if not items[2:]:
+        return f" {conjunction} ".join(items)
+    return f"{', '.join(items[:-1])}, {conjunction} {items[-1]}"
 
 
 def explained(*, error: FatalError) -> str:

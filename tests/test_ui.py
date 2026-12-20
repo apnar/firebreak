@@ -24,6 +24,22 @@ def test_a_fatal_error_is_said_whole_until_it_is_stopped() -> None:
     assert ui.SESSION.shown is None
 
 
+@pytest.mark.parametrize(
+    ("items", "expected"),
+    [
+        ([], ""),
+        (["a"], "a"),
+        (["a", "b"], "a or b"),
+        (["a", "b", "c"], "a, b, or c"),
+        (["a", "b", "c", "d"], "a, b, c, or d"),
+    ],
+)
+def test_a_list_takes_one_conjunction_and_a_comma_before_it(
+    *, expected: str, items: list[str]
+) -> None:
+    assert ui.conjoined(conjunction="or", items=items) == expected
+
+
 def test_a_write_is_asked_about_below_the_step_it_interrupts(
     *, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:

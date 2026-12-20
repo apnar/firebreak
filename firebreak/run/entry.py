@@ -52,6 +52,7 @@ from firebreak.ui import (
     FatalError,
     asked_for,
     confirm,
+    conjoined,
     passed,
     say,
     show,
@@ -641,10 +642,12 @@ def sharing_device(*, client: Bootrom, sharing: tuple[Device, ...]) -> Device:
     if SESSION.device is not None:
         with contextlib.suppress(OSError):
             client.port.close()
-        each = [f"an {device.title}" for device in sharing]
         raise FatalError(
             message="this Echo's bootrom answers as "
-            + " or ".join((", ".join(each[:-1]), each[-1]))
+            + conjoined(
+                conjunction="or",
+                items=[f"an {device.title}" for device in sharing],
+            )
             + f" does, not as the {SESSION.device.title} this run expected."
             f" {unwritten()} Unplug it."
         )

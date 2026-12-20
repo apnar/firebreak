@@ -20,7 +20,9 @@ This project adheres to [Semantic Versioning](https://semver.org).
 - A `stock` run stopped part way by Ctrl+C names the Echo not to reboot, as
   a one-slot `stock` run already did.
 - A bootrom that several Echoes share is named in a list, "an Echo Dot (3rd
-  Generation), an Echo Input or an Echo Link", where two were joined by "or".
+  Generation), an Echo Input, or an Echo Link", where two were joined by "or".
+  The `stock` help's list of default builds and the bootrom write test's
+  list of sizes take the same comma before their last item.
 
 ## 1.13.0 - 2026-12-19
 

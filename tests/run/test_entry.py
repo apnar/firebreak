@@ -571,7 +571,7 @@ def test_a_bootrom_from_another_family_stops_an_amonet_run(
     assert SESSION.device is not None
     with pytest.raises(
         expected_exception=FatalError,
-        match="answers as an Echo Dot \\(3rd Generation\\), an Echo Input or an"
+        match="answers as an Echo Dot \\(3rd Generation\\), an Echo Input, or an"
         " Echo Link does, not as the Echo Dot \\(2nd Generation\\)",
     ):
         entry.reached(erase=None)
