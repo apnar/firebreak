@@ -12,8 +12,10 @@ This project adheres to [Semantic Versioning](https://semver.org).
   there. `stock` takes 5411, the one build ftvdb has. The Link's bootrom
   answers as a donut's and an Input's do, so a run that meets it with no
   `--device` asks which of the three it is, and `--device sapphire` gives that
-  answer ([#316](https://github.com/bboe/firebreak/issues/316)). Proposed by
-  [apnar](https://github.com/apnar).
+  answer ([#316](https://github.com/bboe/firebreak/issues/316)). Implemented and
+  maintained by [apnar](https://github.com/apnar).
+- A device can name its maintainers. A run that unlocks it names them at the
+  end, with the authors and the thread.
 
 ### Changed
 

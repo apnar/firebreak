@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from firebreak.cache import Download
-from firebreak.devices.authors import RORTIZ2
+from firebreak.devices.authors import APNAR, RORTIZ2
 from firebreak.devices.donut import (
     BOOT_RECOVERY,
     BOOTONCE_BOOTLOADER,
@@ -54,6 +54,7 @@ SAPPHIRE = Device(
     fastboot_mode=FASTBOOT_MODE,
     features=frozenset({Feature.AB_SLOTS, Feature.BOOT0, Feature.RPMB}),
     hardware_code=0x8167,
+    maintainers=(APNAR,),
     models=frozenset({"AEOSP", "Echo Link"}),
     name="sapphire",
     named_by_bootloader=False,

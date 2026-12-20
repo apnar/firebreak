@@ -12,6 +12,7 @@ from firebreak.devices import BISCUIT, DONUT, RADAR, TARGETS, biscuit, radar
 from firebreak.devices.biscuit import BUILDS
 from firebreak.devices.cupcake import CUPCAKE
 from firebreak.devices.rook import ROOK
+from firebreak.devices.sapphire import SAPPHIRE
 from firebreak.plugin import Author, ClearBoot0Header, Device
 from firebreak.reach import twrp
 from firebreak.run import identify, route, unlock
@@ -1914,6 +1915,17 @@ def test_the_echo_input_s_credit_names_ben_with_rortiz2_s_help(
     assert "R0rt1z2" not in out
 
 
+def test_the_echo_link_s_credit_names_josh_lukens_as_its_maintainer(
+    *, capsys: pytest.CaptureFixture[str]
+) -> None:
+    route.credit_note(target=TARGETS[SAPPHIRE]["fireos6"])
+    out = capsys.readouterr().out
+    assert (
+        "Josh Lukens (apnar) maintains firebreak's support for the Echo Link:\n"
+        "  - https://github.com/apnar\n\nUnlock thread for the Echo Link:" in out
+    )
+
+
 def test_the_session_takes_the_marker_after_the_first_probe(
     *, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -1942,3 +1954,28 @@ def test_the_session_takes_the_marker_after_the_first_probe(
     with pytest.raises(KeyboardInterrupt):
         route.root()
     assert route.SESSION.boot0_erased is False
+
+
+def test_two_maintainers_are_named_together(
+    *, capsys: pytest.CaptureFixture[str]
+) -> None:
+    target = TARGETS[BISCUIT]["fireos6"]
+    assert target.unlock is not None
+    route.credit_note(
+        target=dataclasses.replace(
+            target,
+            device=dataclasses.replace(
+                BISCUIT,
+                maintainers=(
+                    Author(home="https://a", name="A", short_name="A"),
+                    Author(home="https://b", name="B", short_name="B"),
+                ),
+                thread="",
+            ),
+            unlock=dataclasses.replace(target.unlock, authors=()),
+        )
+    )
+    assert capsys.readouterr().out == (
+        "A and B maintain firebreak's support for the Echo Dot (2nd Generation):\n"
+        "  - https://a\n  - https://b\n\n"
+    )

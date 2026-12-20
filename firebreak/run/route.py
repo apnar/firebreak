@@ -229,6 +229,18 @@ def credit_note(*, target: Target) -> None:
                 )
                 + "".join(f"\n  - {link}" for link in lead.support)
             )
+    if maintainers := target.device.maintainers:
+        blocks.append(
+            filled(
+                text=conjoined(
+                    conjunction="and",
+                    items=[maintainer.name for maintainer in maintainers],
+                )
+                + f" {'maintains' if len(maintainers) == 1 else 'maintain'}"
+                f" firebreak's support for the {target.device.title}:"
+            )
+            + "".join(f"\n  - {maintainer.home}" for maintainer in maintainers)
+        )
     if target.device.thread:
         blocks.append(
             filled(text=f"Unlock thread for the {target.device.title}:")

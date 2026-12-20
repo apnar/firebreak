@@ -112,6 +112,8 @@ a preloader exploit.
   https://paypal.me/bengris32
   https://github.com/R0rt1z2/kamakiri/tree/mt8516-cupcake
   https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-input-2018-cupcake.4797603/
+Josh Lukens (apnar) maintains firebreak's support for the Echo Link.
+  https://github.com/apnar
 AntiEngineer helped find the pins and bring up UART on a Dot.
 topjohnwu wrote Magisk, which roots Fire OS 5.
   https://github.com/topjohnwu/Magisk

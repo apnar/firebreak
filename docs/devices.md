@@ -1388,7 +1388,8 @@ read as biscuit's are.
 The Echo Link of 2018, model `AEOSP`. Read from every OTA ftvdb lists, and none
 is Fire OS 5. kamakiri-sapphire v1.0.0 unlocks it, and `unlock fireos6` roots
 it on 5411; [unlocking.md](unlocking.md#echo-link) has what was read and run on
-two Links.
+two Links. [apnar](https://github.com/apnar) maintains firebreak's support for
+it.
 
 ### Builds
 

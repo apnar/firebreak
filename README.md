@@ -386,6 +386,8 @@ firebreak automates work that other people did first.
   [its source](https://github.com/R0rt1z2/kamakiri/tree/mt8516-cupcake). He
   also helped Rortiz2 with amonet-koboreru, a preloader exploit.
   [Donate to Ben](https://paypal.me/bengris32).
+- [Josh Lukens (apnar)](https://github.com/apnar) maintains firebreak's
+  support for the Echo Link.
 - AntiEngineer helped find the pins and bring up UART on a Dot.
 - [topjohnwu](https://github.com/topjohnwu/Magisk) wrote Magisk, which roots
   Fire OS 5.

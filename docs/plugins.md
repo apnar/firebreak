@@ -90,6 +90,10 @@ device's `thread`. Only the lead's home page and links are shown. That
 includes a rooted Echo the run installs Fire OS 6 on again. A run that finds
 the Echo already at its goal, and changes nothing, does not.
 
+A device's `maintainers` are `Author`s too: the people who keep firebreak's
+support for that device working, where bboe has none of it to run. The same
+credit names each of them with their home page, before the thread.
+
 A device firebreak can unlock lists the LK build descriptions it knows: the
 rows of its Builds table in [devices.md](devices.md), and any an Echo has
 reported that no OTA there ships. The fastbrick stage refuses a bootloader it

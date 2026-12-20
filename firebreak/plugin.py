@@ -45,6 +45,7 @@ class Device:
     hides_updater: bool = True
     keeps_recovery_command: bool = False
     layouts: tuple[Layout, ...] = ()
+    maintainers: tuple[Author, ...] = ()
     models: frozenset[str] = frozenset()
     named_by_bootloader: bool = True
     reboots_into_fastboot: bool = False
