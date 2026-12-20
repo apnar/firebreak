@@ -99,11 +99,9 @@ one its OTAs declare.
 
 ## biscuit
 
-The Echo Dot (2nd Generation). Read on 2026-11-06, and on 2026-11-26 for 8888,
-from all 51 OTAs ftvdb lists: 41 Fire OS 6 builds, 4310 to 8888, and Fire OS
-5.4.2.7, two of 5.5.0.3, 5.5.3.1, 5.5.3.3, 5.5.3.6, 5.5.4.6, 5.5.4.9, 5.5.5.0
-and 5.5.5.4. 8338 and 8344 were first read in October from the OTAs Amazon's own
-CDN serves, which is where a Dot on 8338 led, before ftvdb listed them.
+The Echo Dot (2nd Generation). Read from every OTA ftvdb lists, Fire OS 6 and
+Fire OS 5. 8338 and 8344 were first read from the OTAs Amazon's own CDN serves,
+which is where a Dot on 8338 led, before ftvdb listed them.
 
 ftvdb lists two 5.5.0.3 builds, 564196920 and 564197320. Each OTA's
 `target.build.prop` gives the first `ro.build.lab126.build` 1969 and a build
@@ -117,14 +115,13 @@ built from one. 1969 keeps the name `5.5.0.3`, which 1.0 used, and 1973 is
 `5.5.0.3-1973`. `survey` labels both `Fire OS 5.5.0.3`, so 1973's rows in the
 table are named by hand.
 
-`ro.build.lab126.build` is the number in every Fire OS 6 build's name, read on
-2026-11-06 from the OTAs of 1895, 4305, 4310, 4315, 4655, 5041, 6302, 8149
-and 8349. Fire OS 5 counts its own: 1969 to 7676, from 2016 to 2022, the
-middle four digits of `ro.build.version.number`. The two counters overlap in
-range though no build here shares a number, so only a version can name a
-Fire OS 5 build safely.
-[unlocking.md](unlocking.md#echo-dot-2nd-generation) has the routes this
-device alone takes.
+`ro.build.lab126.build` is the number in every Fire OS 6 build's name, read from
+the OTAs of 1895, 4305, 4310, 4315, 4655, 5041, 6302, 8149 and 8349. Fire OS 5
+counts its own: 1969 to 7676, from 2016 to 2022, the middle four digits of
+`ro.build.version.number`. The two counters overlap in range though no build
+here shares a number, so only a version can name a Fire OS 5 build safely.
+[unlocking.md](unlocking.md#echo-dot-2nd-generation) has the routes this device
+alone takes.
 
 ### Builds
 
@@ -243,12 +240,9 @@ and from each boot area's `size`, in 512-byte sectors.
 
 ## radar
 
-The Echo (2nd Generation), model XC56PY. Read on 2026-11-06, and on 2026-11-26
-for 8888, from all 22 OTAs ftvdb lists: Fire OS 5.5.5.4 and Fire OS 6 4305,
-4315, 4929, 4936, 5555, 5571, 6009, 6071, 6199, 6208, 6220, 6302, 6425, 6436,
-6813, 7577, 8149, 8338, 8344, 8349 and 8888. ftvdb has no other radar OTA.
-[unlocking.md](unlocking.md#echo-2nd-generation) has what this device alone
-does.
+The Echo (2nd Generation), model XC56PY. Read from every OTA ftvdb lists, Fire
+OS 6 and Fire OS 5.5.5.4. [unlocking.md](unlocking.md#echo-2nd-generation) has
+what this device alone does.
 
 ### Builds
 
@@ -400,14 +394,12 @@ Read as biscuit's are, and from `report` on 2026-10-28.
 
 ## crown
 
-The Echo Show 8 (1st Generation), whose OTAs give `ro.product.model` as
-`AEOCW`. Read in October 2026, on 2026-11-24 for 8150, 8151, 8848 and 8851,
-and on 2026-12-07 for 8890 and 8892, from all 25 OTAs ftvdb lists: Fire OS 6
-6074 to 8892. Their `ro.build.version.name` runs from Fire OS 6.5.7.0 to Fire
-OS 6575.1: 8146 to 8151 name themselves 6574.1, as biscuit's 8146 also does,
-and 8848 to 8892 name 6575.1.
-Crown's build numbers are its own: its 6208, 6436, 8146 and 8149 are not
-biscuit's or radar's builds of those numbers.
+The Echo Show 8 (1st Generation), whose OTAs give `ro.product.model` as `AEOCW`.
+Read from every OTA ftvdb lists, and none is Fire OS 5. Their
+`ro.build.version.name` starts at Fire OS 6.5.7.0: 8146 to 8151 name themselves
+6574.1, as biscuit's 8146 also does, and 8848 and later name 6575.1. Crown's
+build numbers are its own: its 6208, 6436, 8146 and 8149 are not biscuit's or
+radar's builds of those numbers.
 [unlocking.md](unlocking.md#echo-show-8-1st-generation) says why no route
 reaches it.
 
@@ -419,9 +411,9 @@ reaches it.
 | Fire OS 6 6074 to 8151 | `44072a3-20240709_164449` | `79a3b50-20231019_080950` | [1](#tee-images-2) | 0x0001, 0x0102, 0x0001 | `fastbrick.img` |
 
 - **Fire OS 6575.1 brings crown's second bootloader set.** The 21 builds from
-  6074 to 8151 ship one LK and one TEE; 8848 to 8892 ship another of each,
-  and a new preloader, all three built on 2026-04-15. The anti-rollback
-  versions do not move: the new TEE is 0x0102, as the old one is.
+  6074 to 8151 ship one LK and one TEE; 8848 and later ship another of each, and
+  a new preloader, all three built on 2026-04-15. The anti-rollback versions do
+  not move: the new TEE is 0x0102, as the old one is.
 - **Crown keeps that set from 8851 on, where checkers and cronos go back.**
   Both of those ship 8848's 2026-04-15 LK and TEE in 8848 alone and revert to
   the older pair from 8851 on, so a build number does not order their
@@ -481,15 +473,11 @@ read as biscuit's are.
 
 ## donut
 
-The Echo Dot (3rd Generation) of 2018, model `AEODN`. Read on 2026-11-06, and on
-2026-11-26 for 8888, from all 27 OTAs ftvdb lists: Fire OS 6 1895, 4655, 4769,
-4774, 4936, 5531, 6009, 6071, 6077, 6086, 6176, 6193, 6199, 6208, 6220, 6425,
-6554, 6562, 6813, 8138, 8142, 8146, 8149, 8338, 8344, 8349 and 8888. ftvdb has
-no other donut OTA, and none is Fire OS 5. 2582 (Fire OS 6.5.3.7) and 2966
-(6.5.4.1) were read on 2026-12-02, from URLs a donut's userdata still held,
-which Amazon's CDN still serves. That makes 29. Its build numbers are its own, as
-crown's are, and they do not follow release order: 6813 is Fire OS 6.5.6.6,
-where 6425 is 6.5.7.2.
+The Echo Dot (3rd Generation) of 2018, model `AEODN`. Read from every OTA ftvdb
+lists, and none is Fire OS 5. 2582 (Fire OS 6.5.3.7) and 2966 (6.5.4.1) were
+also read, from URLs a donut's userdata still held, which Amazon's CDN still
+serves. Its build numbers are its own, as crown's are, and they do not follow
+release order: 6813 is Fire OS 6.5.6.6, where 6425 is 6.5.7.2.
 
 The Echo Dot (3rd Generation) Refresh of 2019 is a different device, model
 `AEOCP` and codename crumpet. [crumpet](#crumpet) covers it.
@@ -552,13 +540,13 @@ The Echo Dot (3rd Generation) Refresh of 2019 is a different device, model
 has the sha256 of the 6 partitions each OTA writes, for every build above,
 read as biscuit's are.
 
-- donut's payload names `tee1` and `tee2` as two partitions and writes the
-  same TEE image to both, in all 29 builds. biscuit, radar, crown, sonar,
-  checkers, cronos and rook each name one `tee` and have 5 rows a build, so
-  donut has 6. The other sixteen devices here name two, galileo, hypnos and
-  baklava name one as well, and bishop, knight, electra, macaroon, madeleine
-  and persimmon name none at all. Their row counts are in the list above. The
-  Builds table above keeps one TEE column because the two images are equal.
+- donut's payload names `tee1` and `tee2` as two partitions and writes the same
+  TEE image to both, in every build. biscuit, radar, crown, sonar, checkers,
+  cronos and rook each name one `tee` and have 5 rows a build, so donut has 6.
+  The other sixteen devices here name two, galileo, hypnos and baklava name one
+  as well, and bishop, knight, electra, macaroon, madeleine and persimmon name
+  none at all. Their row counts are in the list above. The Builds table above
+  keeps one TEE column because the two images are equal.
 - Every donut OTA is an A/B payload OTA, 1895 included. So every hash is the
   one in its `payload.bin` manifest, and none carries the erased-block caveat
   the block OTAs of the seven devices here that ship them do: a donut that
@@ -583,13 +571,10 @@ wear. Running `report` once on one would fill this in, as it did for radar.
 
 ## crumpet
 
-The Echo Dot (3rd Generation) Refresh of 2019, model `AEOCP`. Read on
-2026-11-23, and on 2026-11-26 for 8888, from all 19 OTAs ftvdb lists: Fire OS 6
-3252, 4307, 4660, 4955, 6009, 6071, 6077, 6086, 6176, 6193, 6199, 6208, 6562,
-6813, 8149, 8338, 8344, 8349 and 8888. ftvdb has no other crumpet OTA, and none
-is Fire OS 5. Its build numbers are its own, and they do not follow release
-order: 6813 is Fire OS 6.5.6.6, where 6562 is 6.5.7.3. No kit here unlocks it,
-and no route reaches it.
+The Echo Dot (3rd Generation) Refresh of 2019, model `AEOCP`. Read from every
+OTA ftvdb lists, and none is Fire OS 5. Its build numbers are its own, and they
+do not follow release order: 6813 is Fire OS 6.5.6.6, where 6562 is 6.5.7.3. No
+kit here unlocks it, and no route reaches it.
 
 ### Builds
 
@@ -650,7 +635,7 @@ and no route reaches it.
 - Each crumpet TEE is numbered here, so a number in the table above is always
   crumpet's own. TEE 4 is the smallest and the newest, as donut's TEE 3 is.
   Every OTA writes its TEE to both `tee1` and `tee2`, and the two are equal in
-  all 19 builds.
+  every build.
 
 ### Partition hashes
 
@@ -667,18 +652,17 @@ read as biscuit's are.
   GPT carries a fresh disk GUID and 18 fresh partition GUIDs each time. The
   preloader inside is one of four images, so a changed `brhgptpl` hash is not
   a changed preloader.
-- The GPT's own table is the same in all 19 builds: 18 partitions, with the
-  same names, start and end LBAs and attributes, and the same type GUIDs. No
-  crumpet OTA moves a partition. The table holds `lk_a`, `lk_b`, `boot_a` and
-  `boot_b`, and no `system`, though the payload writes one.
+- The GPT's own table is the same in every build: 18 partitions, with the same
+  names, start and end LBAs and attributes, and the same type GUIDs. No crumpet
+  OTA moves a partition. The table holds `lk_a`, `lk_b`, `boot_a` and `boot_b`,
+  and no `system`, though the payload writes one.
 - Nothing here has looked inside a crumpet, and no crumpet has been seen here.
 
 ## doebrite
 
-The Echo Dot with Clock (3rd Generation) of 2019, model `AEODB`. Read on
-2026-11-23, and on 2026-11-26 for 8888, from all 6 OTAs ftvdb lists: Fire OS 6
-6562, 8149, 8338, 8344, 8349 and 8888. ftvdb has no other doebrite OTA, and none
-is Fire OS 5. No kit here unlocks it, and no route reaches it.
+The Echo Dot with Clock (3rd Generation) of 2019, model `AEODB`. Read from every
+OTA ftvdb lists, and none is Fire OS 5. No kit here unlocks it, and no route
+reaches it.
 
 ### Builds
 
@@ -686,22 +670,22 @@ is Fire OS 5. No kit here unlocks it, and no route reaches it.
 | --- | --- | --- | --- | --- |
 | Fire OS 6 6562 to 8888 | `6f7225e-20230406_233331` | `20231103_063546` | [1](#tee-images-5) | `<not found>`, 0x0001, 0x0001 |
 
-- One row covers all 6 builds. One LK, one preloader and one TEE ship across
+- One row covers every build. One LK, one preloader and one TEE ship across
   them, so only `boot`, `/system` and boot0's GPT change from build to build.
   Whether that is the device's whole history or only what ftvdb lists is not
-  known. ftvdb recorded all 6 in 2026, where its crumpet records reach back to
-  2021, and doebrite's six build numbers are exactly crumpet's six newest. So
-  the catalog holds no doebrite OTA older than 6562, and what shipped on one
-  before that is unread. Those are record dates, not build dates.
+  known. ftvdb's doebrite records start in 2026, where its crumpet records reach
+  back to 2021, and every doebrite build number is also one of crumpet's. So the
+  catalog holds no doebrite OTA older than 6562, and what shipped on one before
+  that is unread. Those are record dates, not build dates.
 - doebrite is built as crumpet is, and read the same way: no `preloader`
   partition, four `brhgptpl` copies of 184320 bytes, the preloader at 0x8000,
   the same 4 bytes separating the copies, and the PL version not read.
   [crumpet](#crumpet) says what each part of that image is.
-- **doebrite's BRLYT header and boot0's GPT table are crumpet's and
-  pascal's, exactly.** The header is one sha256 across all three devices' 35
-  OTAs, and the GPT holds the same 18 partitions, with the same names, start
-  and end LBAs, attributes and type GUIDs. Only the disk and partition GUIDs
-  differ, which are fresh in every build of any of them.
+- **doebrite's BRLYT header and boot0's GPT table are crumpet's and pascal's,
+  exactly.** The header is one sha256 across every OTA of the three devices, and
+  the GPT holds the same 18 partitions, with the same names, start and end LBAs,
+  attributes and type GUIDs. Only the disk and partition GUIDs differ, which are
+  fresh in every build of any of them.
 - Every signed image differs. No doebrite image is shared with any device
   here, in any build.
 - doebrite's LK opens the `6f7225e` batch, the eleven LKs built from one
@@ -716,7 +700,7 @@ is Fire OS 5. No kit here unlocks it, and no route reaches it.
 | 1 | 2363392 | `39ea6ae863482014706786ad7477451a` | `f68b5f3d1e20ef373f25544c01ed003bf36f215b5e1d2aff54987e8c26029bae` |
 
 - Every OTA writes this TEE to both `tee1` and `tee2`, and the two are equal in
-  all 6 builds. It is the size of crumpet's TEE 4 and a different image.
+  every build. It is the size of crumpet's TEE 4 and a different image.
 
 ### Partition hashes
 
@@ -727,17 +711,15 @@ read as biscuit's are.
 - Every doebrite OTA is an A/B payload OTA, so every hash is the one in its
   `payload.bin` manifest, and none carries the erased-block caveat the block
   OTAs do.
-- The 6 builds hold 38 distinct images between them: one LK and one TEE, and a
-  boot, a `/system` and four `brhgptpl` of their own each. The preloader is not
-  a row of its own: it is inside each `brhgptpl` already counted.
+- The builds share one LK and one TEE, and each has a boot, a `/system` and four
+  `brhgptpl` of its own. The preloader is not a row of its own: it is inside
+  each `brhgptpl` already counted.
 - Nothing here has looked inside a doebrite, and none has been seen here.
 
 ## pascal
 
-The Echo (3rd Generation) of 2019, model `AEOPC`. Read on 2026-11-23, and on
-2026-11-26 for 8888, from all 10 OTAs ftvdb lists: Fire OS 6 2784, 3376, 5291,
-6451, 6562, 8149, 8338, 8344, 8349 and 8888. ftvdb has no other pascal OTA, and
-none is Fire OS 5. No kit here unlocks it, and no route reaches it.
+The Echo (3rd Generation) of 2019, model `AEOPC`. Read from every OTA ftvdb
+lists, and none is Fire OS 5. No kit here unlocks it, and no route reaches it.
 
 ### Builds
 
@@ -757,15 +739,13 @@ none is Fire OS 5. No kit here unlocks it, and no route reaches it.
   three devices, down to the type GUIDs. So the Echo (3rd Generation), the Echo
   Dot (3rd Generation) Refresh and the Echo Dot with Clock (3rd Generation)
   share one flash map and no signed image.
-- Three LKs and three preloaders ship across the 10 builds, and they change
-  together: 2784's, 3376's, and one in every build from 5291, which is eight
-  of the ten.
+- The LKs and preloaders change together: 2784's, 3376's, and one in every build
+  from 5291 on.
 - 2784's and 3376's LKs are 233472 bytes and the one from 5291 is 237568.
   2784's preloader and its LK carry one timestamp between them,
   `20190821_070043`, as donut's 1895 do.
-- `/system` is 136626176 bytes in every build, the size crumpet's and
-  doebrite's are. Every build has its own boot and `/system` hash, and `boot`
-  takes five sizes across the ten.
+- `/system` is 136626176 bytes in every build, the size crumpet's and doebrite's
+  are. Every build has its own boot and `/system` hash, and `boot` changes size.
 - No pascal image is shared with any device here.
 
 ### TEE images
@@ -779,7 +759,7 @@ none is Fire OS 5. No kit here unlocks it, and no route reaches it.
 
 - Each pascal TEE is numbered here, so a number in the table above is always
   pascal's own. Every OTA writes its TEE to both `tee1` and `tee2`, and the two
-  are equal in all 10 builds.
+  are equal in every build.
 
 ### Partition hashes
 
@@ -797,11 +777,10 @@ read as biscuit's are.
 
 ## sonar
 
-The Echo Plus (1st Generation) of 2017, model `AEOSN`. Read on 2026-11-23 from
-both OTAs ftvdb lists, Fire OS 5.5.6.9 of August and October 2026. ftvdb has no
-other sonar OTA, and neither is Fire OS 6: sonar, [rook](#rook),
-[bishop](#bishop) and [knight](#knight) are the four devices here still
-shipping Fire OS 5. No kit here unlocks it, and no route reaches it.
+The Echo Plus (1st Generation) of 2017, model `AEOSN`. Read from every OTA ftvdb
+lists, and none is Fire OS 6: sonar, [rook](#rook), [bishop](#bishop) and
+[knight](#knight) are the four devices here still shipping Fire OS 5. No kit
+here unlocks it, and no route reaches it.
 
 ### Builds
 
@@ -830,25 +809,23 @@ shipping Fire OS 5. No kit here unlocks it, and no route reaches it.
 
 ### Partition hashes
 
-[sonar-partitions.csv](../firebreak/devices/sonar-partitions.csv)
-has the sha256 of the 5 partitions each OTA writes, for both builds above,
-read as biscuit's are.
+[sonar-partitions.csv](../firebreak/devices/sonar-partitions.csv) has the sha256
+of the 5 partitions each OTA writes, for every build above, read as biscuit's
+are.
 
 - Both sonar OTAs are block OTAs, as biscuit's, radar's, crown's, checkers'
   and cronos' are. So a sonar that Amazon's updater installed matches its
   `/system` hash only if its flash reads erased blocks as zeros, as on
   biscuit.
-- `/system` is 1073676288 bytes in both builds, and `boot` 7534592. Each build
+- `/system` is 1073676288 bytes in every build, and `boot` 7534592. Each build
   has its own boot, `/system` and preloader hash.
 - sonar names one `tee`, so it has 5 rows a build.
 - Nothing here has looked inside a sonar, and none has been seen here.
 
 ## lidar
 
-The Echo Plus (2nd Generation) of 2018, model `AEOLR`. Read on 2026-11-23, and
-on 2026-11-26 for 8888, from all 3 OTAs ftvdb lists: Fire OS 6 8149, 8338 and
-8888. ftvdb has no other lidar OTA, and none is Fire OS 5. No kit here unlocks
-it, and no route reaches it.
+The Echo Plus (2nd Generation) of 2018, model `AEOLR`. Read from every OTA ftvdb
+lists, and none is Fire OS 5. No kit here unlocks it, and no route reaches it.
 
 ### Builds
 
@@ -866,9 +843,9 @@ it, and no route reaches it.
   croissant's and cronos' cannot be read at all, because the string their
   versions would be found through is absent; lidar's is there, so the row
   carries a number where theirs carry `<not found>`.
-- All three builds ship one LK, one preloader and one TEE, so only `boot` and
-  `/system` change between them. `/system` is 1283457024 bytes in all three,
-  and `boot` 10350592.
+- Every build ships one LK, one preloader and one TEE, so only `boot` and
+  `/system` change between them. `/system` is 1283457024 bytes in all three, and
+  `boot` 10350592.
 - No lidar image is shared with any device here.
 
 ### TEE images
@@ -878,15 +855,14 @@ it, and no route reaches it.
 | 1 | 2248704 | `9ca9d409ea36a3a5aa31681fd522556a` | `28eec7cfb167a6fcd120b4bf76510cccbf144bcab0e80c76b2fca5f61d026d42` |
 
 - Every OTA writes this TEE to both `tee1` and `tee2`, and the two are equal in
-  all three builds. At 2248704 bytes it is the size cupcake's TEE 3, octave's
-  and pablo's take.
+  every build. At 2248704 bytes it is the size cupcake's TEE 3, octave's and
+  pablo's take.
 
 ### Partition hashes
 
-[lidar-partitions.csv](../firebreak/devices/lidar-partitions.csv)
-has the sha256 of the 6 partitions each OTA writes, for all three builds
-above,
-read as biscuit's are.
+[lidar-partitions.csv](../firebreak/devices/lidar-partitions.csv) has the sha256
+of the 6 partitions each OTA writes, for every build above, read as biscuit's
+are.
 
 - All three lidar OTAs are A/B payload OTAs, so every hash is the one in its
   `payload.bin` manifest, and none carries the erased-block caveat.
@@ -933,11 +909,9 @@ their Builds tables carry.
 
 ## laser
 
-The Echo (4th Generation) of 2020, model `AEOLS`. Read on 2026-11-23, and on
-2026-11-26 for 8888, from all 6 OTAs ftvdb lists: Fire OS 6 6562, 8149, 8338,
-8344, 8349 and 8888. ftvdb has no other laser OTA, and none is Fire OS 5. No kit
-here unlocks it, and no route reaches it. Its OTAs name themselves
-`laser_mt8512`, so the SoC is an MT8512.
+The Echo (4th Generation) of 2020, model `AEOLS`. Read from every OTA ftvdb
+lists, and none is Fire OS 5. No kit here unlocks it, and no route reaches it.
+Its OTAs name themselves `laser_mt8512`, so the SoC is an MT8512.
 
 ### Builds
 
@@ -951,10 +925,9 @@ here unlocks it, and no route reaches it. Its OTAs name themselves
   `EMMC_BOOT` image of 192512 bytes, which carries no build description and no
   LK version trailer, so nothing above describes it. Its hash in the CSV is all
   that identifies it.
-- One LK, one `uboot` and one TEE ship across all 6 builds, so only `boot` and
+- One LK, one `uboot` and one TEE ship across every build, so only `boot` and
   `/system` change. `/system` is 1048576000 bytes in every build, and `boot`
-  takes two sizes.
-- 15 distinct images cover the 6 builds.
+  changes size.
 
 ### TEE images
 
@@ -975,11 +948,10 @@ read as biscuit's are.
 
 ## brownie
 
-The Echo Dot (4th Generation) of 2020, model `AEOBN`. Read on 2026-11-23, and on
-2026-11-26 for 8888, from all 6 OTAs ftvdb lists: Fire OS 6 6562, 8149, 8338,
-8344, 8349 and 8888. ftvdb has no other brownie OTA, and none is Fire OS 5. No
-kit here unlocks it, and no route reaches it. Its OTAs name themselves
-`brownie_mt8512_nand`, so the SoC is an MT8512 and the flash is NAND.
+The Echo Dot (4th Generation) of 2020, model `AEOBN`. Read from every OTA ftvdb
+lists, and none is Fire OS 5. No kit here unlocks it, and no route reaches it.
+Its OTAs name themselves `brownie_mt8512_nand`, so the SoC is an MT8512 and the
+flash is NAND.
 
 ### Builds
 
@@ -994,13 +966,12 @@ kit here unlocks it, and no route reaches it. Its OTAs name themselves
   at 0x800 rather than 0x3000.
 - **The four copies are byte-identical in every build**, where crumpet's differ
   in the 4 bytes that hold the destination block. So one hash covers all four.
-- One `uboot` and one TEE ship across all 6 builds, and one set of `brhgptlk`
+- One `uboot` and one TEE ship across every build, and one set of `brhgptlk`
   copies, so only `boot` and `/system` change. `/system` is 124944384 bytes in
   every build.
 - `reserve_0`, `reserve_1` and `reserve_2` are 4096 bytes of zeros, one hash
   across every build of every device here that names them. They are padding,
   not data.
-- 16 distinct images cover the 6 builds.
 
 ### TEE images
 
@@ -1020,11 +991,9 @@ read as biscuit's are.
 
 ## ganache
 
-The Echo Dot with Clock (4th Generation) of 2020, model `AEOGN`. Read on
-2026-11-23, and on 2026-11-26 for 8888, from all 6 OTAs ftvdb lists: Fire OS 6
-6562, 8149, 8338, 8344, 8349 and 8888. ftvdb has no other ganache OTA, and none
-is Fire OS 5. No kit here unlocks it, and no route reaches it. Its OTAs name
-themselves `ganache_mt8512_nand`, as brownie's do.
+The Echo Dot with Clock (4th Generation) of 2020, model `AEOGN`. Read from every
+OTA ftvdb lists, and none is Fire OS 5. No kit here unlocks it, and no route
+reaches it. Its OTAs name themselves `ganache_mt8512_nand`, as brownie's do.
 
 ### Builds
 
@@ -1040,8 +1009,8 @@ themselves `ganache_mt8512_nand`, as brownie's do.
   partition but `boot` is the size brownie's is, `/system` included at
   124944384 bytes. ganache's `boot` is the smaller of the two. The pairing is
   doebrite's and crumpet's again, one generation on.
-- One `uboot` and one TEE ship across all 6 builds, so only `boot` and
-  `/system` change. 16 distinct images cover the 6 builds.
+- One `uboot` and one TEE ship across every build, so only `boot` and `/system`
+  change.
 
 ### TEE images
 
@@ -1061,10 +1030,8 @@ read as biscuit's are.
 
 ## cannoli
 
-The Echo Dot (5th Generation) of 2022, model `AEOCA`. Read on 2026-11-23, and on
-2026-11-26 for 8888, from all 8 OTAs ftvdb lists: Fire OS 6 4936, 6562, 7577,
-8149, 8338, 8344, 8349 and 8888. ftvdb has no other cannoli OTA, and none is
-Fire OS 5. No kit here unlocks it, and no route reaches it.
+The Echo Dot (5th Generation) of 2022, model `AEOCA`. Read from every OTA ftvdb
+lists, and none is Fire OS 5. No kit here unlocks it, and no route reaches it.
 
 ### Builds
 
@@ -1078,16 +1045,16 @@ Fire OS 5. No kit here unlocks it, and no route reaches it.
 - cannoli is the first device here with `scp` and `mcupm` partitions, both FIT
   images like `uboot` and the TEE. It is read as the
   [u-boot devices](#the-u-boot-devices) are.
-- Its boot0 copies open `NANDCFG!`, not `BOOTLOADER!` as brownie's and
-  crumpet's do, and the four are byte-identical in every build. They take two
-  sizes: 245760 in 4936 and 6562, and 249856 from 7577.
+- Its boot0 copies open `NANDCFG!`, not `BOOTLOADER!` as brownie's and crumpet's
+  do, and the four are byte-identical in every build. They are 245760 bytes in
+  4936 and 6562, and 249856 from 7577 on.
 - **7577's `uboot` is newer than 8149's and later**, `20260529_044925` against
   `20260407_032735`, though 7577 is the lower build number and the older Fire
   OS version. So a build number does not order the bootloaders.
-- `mcupm` is one image in all 8 builds, from 2022. `scp` is two: 4936's and one
+- `mcupm` is one image in every build, from 2022. `scp` is two: 4936's and one
   in every build from 6562.
-- 4 `uboot` images, 3 TEEs and 4 sets of `brhgptlk` copies cover the 8 builds,
-  31 distinct images in all. `/system` is 131088384 bytes in every build.
+- Its `uboot`, its TEE and its `brhgptlk` copies change between builds.
+  `/system` is 131088384 bytes in every build.
 - `reserve_0` to `reserve_2` are 4096 bytes of zeros, as brownie's are.
 
 ### TEE images
@@ -1100,7 +1067,7 @@ Fire OS 5. No kit here unlocks it, and no route reaches it.
 
 - Each cannoli TEE is numbered here, so a number is always cannoli's own. TEE 1
   ships in 4936, TEE 2 in 6562 and 7577, and TEE 3 from 8149. Every OTA writes
-  its TEE to both `tee1` and `tee2`, and the two are equal in all 8 builds.
+  its TEE to both `tee1` and `tee2`, and the two are equal in every build.
 
 ### Partition hashes
 
@@ -1114,10 +1081,9 @@ read as biscuit's are.
 
 ## cheesecake
 
-The Echo Dot with Clock (5th Generation) of 2022, model `AEOCZ`. Read on
-2026-11-23, and on 2026-11-26 for 8888, from all 6 OTAs ftvdb lists: Fire OS 6
-6562, 8149, 8338, 8344, 8349 and 8888. ftvdb has no other cheesecake OTA, and
-none is Fire OS 5. No kit here unlocks it, and no route reaches it.
+The Echo Dot with Clock (5th Generation) of 2022, model `AEOCZ`. Read from every
+OTA ftvdb lists, and none is Fire OS 5. No kit here unlocks it, and no route
+reaches it.
 
 ### Builds
 
@@ -1133,9 +1099,8 @@ none is Fire OS 5. No kit here unlocks it, and no route reaches it.
   its `scp` carries cannoli's stamp to the second, 2025-09-24 15:29:46, though
   the image is not cannoli's, and its `mcupm` is stamped 6 minutes 24 seconds
   after cannoli's. ganache pairs with brownie the same way.
-- One of everything but `boot` and `/system` ships across all 6 builds, so 18
-  distinct images cover them. `/system` is 131088384 bytes in every build, and
-  `boot` takes three sizes.
+- One of everything but `boot` and `/system` ships across every build. `/system`
+  is 131088384 bytes in every build, and `boot` changes size.
 
 ### TEE images
 
@@ -1155,10 +1120,8 @@ read as biscuit's are.
 
 ## churro
 
-The Echo Pop (1st Generation) of 2023, model `AEOCO`. Read on 2026-11-23, and on
-2026-11-26 for 8888, from all 6 OTAs ftvdb lists: Fire OS 6 6562, 8149, 8338,
-8344, 8349 and 8888. ftvdb has no other churro OTA, and none is Fire OS 5. No
-kit here unlocks it, and no route reaches it.
+The Echo Pop (1st Generation) of 2023, model `AEOCO`. Read from every OTA ftvdb
+lists, and none is Fire OS 5. No kit here unlocks it, and no route reaches it.
 
 ### Builds
 
@@ -1176,9 +1139,8 @@ kit here unlocks it, and no route reaches it.
 - **Three devices stamp one second.** Its `scp` carries 2025-09-24 15:29:46,
   the stamp cannoli's and cheesecake's carry, and the three images differ. Its
   `mcupm` is its own, from 2022-08-14, five months after theirs.
-- One of everything but `boot` and `/system` ships across all 6 builds, so 18
-  distinct images cover them. `/system` is 131088384 bytes in every build, and
-  `boot` takes two sizes.
+- One of everything but `boot` and `/system` ships across every build. `/system`
+  is 131088384 bytes in every build, and `boot` changes size.
 - `reserve_0` to `reserve_2` are 4096 bytes of zeros, as brownie's are.
 
 ### TEE images
@@ -1199,12 +1161,9 @@ read as biscuit's are.
 
 ## checkers
 
-The Echo Show 5 (1st Generation) of 2019, model `AEOCH`. Read on 2026-11-23,
-and on 2026-12-07 for 8890 and 8892, from all 25 OTAs ftvdb lists: Fire OS 6
-2264, 6086, 6190, 6200, 6206, 6208, 6225, 6436, 6451, 6558, 6567, 7575, 7577,
-7595, 7630, 7632, 7636, 8146, 8149, 8150, 8151, 8848, 8851, 8890 and 8892.
-ftvdb has no other checkers OTA, and none is Fire OS 5. No kit here unlocks
-it, and no route reaches it.
+The Echo Show 5 (1st Generation) of 2019, model `AEOCH`. Read from every OTA
+ftvdb lists, and none is Fire OS 5. No kit here unlocks it, and no route reaches
+it.
 
 ### Builds
 
@@ -1228,9 +1187,8 @@ it, and no route reaches it.
 - The TEE version rises from 0x0102 to 0x0103 between 2264 and 6086. The PL
   and LK versions are 0x0001 in every build.
 - The preloaders of one row differ between builds only in boot0's GPT, as on
-  biscuit, so each of the 25 builds has a preloader hash of its own.
-- 3 LKs, 3 TEEs and 25 preloaders cover the 25 builds, 81 distinct images in
-  all. `/system` is 3253731328 bytes in every build, the size crown's is.
+  biscuit, so each build has a preloader hash of its own.
+- `/system` is 3253731328 bytes in every build, the size crown's is.
 
 ### TEE images
 
@@ -1255,12 +1213,8 @@ read as biscuit's are.
 
 ## croissant
 
-The Echo Flex of 2019, model `AEOCR`. Read on 2026-11-23, and on 2026-11-26 for
-8888, from all 27 OTAs ftvdb lists: Fire OS 6 3471, 4390, 4660, 5413, 5555,
-6009, 6071, 6176, 6193, 6199, 6208, 6220, 6425, 6436, 6448, 6554, 6562, 7575,
-7577, 7595, 8142, 8146, 8149, 8338, 8344, 8349 and 8888. ftvdb has no other
-croissant OTA, and none is Fire OS 5. No kit here unlocks it, and no route
-reaches it.
+The Echo Flex of 2019, model `AEOCR`. Read from every OTA ftvdb lists, and none
+is Fire OS 5. No kit here unlocks it, and no route reaches it.
 
 ### Builds
 
@@ -1278,16 +1232,15 @@ reaches it.
   in the block each is written to, so no hash of one copy equals another's.
 - Its PL version is not read, for the reason crumpet's is not, so the column
   says `<not found>`. The TEE and LK versions are 0x0001 in every build.
-- Three preloader descriptions cover the 27 builds: `20210326_035108` in 3471,
-  `20220323_063735` in 4390 and 4660, and `20231103_074138` from 5413 on. None
-  carries a commit, as crumpet's and donut's do not.
-- Three LKs ship: 3471's of 233472 bytes, 4390's, which 4660 shares, and one
-  in every build from 5413, both 237568 bytes. 24 of the 27 builds take the
-  last.
+- The preloader descriptions are `20210326_035108` in 3471, `20220323_063735` in
+  4390 and 4660, and `20231103_074138` from 5413 on. None carries a commit, as
+  crumpet's and donut's do not.
+- The LKs are 3471's of 233472 bytes, 4390's, which 4660 shares, and one in
+  every build from 5413 on, both 237568 bytes.
 - croissant's LK of 5413 and later is one of the `6f7225e` batch
   [below](#the-6f7225e-batch).
-- 169 distinct images cover the 27 builds. `/system` is 136626176 bytes in
-  every build, the size crumpet's is, and `boot` takes six sizes.
+- `/system` is 136626176 bytes in every build, the size crumpet's is, and `boot`
+  changes size.
 
 ### TEE images
 
@@ -1298,10 +1251,10 @@ reaches it.
 | 2 | 2367488 | `d65a4a552539e78fb1b12d669291747b` | `105fc61731765112e9a4d23294d6ef641a94d20240eacb83fdb624773ea0eda9` |
 | 1 | 2367488 | `676ab4d44c076501e9998514d33492f1` | `ca268044743f60c1dfc5093d400d5096cb174aafdca62a90d90030c74633610e` |
 
-- Each croissant TEE is numbered here, so a number in the table above is
-  always croissant's own. TEE 4 is the smallest and the newest, as crumpet's
-  TEE 4 is. Every OTA writes its TEE to both `tee1` and `tee2`, and the two
-  are equal in all 27 builds.
+- Each croissant TEE is numbered here, so a number in the table above is always
+  croissant's own. TEE 4 is the smallest and the newest, as crumpet's TEE 4 is.
+  Every OTA writes its TEE to both `tee1` and `tee2`, and the two are equal in
+  every build.
 
 ### Partition hashes
 
@@ -1315,11 +1268,8 @@ read as biscuit's are.
 
 ## cupcake
 
-The Echo Input of 2018, model `AEOCK`. Read on 2026-11-23, and on 2026-11-26 for
-8888, from all 23 OTAs ftvdb lists: Fire OS 6 5411, 5999, 6066, 6077, 6086,
-6173, 6193, 6199, 6208, 6220, 6416, 6425, 6436, 6448, 6553, 7575, 7576, 7595,
-7632, 8146, 8149, 8338 and 8888. ftvdb has no other cupcake OTA, and none is
-Fire OS 5. No kit here unlocks it, and no route reaches it.
+The Echo Input of 2018, model `AEOCK`. Read from every OTA ftvdb lists, and none
+is Fire OS 5. No kit here unlocks it, and no route reaches it.
 
 ### Builds
 
@@ -1331,13 +1281,12 @@ Fire OS 5. No kit here unlocks it, and no route reaches it.
 
 - cupcake is read as [donut](#donut) is: a `preloader` partition, an `lk`, and
   one TEE written to both `tee1` and `tee2`, so 6 rows a build.
-- **One LK and one preloader ship in all 23 builds**, so only `boot`,
-  `/system` and the TEE ever change. Its preloader is 151552 bytes and carries
-  a build timestamp with no commit, as donut's later ones do.
-- Three TEEs cover the 23 builds. Only the TEE separates the three rows above:
-  the bootloader row is one row for every build cupcake has.
-- 51 distinct images cover the 23 builds. `/system` is 1073741824 bytes in
-  every build, and `boot` takes two sizes.
+- **One LK and one preloader ship in every build**, so only `boot`, `/system`
+  and the TEE ever change. Its preloader is 151552 bytes and carries a build
+  timestamp with no commit, as donut's later ones do.
+- Only the TEE separates the rows above: the bootloader row is one row for every
+  build cupcake has.
+- `/system` is 1073741824 bytes in every build, and `boot` changes size.
 
 ### TEE images
 
@@ -1348,8 +1297,8 @@ Fire OS 5. No kit here unlocks it, and no route reaches it.
 | 1 | 2252800 | `789a4a1777be3b5c3fae634e1658a77d` | `2bc1ebfb7d9081391268992b8ba7bb14159ad81785dc389951066ff45487f86a` |
 
 - Each cupcake TEE is numbered here, so a number in the table above is always
-  cupcake's own. Every OTA writes its TEE to both `tee1` and `tee2`, and the
-  two are equal in all 23 builds.
+  cupcake's own. Every OTA writes its TEE to both `tee1` and `tee2`, and the two
+  are equal in every build.
 
 ### Partition hashes
 
@@ -1363,10 +1312,9 @@ read as biscuit's are.
 
 ## octave
 
-The Echo Studio (1st Generation) of 2019, model `AEOOT`. Read on 2026-11-23, and
-on 2026-11-26 for 8888, from all 4 OTAs ftvdb lists: Fire OS 6 8149, 8338, 8363
-and 8888. ftvdb has no other octave OTA, and none is Fire OS 5. No kit here
-unlocks it, and no route reaches it.
+The Echo Studio (1st Generation) of 2019, model `AEOOT`. Read from every OTA
+ftvdb lists, and none is Fire OS 5. No kit here unlocks it, and no route reaches
+it.
 
 ### Builds
 
@@ -1375,8 +1323,8 @@ unlocks it, and no route reaches it.
 | Fire OS 6 8149 to 8888 | `6f7225e-20230407_021107` | `20231103_084705` | [1](#tee-images-18) | 0x0001, 0x0001, 0x0001 |
 
 - octave is read as [donut](#donut) is, so 6 rows a build.
-- One LK, one preloader and one TEE ship across the 4 builds, so only `boot`
-  and `/system` change, and 11 distinct images cover them.
+- One LK, one preloader and one TEE ship across every build, so only `boot` and
+  `/system` change.
 - `/system` is 1711276032 bytes in every build, the largest of any speaker
   here. `boot` is 10350592 bytes in every build and differs in content.
 - 8363 ships on octave and [pablo](#pablo), and on no other device here.
@@ -1399,10 +1347,8 @@ read as biscuit's are.
 
 ## pablo
 
-The Echo Sub of 2018, model `AEOPB`. Read on 2026-11-23, and on 2026-11-26 for
-8888, from all 4 OTAs ftvdb lists: Fire OS 6 8149, 8338, 8363 and 8888. ftvdb
-has no other pablo OTA, and none is Fire OS 5. No kit here unlocks it, and no
-route reaches it.
+The Echo Sub of 2018, model `AEOPB`. Read from every OTA ftvdb lists, and none
+is Fire OS 5. No kit here unlocks it, and no route reaches it.
 
 ### Builds
 
@@ -1411,8 +1357,8 @@ route reaches it.
 | Fire OS 6 8149 to 8888 | `6f7225e-20230407_022624` | `20231103_090209` | [1](#tee-images-19) | 0x0001, 0x0001, 0x0001 |
 
 - pablo is read as [donut](#donut) is, so 6 rows a build.
-- One LK, one preloader and one TEE ship across the 4 builds, so only `boot`
-  and `/system` change, and 11 distinct images cover them.
+- One LK, one preloader and one TEE ship across every build, so only `boot` and
+  `/system` change.
 - `/system` is 1073741824 bytes in every build and `boot` is 10334208, the
   sizes [sapphire](#sapphire) and [kyanite](#kyanite) carry. No image is
   shared with either.
@@ -1435,9 +1381,8 @@ read as biscuit's are.
 
 ## sapphire
 
-The Echo Link of 2018, model `AEOSP`. Read on 2026-11-23 from the one OTA
-ftvdb lists: Fire OS 6 5411. ftvdb has no other sapphire OTA, and none is Fire
-OS 5. No kit here unlocks it, and no route reaches it.
+The Echo Link of 2018, model `AEOSP`. Read from every OTA ftvdb lists, and none
+is Fire OS 5. No kit here unlocks it, and no route reaches it.
 
 ### Builds
 
@@ -1445,8 +1390,7 @@ OS 5. No kit here unlocks it, and no route reaches it.
 | --- | --- | --- | --- | --- |
 | Fire OS 6 5411 | `6f7225e-20230407_000633` | `20231103_070703` | [1](#tee-images-20) | 0x0001, 0x0001, 0x0001 |
 
-- sapphire is read as [donut](#donut) is, so 6 rows a build, and one build is
-  all ftvdb has. 5 distinct images cover it.
+- sapphire is read as [donut](#donut) is, so 6 rows a build.
 - `/system` is 1073741824 bytes and `boot` is 10334208.
 
 ### TEE images
@@ -1466,9 +1410,8 @@ has the sha256 of the 6 partitions the OTA writes, read as biscuit's are.
 
 ## kyanite
 
-The Echo Link Amp of 2019, model `AEOKY`. Read on 2026-11-23 from the one OTA
-ftvdb lists: Fire OS 6 5411. ftvdb has no other kyanite OTA, and none is Fire
-OS 5. No kit here unlocks it, and no route reaches it.
+The Echo Link Amp of 2019, model `AEOKY`. Read from every OTA ftvdb lists, and
+none is Fire OS 5. No kit here unlocks it, and no route reaches it.
 
 ### Builds
 
@@ -1476,9 +1419,8 @@ OS 5. No kit here unlocks it, and no route reaches it.
 | --- | --- | --- | --- | --- |
 | Fire OS 6 5411 | `6f7225e-20230406_235021` | `20231103_065214` | [1](#tee-images-21) | 0x0001, 0x0001, 0x0001 |
 
-- kyanite is sapphire's amplified variant and is read as [donut](#donut) is,
-  so 6 rows a build, and one build is all ftvdb has. 5 distinct images cover
-  it.
+- kyanite is sapphire's amplified variant and is read as [donut](#donut) is, so
+  6 rows a build.
 - **Every partition is the size sapphire's is**, `/system` at 1073741824 and
   `boot` at 10334208 included, and no image is shared with sapphire. The
   pairing is brownie's and ganache's, two generations earlier.
@@ -1502,12 +1444,10 @@ has the sha256 of the 6 partitions the OTA writes, read as biscuit's are.
 
 ## cronos
 
-The Echo Show 5 (2nd Generation) of 2021, model `AEOCN`. Read on 2026-11-23,
-and on 2026-12-07 for 8890 and 8892, from all 19 OTAs ftvdb lists: Fire OS 6
-5411, 6208, 6225, 6426, 6436, 6451, 6567, 7577, 7595, 7632, 7636, 8146, 8149,
-8150, 8151, 8848, 8851, 8890 and 8892. ftvdb has no other cronos OTA, and
-none is Fire OS 5. amonet-cronos v2.0.2 unlocks it, and `unlock` roots 8892:
-[unlocking.md](unlocking.md#echo-show-5-2nd-generation) has the route.
+The Echo Show 5 (2nd Generation) of 2021, model `AEOCN`. Read from every OTA
+ftvdb lists, and none is Fire OS 5. amonet-cronos v2.0.2 unlocks it, and
+`unlock` roots 8892: [unlocking.md](unlocking.md#echo-show-5-2nd-generation) has
+the route.
 
 ### Builds
 
@@ -1521,8 +1461,8 @@ none is Fire OS 5. amonet-cronos v2.0.2 unlocks it, and `unlock` roots 8892:
   biscuit's are, so 5 rows a build.
 - **Its anti-rollback versions are the highest here.** The TEE reports 0x0104
   where no other device passes 0x0103, and the LK reports 0x0103 where every
-  other device that publishes an LK version reports 0x0001. Both hold in all
-  19 builds.
+  other device that publishes an LK version reports 0x0001. Both hold in every
+  build.
 - Its PL version is not read: the `[ANTI-ROLLBACK] Updating PL version` string
   is in no cronos preloader, so the column says `<not found>` though the OTA
   is a block OTA and carries `images/preloader.img` whole.
@@ -1534,9 +1474,8 @@ none is Fire OS 5. amonet-cronos v2.0.2 unlocks it, and `unlock` roots 8892:
   commit `44072a3`, and no image. All three build that LK in one sitting on
   2024-07-09: cronos at 16:27:55, crown at 16:44:49, checkers at 17:01:03.
   checkers and cronos also share `fbacd25`.
-- 3 LKs, 2 TEEs and 19 preloaders cover the 19 builds, 62 distinct images in
-  all. `/system` is 3253731328 bytes in every build, the size crown's and
-  checkers' are, and `boot` takes two sizes.
+- `/system` is 3253731328 bytes in every build, the size crown's and checkers'
+  are, and `boot` changes size.
 
 ### TEE images
 
@@ -1588,13 +1527,9 @@ Eleven LKs here carry commit `6f7225e`, built one after another over 3 hours
 
 ## rook
 
-The Echo Spot (1st Generation) of 2017, model `AEORK`. Read on 2026-12-11 from
-all 11 OTAs ftvdb lists: Fire OS 5.5.3.1 and 5.5.3.4 of 2019, 5.5.4.6 of
-2021, 5.5.5.3, two builds of 5.5.5.4 and 5.5.5.5 of 2022, and four builds of
-Fire OS 5.5.6.9, of August and November 2025 and August and October 2026.
-ftvdb has no other rook OTA, and none is Fire OS 6. amonet-rook v2.0.0
-unlocks it, and `unlock fireos5` roots it on 5.5.6.9-9181, version code
-690918120.
+The Echo Spot (1st Generation) of 2017, model `AEORK`. Read from every OTA ftvdb
+lists, and none is Fire OS 6. amonet-rook v2.0.0 unlocks it, and `unlock
+fireos5` roots it on 5.5.6.9-9181, version code 690918120.
 
 ### Builds
 
@@ -1615,17 +1550,17 @@ unlocks it, and `unlock fireos5` roots it on 5.5.6.9-9181, version code
   `preloader` row does not move with the partition table as biscuit's does.
   `survey` reads either name, and takes neither as boot0.
 - The headers boot0 holds come beside it, `images/preloader.hdr0` and
-  `images/preloader.hdr1`, 2048 bytes each: an `EMMC_BOOT` header and a
-  `BRLYT` one, and no GPT. The two differ in 4 bytes, the two addresses the
-  `BRLYT` carries, each 0x40000 higher in `hdr1` than in `hdr0`. All 11
-  OTAs differ in exactly those bytes.
+  `images/preloader.hdr1`, 2048 bytes each: an `EMMC_BOOT` header and a `BRLYT`
+  one, and no GPT. The two differ in 4 bytes, the two addresses the `BRLYT`
+  carries, each 0x40000 higher in `hdr1` than in `hdr0`. Every OTA differs in
+  exactly those bytes.
 - One LK, one preloader and one TEE ship in all four 5.5.6.9 builds, so only
   `boot` and `/system` change across them. The same holds for 5.5.3.1 and
   5.5.3.4, and for 5.5.5.3 and both 5.5.5.4 builds. 5.5.4.6 keeps the 2017
   preloader with a new LK and TEE, and 5.5.5.5 keeps 5.5.5.3's LK and TEE
   with a new preloader. TEE 3 ships from 5.5.5.3 on.
 - rook's anti-rollback versions are biscuit's, radar's and sonar's, 0x0005,
-  0x0102 and 0x0001, in all 11 builds.
+  0x0102 and 0x0001, in every build.
 - **rook's 5.5.6.9 LK is built 8 seconds after sonar's**,
   `c1c79aa-20220824_171625` against `bfc30ee-20220824_171617`: one sitting,
   two commits, and no image shared. Their preloaders follow five days apart,
@@ -1661,9 +1596,9 @@ read as biscuit's are.
   after `ro.build.lab126.build`, as biscuit's 1973 and sonar's 9181 are. The
   first of each keeps the plain name: 5.5.5.4 is 7665 and 5.5.6.9 is 9165.
   `stock` takes the same names.
-- 33 distinct images cover the 11 builds. `/system` is 1744830464 bytes on
-  5.5.3.1 and 5.5.3.4 and 1744723968 on every later build, and `boot` takes
-  eight sizes. Each build has its own boot and `/system` hash.
+- `/system` is 1744830464 bytes on 5.5.3.1 and 5.5.3.4 and 1744723968 on every
+  later build, and `boot` takes eight sizes. Each build has its own boot and
+  `/system` hash.
 - rook names one `tee`, so it has 5 rows a build.
 - One rook has been read here, on 5.5.6.9-9181: its `boot` matched that
   build's image over the image's length, and its fastboot reported the LK in
@@ -1671,10 +1606,8 @@ read as biscuit's are.
 
 ## bishop
 
-The Echo Show (2nd Generation) of 2018, model `AEOBP`. Read on 2026-11-23 from
-all 3 OTAs ftvdb lists: Fire OS 5.5.3.4 of October 2019, and 5.5.6.9 of August
-and October 2026. ftvdb has no other bishop OTA, and none is Fire OS 6. No kit
-here unlocks it, and no route reaches it.
+The Echo Show (2nd Generation) of 2018, model `AEOBP`. Read from every OTA ftvdb
+lists, and none is Fire OS 6. No kit here unlocks it, and no route reaches it.
 
 There is no Builds table here. Every column one holds -- the LK and preloader
 build descriptions, the anti-rollback versions and the TEE -- is read from an
@@ -1712,16 +1645,14 @@ read as biscuit's are.
   as on biscuit.
 - `survey` labels both 5.5.6.9 builds `Fire OS 5.5.6.9`, so 9181 is renamed by
   hand in the CSV, as sonar's is.
-- All 12 rows are distinct images. `/system` is 2361245696 bytes in every
-  build, and `boot` takes two sizes.
+- No two rows are the same image. `/system` is 2361245696 bytes in every build,
+  and `boot` changes size.
 - Nothing here has looked inside a bishop, and none has been seen here.
 
 ## knight
 
-The Echo Show (1st Generation) of 2017, model `AEOKN`. Read on 2026-11-23 from
-all 4 OTAs ftvdb lists: Fire OS 5.5.3.1 and 5.5.3.4 of August and October
-2019, and 5.5.6.9 of August and October 2026. ftvdb has no other knight OTA,
-and none is Fire OS 6. No kit here unlocks it, and no route reaches it.
+The Echo Show (1st Generation) of 2017, model `AEOKN`. Read from every OTA ftvdb
+lists, and none is Fire OS 6. No kit here unlocks it, and no route reaches it.
 
 There is no Builds table here, for the reason given under [bishop](#bishop):
 knight's OTA carries no LK, preloader or TEE either.
@@ -1749,8 +1680,8 @@ read as biscuit's are.
   as on biscuit.
 - `survey` labels both 5.5.6.9 builds `Fire OS 5.5.6.9`, so 9181 is renamed by
   hand in the CSV, as sonar's is.
-- All 16 rows are distinct images. `/system` is 1730043904 bytes in every
-  build, and `boot` takes two sizes.
+- No two rows are the same image. `/system` is 1730043904 bytes in every build,
+  and `boot` changes size.
 - Nothing here has looked inside a knight, and none has been seen here.
 
 ## Vega
@@ -1788,12 +1719,15 @@ are not Android OTA zips: each is a `.swu`, the container SWUpdate installs.
 
 ### Builds
 
-Every one of the 38 builds here was built between 2026-09-13 and 2026-11-12,
-and a build number is shared: one build runs across the devices that take it,
+A build number is shared: one build runs across the devices that take it,
 inside a few minutes.
 
 | build | built | devices |
 | --- | --- | --- |
+| 7202000027420 | 2026-12-12 17:21 | baklava |
+| 7202000025420 | 2026-12-04 21:52 to 21:56 | electra, hypnos, madeleine |
+| 7202000024620 | 2026-12-03 00:44 | baklava |
+| 7202000023620 | 2026-11-27 01:16 to 01:21 | persimmon, hypnos, macaroon, madeleine, electra |
 | 7202000019720 | 2026-11-12 02:11 to 02:17 | electra, macaroon, persimmon, madeleine, baklava |
 | 6401030008120 | 2026-11-12 01:58 to 02:04 | galileo, hypnos |
 | 7202000019220 | 2026-11-10 20:31 | baklava |
@@ -1815,67 +1749,62 @@ inside a few minutes.
 
 ## galileo
 
-The Echo Hub (1st Generation) of 2024, `AEOGL` in ftvdb's catalog. Read on
-2026-11-23 from all 4 OTAs ftvdb lists, Vega OS 1.3 only. See [Vega](#vega)
-for how a `.swu` is read. No kit here unlocks it, and no route reaches it.
+The Echo Hub (1st Generation) of 2024, `AEOGL` in ftvdb's catalog. Read from
+every OTA ftvdb lists, Vega OS 1.3 only. See [Vega](#vega) for how a `.swu` is
+read. No kit here unlocks it, and no route reaches it.
 
 - Its manifest names 8 images: `uboot`, `boot`, `system`, `spmfw`, `sspm`,
   `tee`, `vendor` and `boot0`, so 8 rows a build.
 - **Five of the eight never change.** One `uboot`, `spmfw`, `sspm`, `tee` and
-  `boot0` cover all 4 builds, and `vendor` takes two images, so 15 distinct
-  images cover the 32 rows.
+  `boot0` cover every build, and only `boot`, `system` and `vendor` change.
 - `system` is 1175144302 to 1175302335 bytes as the `.swu` stores it, third
   of the seven after electra's and madeleine's, and its own in every build.
 
 ### Partition hashes
 
-[galileo-partitions.csv](../firebreak/devices/galileo-partitions.csv)
-has the sha256 of the 8 images each `.swu` carries, for all 4 builds.
+[galileo-partitions.csv](../firebreak/devices/galileo-partitions.csv) has the
+sha256 of the 8 images each `.swu` carries, for every build.
 
 ## hypnos
 
-The Echo Show 5 (3rd Generation) of 2023, `AEOHP` in ftvdb's catalog. Read on
-2026-11-23 from all 5 OTAs ftvdb lists, four of Vega OS 1.3 and one of 2.0.
-See [Vega](#vega) for how a `.swu` is read. No kit here unlocks it, and no
-route reaches it.
+The Echo Show 5 (3rd Generation) of 2023, `AEOHP` in ftvdb's catalog. Read from
+every OTA ftvdb lists, of Vega OS 1.3 and 2.0. See [Vega](#vega) for how a
+`.swu` is read. No kit here unlocks it, and no route reaches it.
 
-- hypnos is built as galileo is, down to the same 8 image names, and ships
-  one `uboot`, `spmfw`, `sspm`, `tee` and `boot0` across all 5 builds. Its
-  `vendor` takes three images and its `system` five, so 18 distinct images
-  cover the 40 rows.
+- hypnos is built as galileo is, down to the same 8 image names, and ships one
+  `uboot`, `spmfw`, `sspm`, `tee` and `boot0` across every build. Only its
+  `boot`, `system` and `vendor` change.
 - Its `uboot` is 848440 bytes against galileo's 847100, and its `tee` 1240756
   against galileo's 1240760, so the two devices build their own.
 
 ### Partition hashes
 
-[hypnos-partitions.csv](../firebreak/devices/hypnos-partitions.csv)
-has the sha256 of the 8 images each `.swu` carries, for all 5 builds.
+[hypnos-partitions.csv](../firebreak/devices/hypnos-partitions.csv) has the
+sha256 of the 8 images each `.swu` carries, for every build.
 
 ## baklava
 
-The Echo Spot (2nd Generation) of 2024, `AEOBL` in ftvdb's catalog. Read on
-2026-11-23 from all 6 OTAs ftvdb lists, two of Vega OS 1.3 and four of 2.0.
-See [Vega](#vega) for how a `.swu` is read. No kit here unlocks it, and no
-route reaches it.
+The Echo Spot (2nd Generation) of 2024, `AEOBL` in ftvdb's catalog. Read from
+every OTA ftvdb lists, of Vega OS 1.3 and 2.0. See [Vega](#vega) for how a
+`.swu` is read. No kit here unlocks it, and no route reaches it.
 
 - Its manifest names 7 images, not galileo's 8: it has an `mcupm` where
   galileo and hypnos have `spmfw` and `sspm`.
-- One `uboot`, `mcupm`, `tee` and `boot0` cover all 6 builds, so only `boot`,
-  `system` and `vendor` change, and 21 distinct images cover the 42 rows.
+- One `uboot`, `mcupm`, `tee` and `boot0` cover every build, so only `boot`,
+  `system` and `vendor` change.
 - Its `boot0` is 327168 bytes, the smallest of the seven, against galileo's
   and hypnos' 383488.
 
 ### Partition hashes
 
-[baklava-partitions.csv](../firebreak/devices/baklava-partitions.csv)
-has the sha256 of the 7 images each `.swu` carries, for all 6 builds.
+[baklava-partitions.csv](../firebreak/devices/baklava-partitions.csv) has the
+sha256 of the 7 images each `.swu` carries, for every build.
 
 ## macaroon
 
-The Echo Dot Max (1st Generation) of 2025, `AEOMC` in ftvdb's catalog. Read on
-2026-11-23 from all 5 OTAs ftvdb lists, two of Vega OS 1.3 and three of 2.0.
-See [Vega](#vega) for how a `.swu` is read. No kit here unlocks it, and no
-route reaches it.
+The Echo Dot Max (1st Generation) of 2025, `AEOMC` in ftvdb's catalog. Read from
+every OTA ftvdb lists, of Vega OS 1.3 and 2.0. See [Vega](#vega) for how a
+`.swu` is read. No kit here unlocks it, and no route reaches it.
 
 - **macaroon is the only device here written through UBI and raw flash.**
   Eight of its images name a `volume` rather than a device node -- `kernel`,
@@ -1884,98 +1813,89 @@ route reaches it.
   is `kernel` rather than `boot`.
 - It names 12 images, the most of the seven, because `mcu`, `bootloader`,
   `ddr`, `mtd0` and `mtd1` each take a `prod` and a `dev` image.
-- Only `kernel` and `system` change in every build. The ten bootloader images
-  take two states each at most, and `mtd0` and `mtd0_prod` never change, so 28
-  distinct images cover the 60 rows.
+- Only `kernel` and `system` change in every build. The other ten change less
+  often, and `mtd0` and `mtd0_prod` never change.
 - Its `system` is 236089012 to 246436721 bytes, the smallest of the seven, and
   it is squashfs-zstd where every other device here is squashfs-lz4.
 
 ### Partition hashes
 
-[macaroon-partitions.csv](../firebreak/devices/macaroon-partitions.csv)
-has the sha256 of the 12 images each `.swu` carries, for all 5 builds.
+[macaroon-partitions.csv](../firebreak/devices/macaroon-partitions.csv) has the
+sha256 of the 12 images each `.swu` carries, for every build.
 
 ## electra
 
-The Echo Show 11 (1st Generation) of 2025, `AEOEL` in ftvdb's catalog. Read on
-2026-11-23 from all 6 OTAs ftvdb lists, three of Vega OS 1.3 and three of 2.0.
-See [Vega](#vega) for how a `.swu` is read. No kit here unlocks it, and no
-route reaches it.
+The Echo Show 11 (1st Generation) of 2025, `AEOEL` in ftvdb's catalog. Read from
+every OTA ftvdb lists, of Vega OS 1.3 and 2.0. See [Vega](#vega) for how a
+`.swu` is read. No kit here unlocks it, and no route reaches it.
 
 - Its manifest names 9 images: `mcu` and `mcu_prod`, `bootloader` and
   `bootloader_prod`, `boot`, `system`, `vendor`, and `boot0` and `boot0_prod`.
   There is no `tee`, `spmfw` or `sspm` row: those images are not in the
   manifest at all.
-- Each of its three `prod`/`dev` pairs takes exactly two states across the 6
-  builds, so the bootloaders change once. 29 distinct images cover the 54
-  rows.
-- Its `system` is 1377888967 to 1415204597 bytes, the largest of the seven.
+- Its three `prod`/`dev` pairs change together, and far less often than `boot`,
+  `system` and `vendor`.
+- Its `system` is 1377888967 to 1425327578 bytes, the largest of the seven.
 
 ### Partition hashes
 
-[electra-partitions.csv](../firebreak/devices/electra-partitions.csv)
-has the sha256 of the 9 images each `.swu` carries, for all 6 builds.
+[electra-partitions.csv](../firebreak/devices/electra-partitions.csv) has the
+sha256 of the 9 images each `.swu` carries, for every build.
 
 ## madeleine
 
-The Echo Show 8 (4th Generation) of 2025, `AEOMD` in ftvdb's catalog. Read on
-2026-11-23 from all 6 OTAs ftvdb lists, three of Vega OS 1.3 and three of 2.0.
-See [Vega](#vega) for how a `.swu` is read. No kit here unlocks it, and no
-route reaches it.
+The Echo Show 8 (4th Generation) of 2025, `AEOMD` in ftvdb's catalog. Read from
+every OTA ftvdb lists, of Vega OS 1.3 and 2.0. See [Vega](#vega) for how a
+`.swu` is read. No kit here unlocks it, and no route reaches it.
 
-- madeleine is built as electra is, down to the same 9 image names and the
-  same three `prod`/`dev` pairs, each taking two states across the 6 builds.
+- madeleine is built as electra is, down to the same 9 image names and the same
+  three `prod`/`dev` pairs, which change together.
 - Its `boot0` images are the sizes electra's and persimmon's are, 1312092
   bytes for `boot0_prod` and 1311989 for `boot0`, and no two of the three
   devices share one: each signs its own.
-- 29 distinct images cover the 54 rows.
 
 ### Partition hashes
 
-[madeleine-partitions.csv](../firebreak/devices/madeleine-partitions.csv)
-has the sha256 of the 9 images each `.swu` carries, for all 6 builds.
+[madeleine-partitions.csv](../firebreak/devices/madeleine-partitions.csv) has
+the sha256 of the 9 images each `.swu` carries, for every build.
 
 ## persimmon
 
-The Echo Studio (2nd Generation) of 2025, `AEOPS` in ftvdb's catalog. Read on
-2026-11-23 from all 6 OTAs ftvdb lists, two of Vega OS 1.3 and four of 2.0.
-See [Vega](#vega) for how a `.swu` is read. No kit here unlocks it, and no
-route reaches it.
+The Echo Studio (2nd Generation) of 2025, `AEOPS` in ftvdb's catalog. Read from
+every OTA ftvdb lists, of Vega OS 1.3 and 2.0. See [Vega](#vega) for how a
+`.swu` is read. No kit here unlocks it, and no route reaches it.
 
 - persimmon names electra's and madeleine's 9 images, and is read the same
   way.
-- **Its `vendor` is 60010 to 60298 bytes**, where every other device here
-  that has one ships 15 to 44 MiB, and it changes in all 6 builds. macaroon
-  has no `vendor` image at all. 30 distinct images
-  cover the 54 rows, more than any other device here of the seven.
+- **Its `vendor` is 60010 to 60298 bytes**, where every other device here that
+  has one ships 15 to 44 MiB, and it changes in every build. macaroon has no
+  `vendor` image at all.
 - Its `system` is 328638272 to 337885474 bytes, the second smallest here,
   after macaroon's.
 
 ### Partition hashes
 
-[persimmon-partitions.csv](../firebreak/devices/persimmon-partitions.csv)
-has the sha256 of the 9 images each `.swu` carries, for all 6 builds.
+[persimmon-partitions.csv](../firebreak/devices/persimmon-partitions.csv) has
+the sha256 of the 9 images each `.swu` carries, for every build.
 
 ## athena
 
-The Echo Show 8 (2nd Generation) of 2021, `AEOAT` in ftvdb's catalog and
-`AEOAT` in its own OTAs. Read on 2026-11-24 from all 29 OTAs ftvdb lists, Fire
-OS 7.5.6.1 of build 3844 to Fire OS 7575.1 of 7809. It and theia are the only
-Fire OS 7 devices here, and the only ones whose `system` and `vendor` data is
-brotli compressed: reading either needs the `firebreak[brotli]` extra. No kit
-here unlocks it, and no route reaches it.
+The Echo Show 8 (2nd Generation) of 2021, `AEOAT` in ftvdb's catalog and `AEOAT`
+in its own OTAs. Read from every OTA ftvdb lists, from Fire OS 7.5.6.1 of build
+3844 on. It and theia are the only Fire OS 7 devices here, and the only ones
+whose `system` and `vendor` data is brotli compressed: reading either needs the
+`firebreak[brotli]` extra. No kit here unlocks it, and no route reaches it.
 
 - Its OTAs name 11 images: `boot`, `system`, `vendor`, `lk`, `spmfw`, `sspm`,
   three `cam_vpu` images, `tee` and `preloader`. Only cannoli, cheesecake and
   churro, at 14, and brownie, ganache and macaroon, at 12, have more rows a
   build. There is no `boot0` and no `uboot`.
-- `/system` is 3254779904 bytes and `/vendor` 299892736 in every one of the 29
-  builds, and each build's own three are its own: 29 `boot`, 29 `system` and
-  29 `vendor` images, no two alike. 107 distinct images cover the 319 rows.
-- **A later build can carry an older LK.** Six LKs ship, and the order is not
-  the build order: 7.5.7.1 ships `d5c07cc`, built 2025-10-08, and the 7.5.7.2
-  and 7.5.7.3 builds after it go back to `bcfdde2`, built 2024-09-09, before
-  7.5.7.4 moves on to `f8089ae` of 2026-05-11.
+- `/system` is 3254779904 bytes and `/vendor` 299892736 in every build, and each
+  build's `boot`, `system` and `vendor` are its own, no two alike.
+- **A later build can carry an older LK.** The LK order is not the build order:
+  7.5.7.1 ships `d5c07cc`, built 2025-10-08, and the 7.5.7.2 and 7.5.7.3 builds
+  after it go back to `bcfdde2`, built 2024-09-09, before 7.5.7.4 moves on to
+  `f8089ae` of 2026-05-11.
 - One build names a version off the line the rest follow: 5256 says Fire OS
   7.4.6.6 where the builds either side of it say 7.5.6.5 and 7.5.6.6.
 - Every build reports the same anti-rollback versions, TEE `0x0103` and LK
@@ -1986,59 +1906,54 @@ here unlocks it, and no route reaches it.
 
 ### Partition hashes
 
-[athena-partitions.csv](../firebreak/devices/athena-partitions.csv)
-has the sha256 of the 11 images each OTA writes, for all 29 builds.
+[athena-partitions.csv](../firebreak/devices/athena-partitions.csv) has the
+sha256 of the 11 images each OTA writes, for every build.
 
 ## theia
 
-The Echo Show 10 (3rd Generation) of 2021, `AEOTA` in ftvdb's catalog and in
-its own OTAs. Read on 2026-11-24 from all 7 OTAs ftvdb lists, two of Fire OS
-7.5.7.1 and five of Fire OS 7574.1 and 7575.1. It is read as athena is, down
-to the same 11 image names and the same brotli `system` and `vendor` data. No
-kit here unlocks it, and no route reaches it.
+The Echo Show 10 (3rd Generation) of 2021, `AEOTA` in ftvdb's catalog and in its
+own OTAs. Read from every OTA ftvdb lists, from Fire OS 7.5.7.1 on. It is read
+as athena is, down to the same 11 image names and the same brotli `system` and
+`vendor` data. No kit here unlocks it, and no route reaches it.
 
 - Its `/system` and `/vendor` are the sizes athena's are, 3254779904 and
-  299892736 bytes, and its `boot`, `system` and `vendor` differ in all 7
-  builds. 31 distinct images cover the 77 rows.
-- One TEE covers all 7 builds, where athena ships three across its 29, and two
-  LKs and two preloaders cover them.
-- **athena and theia share six build numbers**, and the version code with
-  them: 5148, 5162, 7080, 7081, 7082 and 7809 ship to both. They share one
-  image, `spmfw`. Everything else under those numbers is built per device.
+  299892736 bytes, and its `boot`, `system` and `vendor` differ in every build.
+- One TEE covers every build, where athena ships more than one.
+- **athena and theia share build numbers**, and the version code with them:
+  5148, 7080 and 7809, among others, ship to both. They share one image,
+  `spmfw`. Everything else under those numbers is built per device.
 - Their LK commits are shared too, and built minutes apart: `d5c07cc` is
   theia's of 2025-10-08 21:47:14 and athena's of 22:04:16, and `f8089ae` is
   theia's of 2026-05-11 03:16:47 and athena's of 03:24:42. Neither pair is the
   same image.
-- theia alone carries `images/mopac_full_ota.bin`, 38588559 bytes in the two
-  7.5.7.1 builds, 42857587 in the three 7574.1 and 42863305 in the two
-  7575.1. No row covers it, and no OTA here says what writes it.
+- theia alone carries `images/mopac_full_ota.bin`, 38588559 bytes in the 7.5.7.1
+  builds and larger in each later version. No row covers it, and no OTA here
+  says what writes it.
 
 ### Partition hashes
 
-[theia-partitions.csv](../firebreak/devices/theia-partitions.csv)
-has the sha256 of the 11 images each OTA writes, for all 7 builds.
+[theia-partitions.csv](../firebreak/devices/theia-partitions.csv) has the sha256
+of the 11 images each OTA writes, for every build.
 
 ## cypress
 
-The Echo Show 15 (2nd Generation) of 2024, `AEOCY` in ftvdb's catalog and in
-its own OTAs. Read on 2026-11-24 from all 8 OTAs ftvdb lists, Fire OS 7.4.6.6
-to Fire OS 7575.1 of build 7809. Its OTAs carry no LK, no preloader
-and no TEE: the bootloader is `images/u-boot.bin`, with a signed copy beside
-it. No kit here unlocks it, and no route reaches it.
+The Echo Show 15 (2nd Generation) of 2024, `AEOCY` in ftvdb's catalog and in its
+own OTAs. Read from every OTA ftvdb lists, from Fire OS 7.4.6.6 on. Its OTAs
+carry no LK, no preloader and no TEE: the bootloader is `images/u-boot.bin`,
+with a signed copy beside it. No kit here unlocks it, and no route reaches it.
 
 - Its OTAs name 9 images: `boot`, `system`, `vendor`, `odm`, `product`,
   `uboot`, `uboot_signed`, `logo` and `vbmeta`. `system`, `vendor`, `odm` and
   `product` are all brotli compressed, so reading one needs the
   `firebreak[brotli]` extra.
 - **`images/u-boot.bin` and `images/u-boot.bin.signed` are never the same
-  image.** Both are 3248128 bytes and open with the same 16 bytes, and in all
-  8 builds their hashes differ. The signed copy takes three states across the
-  8 builds where the bare one takes 8, so a build can ship a new `u-boot.bin`
-  against a signed copy it already shipped.
+  image.** Both are 3248128 bytes and open with the same 16 bytes, and in every
+  build their hashes differ. The signed copy changes less often than the bare
+  one, so a build can ship a new `u-boot.bin` against a signed copy it already
+  shipped.
 - `/system` is 3254779904 bytes in every build, `/vendor` 314572800, `/odm`
-  8388608 and `/product` 12582912, and each build's `boot`, `system`,
-  `vendor`, `odm` and `product` are its own. 61 distinct images cover the 72
-  rows.
+  8388608 and `/product` 12582912, and each build's `boot`, `system`, `vendor`,
+  `odm` and `product` are its own.
 - Its `uboot_build_time` reads `<none>` in every build: these u-boots carry
   no FIT timestamp, where laser's and brownie's do.
 - **Its build numbers do not order its builds**, as hoya's do not: 4937 names
@@ -2047,16 +1962,15 @@ it. No kit here unlocks it, and no route reaches it.
 
 ### Partition hashes
 
-[cypress-partitions.csv](../firebreak/devices/cypress-partitions.csv)
-has the sha256 of the 9 images each OTA writes, for all 8 builds.
+[cypress-partitions.csv](../firebreak/devices/cypress-partitions.csv) has the
+sha256 of the 9 images each OTA writes, for every build.
 
 ## hoya
 
-The Echo Show 15 (1st Generation) of 2021, `AEOHY` in ftvdb's catalog and in
-its own OTAs. Read on 2026-11-24 from all 7 OTAs ftvdb lists, Fire OS 7.5.0.0
-of build 3991 to Fire OS 7575.1 of 7809. It is read as cypress is, and ships
-no `vbmeta`, so 8 images a build. No kit here unlocks it, and no route reaches
-it.
+The Echo Show 15 (1st Generation) of 2021, `AEOHY` in ftvdb's catalog and in its
+own OTAs. Read from every OTA ftvdb lists, from Fire OS 7.5.0.0 of build 3991
+on. It is read as cypress is, and ships no `vbmeta`, so 8 images a build. No kit
+here unlocks it, and no route reaches it.
 
 - **Its OTAs name the device two ways.** 3991 gives `ro.product.device` as
   `hoya`, and every later build gives `hoya_ftv`, which `survey` strips as it
@@ -2067,51 +1981,49 @@ it.
   the two, so the version names order these two builds where the numbers do
   not.
 - Its `boot` is 10692608 to 10954752 bytes, the only one of these four that
-  changes size between builds. `/system`, `/vendor`, `/odm` and `/product`
-  are the sizes cypress's are. 48 distinct images cover the 56 rows.
+  changes size between builds. `/system`, `/vendor`, `/odm` and `/product` are
+  the sizes cypress's are.
 
 ### Partition hashes
 
-[hoya-partitions.csv](../firebreak/devices/hoya-partitions.csv)
-has the sha256 of the 8 images each OTA writes, for all 7 builds.
+[hoya-partitions.csv](../firebreak/devices/hoya-partitions.csv) has the sha256
+of the 8 images each OTA writes, for every build.
 
 ## rhodes
 
-The Echo Show 8 (3rd Generation) of 2023, `AEORH` in ftvdb's catalog and in
-its own OTAs. Read on 2026-11-24 from all 5 OTAs ftvdb lists, three of Fire
-OS 7574.1 and two of 7575.1. It is read as cypress is, and ships no `vbmeta`,
-so 8 images a build. No kit here unlocks it, and no route reaches it.
+The Echo Show 8 (3rd Generation) of 2023, `AEORH` in ftvdb's catalog and in its
+own OTAs. Read from every OTA ftvdb lists, from Fire OS 7574.1 on. It is read as
+cypress is, and ships no `vbmeta`, so 8 images a build. No kit here unlocks it,
+and no route reaches it.
 
 - It is the one of these four whose `logo` is its own: 7440 bytes, where
-  cypress, hoya and sycamore all ship one 15248-byte image, cypress from
-  build 6566 on and the other two from 7080. One `logo` and one
-  `uboot_signed` cover all 5 builds.
-- `/system`, `/vendor`, `/odm` and `/product` are the sizes cypress's are,
-  and `boot` is 10827776 bytes in every build. 32 distinct images cover the
-  40 rows, the fewest of these four.
+  cypress, hoya and sycamore all ship one 15248-byte image, cypress from build
+  6566 on and the other two from 7080. One `logo` and one `uboot_signed` cover
+  every build.
+- `/system`, `/vendor`, `/odm` and `/product` are the sizes cypress's are, and
+  `boot` is 10827776 bytes in every build.
 
 ### Partition hashes
 
-[rhodes-partitions.csv](../firebreak/devices/rhodes-partitions.csv)
-has the sha256 of the 8 images each OTA writes, for all 5 builds.
+[rhodes-partitions.csv](../firebreak/devices/rhodes-partitions.csv) has the
+sha256 of the 8 images each OTA writes, for every build.
 
 ## sycamore
 
-The Echo Show 21 of 2024, `AEOSY` in ftvdb's catalog and in its own OTAs.
-Read on 2026-11-24 from all 5 OTAs ftvdb lists, three of Fire OS 7574.1 and
-two of 7575.1. It is read as cypress is, `vbmeta` included, so 9 images a
-build. No kit here unlocks it, and no route reaches it.
+The Echo Show 21 of 2024, `AEOSY` in ftvdb's catalog and in its own OTAs. Read
+from every OTA ftvdb lists, from Fire OS 7574.1 on. It is read as cypress is,
+`vbmeta` included, so 9 images a build. No kit here unlocks it, and no route
+reaches it.
 
 - Its `boot` is 33554432 bytes, as cypress's is, where hoya's and rhodes' are
-  about 10.7 MB, and its `logo` is the one cypress and hoya ship too. One
-  `logo` and one `uboot_signed` cover all 5 builds, as on rhodes.
-- `/system`, `/vendor`, `/odm` and `/product` are the sizes cypress's are. 37
-  distinct images cover the 45 rows.
+  about 10.7 MB, and its `logo` is the one cypress and hoya ship too. One `logo`
+  and one `uboot_signed` cover every build, as on rhodes.
+- `/system`, `/vendor`, `/odm` and `/product` are the sizes cypress's are.
 
 ### Partition hashes
 
-[sycamore-partitions.csv](../firebreak/devices/sycamore-partitions.csv)
-has the sha256 of the 9 images each OTA writes, for all 5 builds.
+[sycamore-partitions.csv](../firebreak/devices/sycamore-partitions.csv) has the
+sha256 of the 9 images each OTA writes, for every build.
 
 ## The Fire OS 7 build train
 
@@ -2126,12 +2038,14 @@ version codes are shared, not just the names:
 | 7080, 7081, 7082 | athena, cypress, hoya, rhodes, sycamore, theia |
 | 7806 | athena, cypress, hoya, rhodes, sycamore |
 | 7809 | athena, cypress, hoya, rhodes, sycamore, theia |
+| 7855 | athena, cypress, hoya, rhodes, sycamore |
+| 7860 | athena, cypress, hoya, rhodes, sycamore, theia |
 
-- theia takes 7807 where the other five take 7806, and every one of its other
-  builds is shared.
-- No image is shared under any of those numbers except the `logo` cypress,
-  hoya and sycamore carry. Each device builds its own `boot`, `system`,
-  `vendor` and bootloaders for the same build.
+- theia takes 7807 where the other five take 7806, and 7856 where they take
+  7855.
+- No image is shared under any of those numbers except the `logo` cypress, hoya
+  and sycamore carry, and the `spmfw` athena and theia carry. Each device builds
+  its own `boot`, `system`, `vendor` and bootloaders for the same build.
 - 5256 names Fire OS 7.4.6.6 on both athena and cypress, the one build off
   the 7.5 line either device ships. Every other shared number names the same
   version on every device that takes it.
