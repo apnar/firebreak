@@ -2,6 +2,13 @@
 
 This project adheres to [Semantic Versioning](https://semver.org).
 
+## Unreleased
+
+### Changed
+
+- A `stock` run stopped part way by Ctrl+C names the Echo not to reboot, as
+  a one-slot `stock` run already did.
+
 ## 1.13.0 - 2026-12-19
 
 ### Added

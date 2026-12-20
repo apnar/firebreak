@@ -15,6 +15,7 @@ from firebreak.commands.stock import (
     ends_in_fastboot,
     made_for,
     reboot_into_fastboot,
+    restoring,
     work_folder,
 )
 from firebreak.devices import BUILDS
@@ -38,7 +39,7 @@ from firebreak.reach.twrp import (
 from firebreak.run import screen
 from firebreak.run.fireos.system import system_image
 from firebreak.run.fireos.wipe import wipe_userdata
-from firebreak.ui import ARGUMENTS, PROGRESS, SESSION, FatalError, again, title
+from firebreak.ui import ARGUMENTS, PROGRESS, SESSION, FatalError, title
 
 BOOT0 = "/dev/block/mmcblk0boot0"
 BOOT0_SECONDS = 5
@@ -237,21 +238,8 @@ def stage_restore_in(*, work: pathlib.Path) -> None:
     part = partitions()
     check_fit(part=part, work=work)
     confirm(build=build, table=False)
-    try:
+    with restoring(build=build):
         restore(headers=headers, part=part, preloader=preloader, work=work)
-    except subprocess.TimeoutExpired as error:
-        raise FatalError(
-            message=f"{' '.join(map(str, error.cmd))} did not finish in"
-            f" {error.timeout:.0f} seconds. Do not reboot. " + again()
-        ) from error
-    except KeyboardInterrupt:
-        if PROGRESS.step == PROGRESS.steps:
-            raise FatalError(
-                message=f"stopped; stock {build} is in place", prefix=""
-            ) from None
-        raise FatalError(
-            message=f"stopped part way. Do not reboot the {title()}. " + again()
-        ) from None
 
 
 def written(

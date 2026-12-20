@@ -477,6 +477,25 @@ def restore(  # ruff: ignore[complex-structure]
         run(arguments=["adb", "shell", "-n", "reboot"], timeout=60)
 
 
+@contextlib.contextmanager
+def restoring(*, build: str) -> Generator[None]:
+    try:
+        yield
+    except subprocess.TimeoutExpired as error:
+        raise FatalError(
+            message=f"{' '.join(map(str, error.cmd))} did not finish in"
+            f" {error.timeout:.0f} seconds. Do not reboot. " + again()
+        ) from error
+    except KeyboardInterrupt:
+        if PROGRESS.step == PROGRESS.steps:
+            raise FatalError(
+                message=f"stopped; stock {build} is in place", prefix=""
+            ) from None
+        raise FatalError(
+            message=f"stopped part way. Do not reboot the {title()}. " + again()
+        ) from None
+
+
 def stage_restore() -> None:
     with work_folder() as work:
         stage_restore_in(work=work)
@@ -492,7 +511,7 @@ def stage_restore_in(*, work: pathlib.Path) -> None:
     check_images_fit(files=files, table=table)
     boot0_image(work=work)
     confirm(build=build)
-    try:
+    with restoring(build=build):
         restore(
             backup_sector=table.backup_sector,
             build=build,
@@ -500,19 +519,6 @@ def stage_restore_in(*, work: pathlib.Path) -> None:
             parts=table.partitions,
             work=work,
         )
-    except subprocess.TimeoutExpired as error:
-        raise FatalError(
-            message=f"{' '.join(map(str, error.cmd))} did not finish in"
-            f" {error.timeout:.0f} seconds. Do not reboot. " + again()
-        ) from error
-    except KeyboardInterrupt:
-        if PROGRESS.step == PROGRESS.steps:
-            raise FatalError(
-                message=f"stopped; stock {build} is in place", prefix=""
-            ) from None
-        raise FatalError(
-            message="stopped part way. Do not reboot. " + again()
-        ) from None
 
 
 def stock_steps() -> int:
